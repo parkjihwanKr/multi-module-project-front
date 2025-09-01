@@ -5,7 +5,7 @@ import {
   apiMyInfo,
   apiOrderCreate,
   apiPaymentsMe,
-  apiProductDetail,
+  apiProductDetail, clearAuthTokens,
 } from "../api/client";
 
 export function useDevPanel() {
@@ -37,7 +37,16 @@ export function useDevPanel() {
   );
 
   // 개별 액션들
-  const onLogout = wrap("Logout", apiLogout);
+  const onLogout = wrap("Logout", async () => {
+    let result;
+    try{
+      result = await apiLogout();
+    }finally {
+      clearAuthTokens();
+    }
+    if(result.ok) window.location.replace("/login");
+    return result;
+  });
   const onMyInfo = wrap("내 정보 조회", apiMyInfo);
   const onProductDetail = wrap("상품 1개 상세보기", () => apiProductDetail(1));
   const onOrderOne = wrap("상품 1개 주문", () => apiOrderCreate({ productId: 1, quantity: 1 }));

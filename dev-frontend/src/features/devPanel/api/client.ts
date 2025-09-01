@@ -1,4 +1,5 @@
 // src/features/devPanel/api/client.ts
+const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "";
 
 export const ENDPOINTS = {
   logout: "/v1/auth/logout",
@@ -7,6 +8,16 @@ export const ENDPOINTS = {
   orderCreate: "/v1/orders",
   payments: "/v1/payments/me",
 };
+
+function url(p: string) {
+  return `${API_BASE}${p}`;
+}
+
+export function clearAuthTokens() {
+  localStorage.removeItem("ACCESS_TOKEN");
+  localStorage.removeItem("ID_TOKEN");
+  localStorage.removeItem("REFRESH_TOKEN");
+}
 
 // 공통 fetch 헬퍼
 async function fetchText(input: RequestInfo, init?: RequestInit) {
@@ -35,7 +46,13 @@ function authHeaders(): Record<string, string> {
 
 // 개별 API 함수들
 export async function apiLogout() {
-  return fetchText(ENDPOINTS.logout);
+  const res = await fetch(url(ENDPOINTS.logout), {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+  });
+
+  return { ok: res.ok, status: res.status, statusText: res.statusText, data: null };
 }
 
 export async function apiMyInfo() {
