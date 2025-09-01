@@ -1,0 +1,14 @@
+@reference "tailwindcss";
+
+.button {
+  @apply w-full px-5 py-3 rounded-xl border transition text-sm font-medium
+  bg-zinc-800 text-zinc-100 border-zinc-700 hover:bg-zinc-700;
+}
+
+.emphasis {
+  @apply bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-500;
+}
+
+.disabled {
+  @apply opacity-60 cursor-not-allowed;
+}
