@@ -48,9 +48,22 @@ export function useDevPanel() {
     return result;
   });
   const onMyInfo = wrap("내 정보 조회", apiMyInfo);
+  const onUpdateMyInfo = wrap("내 정보 조회", apiMyInfo);//apiUpdateMyInfo);
+
+  // 상품
+  const onCreateProduct = wrap("상품 등록", apiMyInfo);
+  const onListProducts = wrap("상품 리스트 보기", apiMyInfo);
+  const onListMyProducts = wrap("나의 상품 리스트 보기", apiMyInfo);
   const onProductDetail = wrap("상품 1개 상세보기", () => apiProductDetail(1));
-  const onOrderOne = wrap("상품 1개 주문", () => apiOrderCreate({ productId: 1, quantity: 1 }));
-  const onPayments = wrap("결제 내역 조회", apiPaymentsMe);
+
+  // 주문
+  const onOrderOne = wrap("상품 1개 주문",
+      () => apiOrderCreate({ productId: 1, quantity: 1 }));
+  const onListMyOrders  = wrap("나의 주문 내역 조회",
+      () => apiOrderCreate({ productId: 1, quantity: 1 }));
+
+  // 결제
+  const onListPayments = wrap("결제 내역 조회", apiPaymentsMe);
 
   // 100회 주문(동시성 제한)
   const onOrderHundred = useCallback(async () => {
@@ -98,9 +111,14 @@ export function useDevPanel() {
     output,
     onLogout,
     onMyInfo,
+    onUpdateMyInfo,
+    onCreateProduct,
+    onListMyProducts,
+    onListProducts,
     onProductDetail,
     onOrderOne,
     onOrderHundred,
-    onPayments,
+    onListMyOrders,
+    onListPayments
   };
 }

@@ -6,20 +6,31 @@ type Props = {
   loading: boolean;
   output: string;
   onMyInfo: () => void;
+  onUpdateMyInfo: () => void;
   onProductDetail: () => void;
+  onCreateProduct: () => void;
+  onListMyProducts: () => void;
+  onListProducts: () => void;
   onOrderOne: () => void;
   onOrderHundred: () => void;
-  onPayments: () => void;
+  onListMyOrders: () => void;
+  onListPayments: () => void;
 };
 
 export default function DevPanelMain({
                                        loading,
                                        output,
+                                       onLogout,
                                        onMyInfo,
+                                       onUpdateMyInfo,
+                                       onCreateProduct,
+                                       onListMyProducts,
+                                       onListProducts,
                                        onProductDetail,
                                        onOrderOne,
                                        onOrderHundred,
-                                       onPayments,
+                                       onListMyOrders,
+                                       onListPayments
                                      }: Props) {
   return (
       <div className="grid h-full grid-rows-[1fr_1fr]">
@@ -33,15 +44,19 @@ export default function DevPanelMain({
 
               <div className={styles.buttons}>
                 <ActionButton label="개인정보 조회" onClick={onMyInfo} loading={loading} />
+                <ActionButton label="개인정보 수정" onClick={onUpdateMyInfo} loading={loading} />
                 <ActionButton label="상품 1개 상세보기" onClick={onProductDetail} loading={loading} />
+                <ActionButton label="상품 1개 주문" onClick={onCreateProduct} loading={loading} />
+                <ActionButton label="나의 상품 리스트 보기" onClick={onListMyProducts} loading={loading} />
+                <ActionButton label="모든 상품 페이지 보기" onClick={onListMyOrders} loading={loading} />
                 <ActionButton label="상품 1개 주문" onClick={onOrderOne} loading={loading} />
                 <ActionButton
                     label="상품 1개를 100번 주문"
                     onClick={onOrderHundred}
                     loading={loading}
-                    emphasis
                 />
-                <ActionButton label="결제 내역 조회" onClick={onPayments} loading={loading} />
+                <ActionButton label="내가 주문한 상품 페이지 보기" onClick={onListProducts} loading={loading} />
+                <ActionButton label="결제 내역 조회" onClick={onListPayments} loading={loading} />
               </div>
 
               <p className={styles.note}>ENDPOINTS는 환경에 맞게 수정하세요.</p>

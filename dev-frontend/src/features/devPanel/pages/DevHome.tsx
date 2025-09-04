@@ -11,10 +11,15 @@ export default function DevHome() {
     output,
     onLogout,
     onMyInfo,
+    onUpdateMyInfo,
+    onCreateProduct,
+    onListMyProducts,
+    onListProducts,
     onProductDetail,
     onOrderOne,
     onOrderHundred,
-    onPayments,
+    onListMyOrders,
+    onListPayments
   } = useDevPanel();
 
   return (
@@ -23,10 +28,15 @@ export default function DevHome() {
             loading={loading}
             output={output}
             onMyInfo={onMyInfo}
+            onUpdateMyInfo={onUpdateMyInfo}
+            onCreateProduct={onCreateProduct}
+            onListMyProducts={onListMyProducts}
+            onListProducts={onListProducts}
             onProductDetail={onProductDetail}
             onOrderOne={onOrderOne}
             onOrderHundred={onOrderHundred}
-            onPayments={onPayments}
+            onListMyOrders={onListMyOrders}
+            onListPayments={onListPayments}
         />
       </AppLayout>
   );
