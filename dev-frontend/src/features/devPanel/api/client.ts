@@ -9,8 +9,11 @@ export const ENDPOINTS = {
   payments: "/v1/payments/me",
 };
 
-function url(p: string) {
-  return `${API_BASE}${p}`;
+function resolveUrl(input: RequestInfo): RequestInfo {
+  if (typeof input === "string" && input.startsWith("/")) {
+    return `${API_BASE}${input}`;
+  }
+  return input;
 }
 
 export function clearAuthTokens() {
@@ -19,16 +22,22 @@ export function clearAuthTokens() {
   localStorage.removeItem("REFRESH_TOKEN");
 }
 
-// 공통 fetch 헬퍼
+// 공통 fetch 헬퍼 (텍스트/JSON 자동 파싱)
 async function fetchText(input: RequestInfo, init?: RequestInit) {
-  const res = await fetch(input, { credentials: "include", ...init });
+  const req: RequestInit = {
+    credentials: "include",
+    ...init,
+  };
+  const res = await fetch(resolveUrl(input), req);
   const text = await res.text();
+
   let data: unknown = text;
   try {
     data = JSON.parse(text);
   } catch {
-    /* text 그대로 유지 */
+    /* JSON이 아니면 그대로 텍스트 유지 */
   }
+
   return { ok: res.ok, status: res.status, statusText: res.statusText, data };
 }
 
@@ -44,18 +53,18 @@ function authHeaders(): Record<string, string> {
   return headers;
 }
 
-// 개별 API 함수들
+// ===== 개별 API 함수들 =====
 export async function apiLogout() {
-  const res = await fetch(url(ENDPOINTS.logout), {
+  const res = await fetch(resolveUrl(ENDPOINTS.logout), {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
   });
-
   return { ok: res.ok, status: res.status, statusText: res.statusText, data: null };
 }
 
 export async function apiMyInfo() {
+  // 공통 래퍼가 URL 붙이기/파싱/Envelope을 모두 처리
   return fetchText(ENDPOINTS.myInfo, { headers: authHeaders() });
 }
 
