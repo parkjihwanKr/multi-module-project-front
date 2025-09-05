@@ -28,9 +28,9 @@
     <option name="RECENT_TEMPLATES">
       <list>
         <option value="JavaScript File" />
-        <option value="TypeScript JSX File" />
         <option value="TypeScript File" />
         <option value="CSS File" />
+        <option value="TypeScript JSX File" />
       </list>
     </option>
   </component>
@@ -111,7 +111,7 @@
       <workItem from="1756795599155" duration="6262000" />
       <workItem from="1756882278597" duration="2682000" />
       <workItem from="1756967613251" duration="3383000" />
-      <workItem from="1757051757354" duration="2557000" />
+      <workItem from="1757051757354" duration="4403000" />
     </task>
     <task id="LOCAL-00001" summary="init commit">
       <option name="closed" value="true" />
@@ -153,7 +153,23 @@
       <option name="project" value="LOCAL" />
       <updated>1756975516695</updated>
     </task>
-    <option name="localTasksCounter" value="6" />
+    <task id="LOCAL-00006" summary="fix : 레이아웃 수정, 불필요한 임포트문 삭제">
+      <option name="closed" value="true" />
+      <created>1757054564285</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1757054564285</updated>
+    </task>
+    <task id="LOCAL-00007" summary="ci : amplify 배포 테스트">
+      <option name="closed" value="true" />
+      <created>1757055364759</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1757055364759</updated>
+    </task>
+    <option name="localTasksCounter" value="8" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -175,6 +191,8 @@
     <MESSAGE value="refactor : css module&#10;&#10;Tailwind v4 @reference 적용 및 css 추출" />
     <MESSAGE value="fix : logout&#10;&#10;logout 경로, 쿠키 포함해서 전달하는 것으로 변경" />
     <MESSAGE value="feat : 기능 버튼 추가" />
-    <option name="LAST_COMMIT_MESSAGE" value="feat : 기능 버튼 추가" />
+    <MESSAGE value="fix : 레이아웃 수정, 불필요한 임포트문 삭제" />
+    <MESSAGE value="ci : amplify 배포 테스트" />
+    <option name="LAST_COMMIT_MESSAGE" value="ci : amplify 배포 테스트" />
   </component>
 </project>
