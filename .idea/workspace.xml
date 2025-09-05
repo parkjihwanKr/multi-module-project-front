@@ -5,14 +5,19 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="ed779fda-6e44-4bf9-987d-f8db1404b08c" name="Changes" comment="feat : 기능 버튼 추가">
-      <change afterPath="$PROJECT_DIR$/dev-frontend/.env.development" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/dev-frontend/.env.production" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/dev-frontend/.eslintrc.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dev-frontend/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/index.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/api/client.ts" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/api/client.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dev-frontend/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dev-frontend/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/common/Footer.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/common/Footer.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/common/Header.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/common/Header.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/components/ActionButton.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/components/ActionButton.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/components/DevPanelMain.module.css" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/components/DevPanelMain.module.css" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/components/DevPanelMain.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/components/DevPanelMain.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/hooks/useDevPanel.ts" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/hooks/useDevPanel.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/layouts/AppLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/layouts/AppLayout.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/pages/DevHome.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/pages/DevHome.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dev-frontend/tsconfig.app.json" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/tsconfig.app.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dev-frontend/tsconfig.node.json" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/tsconfig.node.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -105,7 +110,8 @@
       <workItem from="1756706675609" duration="10352000" />
       <workItem from="1756795599155" duration="6262000" />
       <workItem from="1756882278597" duration="2682000" />
-      <workItem from="1756967613251" duration="1784000" />
+      <workItem from="1756967613251" duration="3383000" />
+      <workItem from="1757051757354" duration="2557000" />
     </task>
     <task id="LOCAL-00001" summary="init commit">
       <option name="closed" value="true" />
@@ -139,11 +145,30 @@
       <option name="project" value="LOCAL" />
       <updated>1756715737367</updated>
     </task>
-    <option name="localTasksCounter" value="5" />
+    <task id="LOCAL-00005" summary="feat : 기능 버튼 추가">
+      <option name="closed" value="true" />
+      <created>1756975516695</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1756975516695</updated>
+    </task>
+    <option name="localTasksCounter" value="6" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="init commit" />

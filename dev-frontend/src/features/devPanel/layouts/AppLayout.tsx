@@ -1,5 +1,5 @@
 // src/layouts/AppLayout.tsx
-import React, { ReactNode } from "react";
+import type { ReactNode } from "react";
 
 type Props = { header?: ReactNode; footer?: ReactNode; children: ReactNode };
 
