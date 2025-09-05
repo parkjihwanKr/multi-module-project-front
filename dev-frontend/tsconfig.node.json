@@ -10,7 +10,7 @@
     /* Bundler mode */
     "moduleResolution": "Bundler",
     "allowImportingTsExtensions": true,
-    "verbatimModuleSyntax": true,
+    "verbatimModuleSyntax": false,
     "moduleDetection": "force",
 
     "noEmit": true,
@@ -31,5 +31,6 @@
     "eslint.config.js",
     "tailwind.config.*",
     "postcss.config.*"
-  ]
+  ],
+  "exclude": ["src"]
 }

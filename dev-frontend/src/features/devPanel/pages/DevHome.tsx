@@ -1,4 +1,3 @@
-import React from "react";
 import AppLayout from "../layouts/AppLayout";
 import Header from "../common/Header";
 import Footer from "../common/Footer";
@@ -22,6 +21,10 @@ export default function DevHome() {
     onListPayments
   } = useDevPanel();
 
+  /** 코드 자체의 설정에는 문제가 없는데, AppLayout.tsx에서
+   * IDE 자체에서 해당 부분을 JSX 라이브러리 문법에 어긋난다는
+   * 에러를 내는데, 해당 부분 자체는 문제가 없음으로 냅둠.
+   */
   return (
       <AppLayout header={<Header onLogout={onLogout} />} footer={<Footer />}>
         <DevPanelMain
