@@ -4,7 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ed779fda-6e44-4bf9-987d-f8db1404b08c" name="Changes" comment="fix : 레이아웃 수정, 불필요한 임포트문 삭제">
+    <list default="true" id="ed779fda-6e44-4bf9-987d-f8db1404b08c" name="Changes" comment="ci : amplify 배포 테스트">
+      <change afterPath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/pages/403.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -16,9 +17,9 @@
     <option name="RECENT_TEMPLATES">
       <list>
         <option value="JavaScript File" />
-        <option value="TypeScript JSX File" />
         <option value="TypeScript File" />
         <option value="CSS File" />
+        <option value="TypeScript JSX File" />
       </list>
     </option>
   </component>
@@ -99,7 +100,7 @@
       <workItem from="1756795599155" duration="6262000" />
       <workItem from="1756882278597" duration="2682000" />
       <workItem from="1756967613251" duration="3383000" />
-      <workItem from="1757051757354" duration="3466000" />
+      <workItem from="1757051757354" duration="4403000" />
     </task>
     <task id="LOCAL-00001" summary="init commit">
       <option name="closed" value="true" />
@@ -149,7 +150,15 @@
       <option name="project" value="LOCAL" />
       <updated>1757054564285</updated>
     </task>
-    <option name="localTasksCounter" value="7" />
+    <task id="LOCAL-00007" summary="ci : amplify 배포 테스트">
+      <option name="closed" value="true" />
+      <created>1757055364759</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1757055364759</updated>
+    </task>
+    <option name="localTasksCounter" value="8" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -172,6 +181,7 @@
     <MESSAGE value="fix : logout&#10;&#10;logout 경로, 쿠키 포함해서 전달하는 것으로 변경" />
     <MESSAGE value="feat : 기능 버튼 추가" />
     <MESSAGE value="fix : 레이아웃 수정, 불필요한 임포트문 삭제" />
-    <option name="LAST_COMMIT_MESSAGE" value="fix : 레이아웃 수정, 불필요한 임포트문 삭제" />
+    <MESSAGE value="ci : amplify 배포 테스트" />
+    <option name="LAST_COMMIT_MESSAGE" value="ci : amplify 배포 테스트" />
   </component>
 </project>
