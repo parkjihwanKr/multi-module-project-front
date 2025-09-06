@@ -6,6 +6,12 @@ on:
     paths:
       - "dev-frontend/**"
       - ".github/workflows/deploy-frontend.yml"
+  # ci test 환경을 위해 pull request만 해도 처리 -> 무분별한 commit 처리 안 할 수 있도록
+  pull_request:
+    branches: [ master ]
+    paths:
+      - "dev-frontend/**"
+      - ".github/workflows/deploy-frontend.yml"
 
 permissions:
   contents: read
@@ -19,6 +25,7 @@ env:
   ACM_CERT_ARN: ${{ vars.ACM_CERT_ARN }}       # optional (us-east-1)
   CUSTOM_DOMAINS: ${{ vars.CUSTOM_DOMAINS }}   # optional: "baegobiseu.com,www.baegobiseu.com"
   HOSTED_ZONE_ID: ${{ vars.HOSTED_ZONE_ID }}   # optional: Route53 Public Hosted Zone ID
+  AWS_ROLE_TO_ASSUME: ${{ secrets.AWS_ROLE_TO_ASSUME }}
 
   # ---- 여기만 바꾸면 /prod 배포로 전환 가능 ----
   APP_PREFIX: "/dev"                           # "/prod"로 바꾸면 /prod로 배포
@@ -50,15 +57,15 @@ jobs:
 
       # 1) AWS 자격 설정 (OIDC 우선, 없으면 Access Keys)
       - name: Configure AWS credentials (OIDC)
-        if: secrets.AWS_ROLE_TO_ASSUME != ''
+        if: env.AWS_ROLE_TO_ASSUME != ''
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+          role-to-assume: ${{ env.AWS_ROLE_TO_ASSUME }}
           aws-region: ${{ env.AWS_REGION }}
           role-session-name: github-actions-deploy-frontend
 
       - name: Configure AWS credentials (Access Keys)
-        if: secrets.AWS_ROLE_TO_ASSUME == ''
+        if: env.AWS_ROLE_TO_ASSUME == ''
         uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
