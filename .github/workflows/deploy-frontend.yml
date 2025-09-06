@@ -19,11 +19,11 @@ permissions:
 
 env:
   # ---- 환경 변수(원하면 secrets.*로 바꿔도 됨) ----
-  S3_BUCKET: ${{ vars.S3_BUCKET }}                 # ex) baegobiseu.com
-  AWS_REGION: ${{ vars.AWS_REGION }}               # ex) ap-northeast-2
-  CLOUDFRONT_DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }} # optional
-  CUSTOM_DOMAINS: ${{ vars.CUSTOM_DOMAINS }}       # optional: "baegobiseu.com,www.baegobiseu.com"
-  HOSTED_ZONE_ID: ${{ vars.HOSTED_ZONE_ID }}       # optional: Route53 Hosted Zone ID
+  S3_BUCKET: ${{ secrets.S3_BUCKET }}                 # ex) baegobiseu.com
+  AWS_REGION: ${{ secrets.AWS_REGION }}               # ex) ap-northeast-2
+  CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} # optional
+  CUSTOM_DOMAINS: ${{ secrets.CUSTOM_DOMAINS }}       # optional: "baegobiseu.com,www.baegobiseu.com"
+  HOSTED_ZONE_ID: ${{ secrets.HOSTED_ZONE_ID }}       # optional: Route53 Hosted Zone ID
   ACM_CERT_ARN: ${{ secrets.ACM_CERT_ARN }}        # optional (us-east-1)
   APP_PREFIX: "/dev"                                # "/prod"로 바꾸면 /prod 경로 배포
 
