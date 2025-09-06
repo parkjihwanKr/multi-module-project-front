@@ -7,6 +7,17 @@
     <list default="true" id="ed779fda-6e44-4bf9-987d-f8db1404b08c" name="Changes" comment="ci : amplify 배포 테스트">
       <change afterPath="$PROJECT_DIR$/.github/workflows/deploy-frontend.yml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dev-frontend/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dev-frontend/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/common/Footer.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/common/Footer.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/common/Header.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/common/Header.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/components/ActionButton.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/components/ActionButton.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/components/DevPanelMain.module.css" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/components/DevPanelMain.module.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/components/DevPanelMain.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/components/DevPanelMain.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/layouts/AppLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/layouts/AppLayout.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/pages/DevHome.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/pages/DevHome.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dev-frontend/tsconfig.app.json" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/tsconfig.app.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dev-frontend/tsconfig.node.json" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/tsconfig.node.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -100,8 +111,7 @@
       <workItem from="1756795599155" duration="6262000" />
       <workItem from="1756882278597" duration="2682000" />
       <workItem from="1756967613251" duration="3383000" />
-      <workItem from="1757051757354" duration="6570000" />
-      <workItem from="1757138407536" duration="2739000" />
+      <workItem from="1757051757354" duration="4403000" />
     </task>
     <task id="LOCAL-00001" summary="init commit">
       <option name="closed" value="true" />
