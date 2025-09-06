@@ -2,7 +2,7 @@ name: Deploy dev-frontend to S3 + CloudFront (/dev prefix)
 
 on:
   push:
-    branches: [ main ]
+    branches: [ master ]
     paths:
       - "dev-frontend/**"
       - ".github/workflows/deploy-frontend.yml"
