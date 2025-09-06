@@ -69,7 +69,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: web-dist
-          path: dev-frontend
+          path: dev-frontend/dist
 
       - name: Debug dist
         run: ls -alR dev-frontend/dist
