@@ -145,7 +145,11 @@ jobs:
                 {
                   "Id": "temp-origin",
                   "DomainName": "example.com",
-                  "CustomOriginConfig": { "HTTPPort": 80, "OriginProtocolPolicy": "http-only" }
+                  "CustomOriginConfig": {
+                    "HTTPPort": 80, 
+                    "HTTPSPort": 443,
+                    "OriginProtocolPolicy": "http-only"
+                  }
                 }
               ],
               "Quantity": 1
