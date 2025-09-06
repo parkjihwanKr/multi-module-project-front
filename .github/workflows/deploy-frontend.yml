@@ -68,10 +68,9 @@ jobs:
           sudo apt-get install -y jq
 
       # 1) 정적 파일 업로드 (/dev 프리픽스)
-      - name: Sync static assets to S3 prefix (long cache)
-        working-directory: dev-frontend
+      - name: Sync static assets to S3 prefix with long cache
         run: |
-          PREFIX="${APP_PREFIX#/}"  # "/dev" -> "dev"
+          PREFIX="${APP_PREFIX#/}"             # "/dev" -> "dev"
           aws s3 sync ./dist "s3://$S3_BUCKET/$PREFIX/" \
             --delete \
             --exclude "index.html" \
