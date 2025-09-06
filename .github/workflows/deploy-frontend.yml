@@ -22,11 +22,10 @@ env:
   S3_BUCKET: ${{ vars.S3_BUCKET }}             # ex) baegobiseu.com
   AWS_REGION: ${{ vars.AWS_REGION }}           # ex) ap-northeast-2
   CLOUDFRONT_DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }} # optional
-  ACM_CERT_ARN: ${{ vars.ACM_CERT_ARN }}       # optional (us-east-1)
   CUSTOM_DOMAINS: ${{ vars.CUSTOM_DOMAINS }}   # optional: "baegobiseu.com,www.baegobiseu.com"
   HOSTED_ZONE_ID: ${{ vars.HOSTED_ZONE_ID }}   # optional: Route53 Public Hosted Zone ID
-  AWS_ROLE_TO_ASSUME: ${{ secrets.AWS_ROLE_TO_ASSUME }}
 
+  ACM_CERT_ARN: ${{ secrets.ACM_CERT_ARN }}       # optional (us-east-1)
   # ---- 여기만 바꾸면 /prod 배포로 전환 가능 ----
   APP_PREFIX: "/dev"                           # "/prod"로 바꾸면 /prod로 배포
 
@@ -57,15 +56,13 @@ jobs:
 
       # 1) AWS 자격 설정 (OIDC 우선, 없으면 Access Keys)
       - name: Configure AWS credentials (OIDC)
-        if: env.AWS_ROLE_TO_ASSUME != ''
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ env.AWS_ROLE_TO_ASSUME }}
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
           aws-region: ${{ env.AWS_REGION }}
           role-session-name: github-actions-deploy-frontend
 
       - name: Configure AWS credentials (Access Keys)
-        if: env.AWS_ROLE_TO_ASSUME == ''
         uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
