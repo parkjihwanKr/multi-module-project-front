@@ -18,12 +18,12 @@ permissions:
   id-token: write  # OIDC AssumeRole
 
 env:
-  # ---- Variables (필요시 secrets.* 로 변경해도 동작합니다) ----
-  S3_BUCKET: ${{ vars.S3_BUCKET }}             # ex) baegobiseu.com
-  AWS_REGION: ${{ vars.AWS_REGION }}           # ex) ap-northeast-2
-  CLOUDFRONT_DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }} # optional
-  CUSTOM_DOMAINS: ${{ vars.CUSTOM_DOMAINS }}   # optional: "baegobiseu.com,www.baegobiseu.com"
-  HOSTED_ZONE_ID: ${{ vars.HOSTED_ZONE_ID }}   # optional: Route53 Public Hosted Zone ID
+  # ---- secretsiables (필요시 secrets.* 로 변경해도 동작합니다) ----
+  S3_BUCKET: ${{ secrets.S3_BUCKET }}             # ex) baegobiseu.com
+  AWS_REGION: ${{ secrets.AWS_REGION }}           # ex) ap-northeast-2
+  CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} # optional
+  CUSTOM_DOMAINS: ${{ secrets.CUSTOM_DOMAINS }}   # optional: "baegobiseu.com,www.baegobiseu.com"
+  HOSTED_ZONE_ID: ${{ secrets.HOSTED_ZONE_ID }}   # optional: Route53 Public Hosted Zone ID
 
   ACM_CERT_ARN: ${{ secrets.ACM_CERT_ARN }}       # optional (us-east-1)
   # ---- 여기만 바꾸면 /prod 배포로 전환 가능 ----
