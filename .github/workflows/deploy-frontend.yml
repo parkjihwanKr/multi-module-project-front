@@ -220,8 +220,8 @@ jobs:
               .CustomErrorResponses // {Items:[], Quantity:0}
             )
             | .CustomErrorResponses.Items = [
-                { "ErrorCode": 403, "ResponseCode": 200, "ResponsePagePath": "/dev/index.html" },
-                { "ErrorCode": 404, "ResponseCode": 200, "ResponsePagePath": "/dev/index.html" }
+                { "ErrorCode": 403, "ResponseCode": "200", "ResponsePagePath": "/dev/index.html" },
+                { "ErrorCode": 404, "ResponseCode": "200", "ResponsePagePath": "/dev/index.html" }
               ]
             | .CustomErrorResponses.Quantity = (.CustomErrorResponses.Items | length)
           ')"
