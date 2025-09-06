@@ -4,20 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ed779fda-6e44-4bf9-987d-f8db1404b08c" name="Changes" comment="feat : 기능 버튼 추가">
-      <change afterPath="$PROJECT_DIR$/dev-frontend/.eslintrc.json" afterDir="false" />
+    <list default="true" id="ed779fda-6e44-4bf9-987d-f8db1404b08c" name="Changes" comment="ci : amplify 배포 테스트">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dev-frontend/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/package-lock.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dev-frontend/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/common/Footer.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/common/Footer.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/common/Header.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/common/Header.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/components/ActionButton.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/components/ActionButton.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/components/DevPanelMain.module.css" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/components/DevPanelMain.module.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/components/DevPanelMain.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/components/DevPanelMain.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/layouts/AppLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/layouts/AppLayout.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/pages/DevHome.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/src/features/devPanel/pages/DevHome.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dev-frontend/tsconfig.app.json" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/tsconfig.app.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dev-frontend/tsconfig.node.json" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/tsconfig.node.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dev-frontend/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/dev-frontend/.gitignore" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -169,7 +158,15 @@
       <option name="project" value="LOCAL" />
       <updated>1757055364759</updated>
     </task>
-    <option name="localTasksCounter" value="8" />
+    <task id="LOCAL-00008" summary="ci : amplify 배포 테스트">
+      <option name="closed" value="true" />
+      <created>1757056277714</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1757056277714</updated>
+    </task>
+    <option name="localTasksCounter" value="9" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -193,6 +190,7 @@
     <MESSAGE value="feat : 기능 버튼 추가" />
     <MESSAGE value="fix : 레이아웃 수정, 불필요한 임포트문 삭제" />
     <MESSAGE value="ci : amplify 배포 테스트" />
-    <option name="LAST_COMMIT_MESSAGE" value="ci : amplify 배포 테스트" />
+    <MESSAGE value="ci : S3 정적 호스팅 테스트" />
+    <option name="LAST_COMMIT_MESSAGE" value="ci : S3 정적 호스팅 테스트" />
   </component>
 </project>

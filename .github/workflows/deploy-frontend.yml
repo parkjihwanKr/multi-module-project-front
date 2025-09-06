@@ -1,0 +1,281 @@
+name: Deploy dev-frontend to S3 + CloudFront (/dev prefix)
+
+on:
+  push:
+    branches: [ master ]
+    paths:
+      - "dev-frontend/**"
+      - ".github/workflows/deploy-frontend.yml"
+
+permissions:
+  contents: read
+  id-token: write  # OIDC AssumeRole
+
+env:
+  # ---- Variables (필요시 secrets.* 로 변경해도 동작합니다) ----
+  S3_BUCKET: ${{ vars.S3_BUCKET }}             # ex) baegobiseu.com
+  AWS_REGION: ${{ vars.AWS_REGION }}           # ex) ap-northeast-2
+  CLOUDFRONT_DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }} # optional
+  ACM_CERT_ARN: ${{ vars.ACM_CERT_ARN }}       # optional (us-east-1)
+  CUSTOM_DOMAINS: ${{ vars.CUSTOM_DOMAINS }}   # optional: "baegobiseu.com,www.baegobiseu.com"
+  HOSTED_ZONE_ID: ${{ vars.HOSTED_ZONE_ID }}   # optional: Route53 Public Hosted Zone ID
+
+  # ---- 여기만 바꾸면 /prod 배포로 전환 가능 ----
+  APP_PREFIX: "/dev"                           # "/prod"로 바꾸면 /prod로 배포
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: dev-frontend
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Use Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: dev-frontend/package-lock.json
+
+      - name: Install deps
+        run: npm ci
+
+      - name: Build
+        run: npm run build  # vite → dist/
+
+      # 1) AWS 자격 설정 (OIDC 우선, 없으면 Access Keys)
+      - name: Configure AWS credentials (OIDC)
+        if: secrets.AWS_ROLE_TO_ASSUME != ''
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: github-actions-deploy-frontend
+
+      - name: Configure AWS credentials (Access Keys)
+        if: secrets.AWS_ROLE_TO_ASSUME == ''
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Install AWS CLI & jq
+        run: |
+          pipx install awscli
+          sudo apt-get update -y
+          sudo apt-get install -y jq
+
+      # 2) 정적 파일 업로드 (/dev 프리픽스, 해시 파일 장기 캐시 / index.html no-store)
+      - name: Sync static assets to S3 prefix with long cache
+        run: |
+          PREFIX="${APP_PREFIX#/}"             # "/dev" -> "dev"
+          aws s3 sync ./dist "s3://$S3_BUCKET/$PREFIX/" \
+            --delete \
+            --exclude "index.html" \
+            --cache-control "public,max-age=31536000,immutable"
+
+      - name: Upload index.html (no-store) to S3 prefix
+        run: |
+          PREFIX="${APP_PREFIX#/}"
+          aws s3 cp ./dist/index.html "s3://$S3_BUCKET/$PREFIX/index.html" \
+            --cache-control "no-store" \
+            --content-type "text/html"
+
+      # 3) CloudFront 분배 존재 확인 → 없으면 생성 (S3 Website Endpoint 오리진)
+      - name: Ensure CloudFront distribution (create if missing)
+        id: ensure-cf
+        env:
+          ORIGIN_DOMAIN: ${{ env.S3_BUCKET }}.s3-website.${{ env.AWS_REGION }}.amazonaws.com
+        run: |
+          set -euo pipefail
+
+          if [[ -n "${CLOUDFRONT_DISTRIBUTION_ID:-}" ]]; then
+            if aws cloudfront get-distribution --id "$CLOUDFRONT_DISTRIBUTION_ID" >/dev/null 2>&1; then
+              echo "CF_DIST_ID=$CLOUDFRONT_DISTRIBUTION_ID" >> "$GITHUB_ENV"
+              exit 0
+            fi
+          fi
+
+          CF_ID="$(aws cloudfront list-distributions \
+            --query "DistributionList.Items[?Origins.Items[?DomainName=='$ORIGIN_DOMAIN']].Id | [0]" \
+            --output text || true)"
+          if [[ "$CF_ID" != "None" && -n "$CF_ID" ]]; then
+            echo "CF_DIST_ID=$CF_ID" >> "$GITHUB_ENV"
+            exit 0
+          fi
+
+          echo "No CloudFront found. Creating a new distribution for origin: $ORIGIN_DOMAIN"
+
+          TS="$(date +%s)"
+          cat > cf-dist-config.json <<'JSON'
+          {
+            "CallerReference": "gh-actions-#{TS}#",
+            "Comment": "Created by GitHub Actions",
+            "Enabled": true,
+            "DefaultRootObject": "index.html",
+            "Origins": {
+              "Items": [
+                {
+                  "Id": "s3-website-origin",
+                  "DomainName": "#{ORIGIN_DOMAIN}#",
+                  "CustomOriginConfig": {
+                    "HTTPPort": 80,
+                    "HTTPSPort": 443,
+                    "OriginProtocolPolicy": "http-only",
+                    "OriginSSLProtocols": { "Items": ["TLSv1.2"], "Quantity": 1 }
+                  }
+                }
+              ],
+              "Quantity": 1
+            },
+            "DefaultCacheBehavior": {
+              "TargetOriginId": "s3-website-origin",
+              "ViewerProtocolPolicy": "redirect-to-https",
+              "AllowedMethods": { "Items": ["GET","HEAD"], "Quantity": 2, "CachedMethods": { "Items": ["GET","HEAD"], "Quantity": 2 } },
+              "Compress": true,
+              "ForwardedValues": { "QueryString": false, "Cookies": { "Forward": "none" } },
+              "MinTTL": 0,
+              "DefaultTTL": 3600,
+              "MaxTTL": 86400
+            },
+            "PriceClass": "PriceClass_200"
+          }
+          JSON
+          sed -i "s/#{TS}#/$TS/g" cf-dist-config.json
+          sed -i "s/#{ORIGIN_DOMAIN}#/$ORIGIN_DOMAIN/g" cf-dist-config.json
+
+          CREATE_OUT="$(aws cloudfront create-distribution --distribution-config file://cf-dist-config.json)"
+          NEW_ID="$(echo "$CREATE_OUT" | jq -r '.Distribution.Id')"
+          echo "Created CloudFront: $NEW_ID"
+          echo "CF_DIST_ID=$NEW_ID" >> "$GITHUB_ENV"
+
+      # 4) ACM DNS 검증 레코드 자동 생성 (옵션, us-east-1)
+      - name: Route53 create ACM validation records (us-east-1)
+        if: env.ACM_CERT_ARN != '' && env.HOSTED_ZONE_ID != ''
+        run: |
+          set -euo pipefail
+          CERT="$(aws acm describe-certificate --region us-east-1 --certificate-arn "$ACM_CERT_ARN")"
+
+          echo "$CERT" | jq -c '.Certificate.DomainValidationOptions[] | select(.ValidationMethod=="DNS")' | while read -r opt; do
+            NAME=$(echo "$opt" | jq -r '.ResourceRecord.Name')
+            TYPE=$(echo "$opt" | jq -r '.ResourceRecord.Type')
+            VALUE=$(echo "$opt" | jq -r '.ResourceRecord.Value')
+
+            cat > acm-change.json <<JSON
+            {
+              "Comment": "ACM DNS validation ${NAME}",
+              "Changes": [
+                {
+                  "Action": "UPSERT",
+                  "ResourceRecordSet": {
+                    "Name": "${NAME}",
+                    "Type": "${TYPE}",
+                    "TTL": 300,
+                    "ResourceRecords": [{ "Value": "${VALUE}" }]
+                  }
+                }
+              ]
+            }
+            JSON
+
+            aws route53 change-resource-record-sets \
+              --hosted-zone-id "${HOSTED_ZONE_ID}" \
+              --change-batch file://acm-change.json
+          done
+
+      # 5) CloudFront에 ACM(us-east-1) + Aliases 연결 (옵션)
+      - name: Attach ACM(us-east-1) and Aliases
+        if: env.CF_DIST_ID != '' && env.ACM_CERT_ARN != '' && env.CUSTOM_DOMAINS != ''
+        run: |
+          set -euo pipefail
+          DESC="$(aws cloudfront get-distribution --id "$CF_DIST_ID")"
+          ETAG="$(echo "$DESC" | jq -r '.ETag')"
+          CONFIG="$(echo "$DESC" | jq -r '.Distribution.DistributionConfig')"
+
+          IFS=',' read -ra DOMAINS <<< "${CUSTOM_DOMAINS}"
+          ALIASES_JSON=$(printf '%s\n' "${DOMAINS[@]}" | jq -R . | jq -s .)
+
+          CONFIG=$(echo "$CONFIG" \
+            | jq --argjson items "$ALIASES_JSON" '
+                .Aliases = { "Quantity": ($items|length), "Items": $items }
+              ')
+          CONFIG=$(echo "$CONFIG" \
+            | jq --arg arn "${ACM_CERT_ARN}" '
+                .ViewerCertificate = {
+                  "ACMCertificateArn": $arn,
+                  "SSLSupportMethod": "sni-only",
+                  "MinimumProtocolVersion": "TLSv1.2_2021"
+                }
+              ')
+          echo "$CONFIG" > dist-config.json
+
+          aws cloudfront update-distribution \
+            --id "$CF_DIST_ID" \
+            --if-match "$ETAG" \
+            --distribution-config file://dist-config.json
+
+      # 6) Route53: 커스텀 도메인 → CloudFront ALIAS 연결/갱신 (옵션)
+      - name: Route53 point custom domains to CloudFront
+        if: env.CF_DIST_ID != '' && env.CUSTOM_DOMAINS != '' && env.HOSTED_ZONE_ID != ''
+        run: |
+          set -euo pipefail
+
+          CF_DESC="$(aws cloudfront get-distribution --id "$CF_DIST_ID")"
+          CF_DOMAIN="$(echo "$CF_DESC" | jq -r '.Distribution.DomainName')"
+          CF_HOSTED_ZONE_ID="Z2FDTNDATAQYW2"  # CloudFront 고정 HostedZoneId
+
+          IFS=',' read -ra DOMAINS <<< "${CUSTOM_DOMAINS}"
+
+          for d in "${DOMAINS[@]}"; do
+            cat > change-batch.json <<JSON
+            {
+              "Comment": "Alias ${d} to ${CF_DOMAIN}",
+              "Changes": [
+                {
+                  "Action": "UPSERT",
+                  "ResourceRecordSet": {
+                    "Name": "${d}",
+                    "Type": "A",
+                    "AliasTarget": {
+                      "HostedZoneId": "${CF_HOSTED_ZONE_ID}",
+                      "DNSName": "${CF_DOMAIN}",
+                      "EvaluateTargetHealth": false
+                    }
+                  }
+                },
+                {
+                  "Action": "UPSERT",
+                  "ResourceRecordSet": {
+                    "Name": "${d}",
+                    "Type": "AAAA",
+                    "AliasTarget": {
+                      "HostedZoneId": "${CF_HOSTED_ZONE_ID}",
+                      "DNSName": "${CF_DOMAIN}",
+                      "EvaluateTargetHealth": false
+                    }
+                  }
+                }
+              ]
+            }
+            JSON
+
+            echo "Updating Route53 alias for ${d} -> ${CF_DOMAIN}"
+            aws route53 change-resource-record-sets \
+              --hosted-zone-id "${HOSTED_ZONE_ID}" \
+              --change-batch file://change-batch.json
+          done
+
+      # 7) CloudFront 캐시 무효화 (프리픽스 index.html)
+      - name: Invalidate CloudFront (prefix index.html)
+        if: env.CF_DIST_ID != ''
+        run: |
+          PATH_TO_INVALIDATE="${APP_PREFIX%/}/index.html"   # "/dev" -> "/dev/index.html"
+          aws cloudfront create-invalidation \
+            --distribution-id "$CF_DIST_ID" \
+            --paths "$PATH_TO_INVALIDATE"
