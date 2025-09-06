@@ -4,7 +4,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="3264910c-ddd3-49ee-aa0b-24eec83a5fd2" name="Changes" comment="ci : 조건 오류&#10;&#10;if secrets 변수를 조건문에서 비교 불가능으로 env로 옮겨서 추가 확인" />
+    <list default="true" id="3264910c-ddd3-49ee-aa0b-24eec83a5fd2" name="Changes" comment="fix : 변수 저장 위치에 따른 오류 수정">
+      <change beforePath="$PROJECT_DIR$/.github/workflows/deploy-frontend.yml" beforeDir="false" afterPath="$PROJECT_DIR$/.github/workflows/deploy-frontend.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -66,12 +69,21 @@
       <option name="project" value="LOCAL" />
       <updated>1757143348144</updated>
     </task>
-    <option name="localTasksCounter" value="6" />
+    <task id="LOCAL-00006" summary="fix : 변수 저장 위치에 따른 오류 수정">
+      <option name="closed" value="true" />
+      <created>1757143600098</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1757143600098</updated>
+    </task>
+    <option name="localTasksCounter" value="7" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="ci : S3 정적 호스팅 테스트" />
     <MESSAGE value="ci : 조건 오류&#10;&#10;if secrets 변수를 조건문에서 비교 불가능으로 env로 옮겨서 추가 확인" />
-    <option name="LAST_COMMIT_MESSAGE" value="ci : 조건 오류&#10;&#10;if secrets 변수를 조건문에서 비교 불가능으로 env로 옮겨서 추가 확인" />
+    <MESSAGE value="fix : 변수 저장 위치에 따른 오류 수정" />
+    <option name="LAST_COMMIT_MESSAGE" value="fix : 변수 저장 위치에 따른 오류 수정" />
   </component>
 </project>
