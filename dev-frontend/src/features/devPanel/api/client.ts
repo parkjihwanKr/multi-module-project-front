@@ -2,11 +2,11 @@
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "";
 
 export const ENDPOINTS = {
-  logout: "/v1/auth/logout",
-  myInfo: "/v1/users/me",
-  productDetail: (id: number) => `/v1/products/${id}`,
-  orderCreate: "/v1/orders",
-  payments: "/v1/payments/me",
+  logout: "v1/auth/logout",
+  myInfo: "v1/users/me",
+  productDetail: (id: number) => `v1/products/${id}`,
+  orderCreate: "v1/orders",
+  payments: "v1/payments/me",
 };
 
 function resolveUrl(input: RequestInfo): RequestInfo {

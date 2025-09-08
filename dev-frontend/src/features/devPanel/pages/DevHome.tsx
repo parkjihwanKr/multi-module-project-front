@@ -8,6 +8,7 @@ export default function DevHome() {
   const {
     loading,
     output,
+    onLogin,
     onLogout,
     onMyInfo,
     onUpdateMyInfo,
@@ -26,7 +27,8 @@ export default function DevHome() {
    * 에러를 내는데, 해당 부분 자체는 문제가 없음으로 냅둠.
    */
   return (
-      <AppLayout header={<Header onLogout={onLogout} />} footer={<Footer />}>
+      <AppLayout header={
+        <Header onLogin={onLogin} onLogout={onLogout} />} footer={<Footer />}>
         <DevPanelMain
             loading={loading}
             output={output}
