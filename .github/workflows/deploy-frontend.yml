@@ -198,16 +198,31 @@ jobs:
           fi
           echo "CF_OAC_ID=$OAC_ID" >> "$GITHUB_ENV"
 
-      # 4) 분배를 S3 REST + OAC(HTTPS)로 전환 + SPA 매핑(403/404 -> /dev/index.html)
+      # 4) 분배를 S3 REST + OAC(HTTPS)로 전환 + SPA 매핑(403/404 -> index.html, OriginPath 고려)
       - name: Switch CF origin to S3 REST + OAC (HTTPS) and add SPA error mapping
         env:
           REST_ORIGIN: ${{ env.S3_BUCKET }}.s3.${{ env.AWS_REGION }}.amazonaws.com
         run: |
           set -euo pipefail
-          DESC="$(aws cloudfront get-distribution --id "$CF_DIST_ID")"
-          ETAG="$(echo "$DESC" | jq -r '.ETag')"
-          CFG="$(echo "$DESC" | jq -r '.Distribution.DistributionConfig')"
 
+          # get-distribution-config 로 정식 Config + ETag 획득
+          RAW="$(aws cloudfront get-distribution-config --id "$CF_DIST_ID")"
+          ETAG="$(echo "$RAW" | jq -r '.ETag')"
+          CFG="$(echo "$RAW" | jq -r '.DistributionConfig')"
+
+          # 오리진 0의 OriginPath와 APP_PREFIX 비교
+          ORIGIN_PATH="$(echo "$CFG" | jq -r '.Origins.Items[0].OriginPath // ""')"
+          PREFIX_TRIMMED="${APP_PREFIX#/}"     # "/dev" -> "dev"
+          PREFIX_SLASHED="/${PREFIX_TRIMMED}"  # "dev" -> "/dev"
+
+          # ResponsePagePath는 "배포 루트 기준". OriginPath가 /dev면 "/index.html", 아니면 "/dev/index.html"
+          if [ "$ORIGIN_PATH" = "$PREFIX_SLASHED" ]; then
+            ERR_PAGE="/index.html"
+          else
+            ERR_PAGE="${PREFIX_SLASHED%/}/index.html"
+          fi
+
+          # S3 REST + OAC로 전환
           CFG="$(echo "$CFG" | jq --arg dom "$REST_ORIGIN" --arg oac "$CF_OAC_ID" '
             .Origins.Items[0].DomainName = $dom
             | .Origins.Items[0] += { "S3OriginConfig": { "OriginAccessIdentity": "" } }
@@ -215,15 +230,15 @@ jobs:
             | del(.Origins.Items[0].CustomOriginConfig)
           ')"
 
-          CFG="$(echo "$CFG" | jq '
-            .CustomErrorResponses = (
-              .CustomErrorResponses // {Items:[], Quantity:0}
-            )
-            | .CustomErrorResponses.Items = [
-                { "ErrorCode": 403, "ResponseCode": "200", "ResponsePagePath": "/dev/index.html" },
-                { "ErrorCode": 404, "ResponseCode": "200", "ResponsePagePath": "/dev/index.html" }
-              ]
-            | .CustomErrorResponses.Quantity = (.CustomErrorResponses.Items | length)
+          # SPA 라우팅: 403/404 -> ERR_PAGE, Quantity 일치, ErrorCachingMinTTL 명시(권장)
+          CFG="$(echo "$CFG" | jq --arg err "$ERR_PAGE" '
+            .CustomErrorResponses = {
+              "Items": [
+                { "ErrorCode": 403, "ResponseCode": "200", "ResponsePagePath": $err, "ErrorCachingMinTTL": 300 },
+                { "ErrorCode": 404, "ResponseCode": "200", "ResponsePagePath": $err, "ErrorCachingMinTTL": 300 }
+              ],
+              "Quantity": 2
+            }
           ')"
 
           echo "$CFG" > dist-config.json
@@ -231,6 +246,7 @@ jobs:
             --id "$CF_DIST_ID" \
             --if-match "$ETAG" \
             --distribution-config file://dist-config.json
+
 
       # 5) S3 버킷 정책(OAC만 허용) + 퍼블릭 차단
       - name: Apply S3 bucket policy for OAC
