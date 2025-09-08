@@ -334,6 +334,8 @@ jobs:
         run: |
           set -euo pipefail
           
+          HOSTED_ZONE_ID="${HOSTED_ZONE_ID##*/}"
+          
           CF_DESC="$(aws cloudfront get-distribution --id "$CF_DIST_ID")"
           CF_DOMAIN="$(echo "$CF_DESC" | jq -r '.Distribution.DomainName')"
           CF_HOSTED_ZONE_ID="Z2FDTNDATAQYW2"
@@ -374,9 +376,8 @@ jobs:
                 ]
               }' > change-batch.json
           
-            HZ="${HOSTED_ZONE_ID##*/}"
             aws route53 change-resource-record-sets \
-              --hosted-zone-id "$HZ" \
+              --hosted-zone-id "$HOSTED_ZONE_ID" \
               --change-batch file://change-batch.json
           done
 
