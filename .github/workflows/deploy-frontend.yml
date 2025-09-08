@@ -329,18 +329,53 @@ jobs:
             --distribution-config file://dist-config.json
 
       # 8) Route53: 커스텀 도메인 → CloudFront ALIAS (옵션)
+      # https://repost.aws/knowledge-center/troubleshoot-route53-resource-record
       - name: Route53 point custom domains to CF
         if: env.CUSTOM_DOMAINS != '' && env.HOSTED_ZONE_ID != ''
         run: |
           set -euo pipefail
-          
-          HOSTED_ZONE_ID="${HOSTED_ZONE_ID##*/}"
-          
+          set -x
+
+          # 0) HOSTED_ZONE_ID 정규화: ARN/경로/공백 제거
+          HZ_RAW="${HOSTED_ZONE_ID}"
+          HZ="$(printf '%s' "$HZ_RAW" \
+              | sed -e 's#.*hostedzone/##' -e 's#^.*/##' \
+              | tr -d '[:space:]')"
+
+          echo "HOSTED_ZONE_ID(raw)   = '$HZ_RAW'"
+          echo "HOSTED_ZONE_ID(clean) = '$HZ'"
+
+          # 1) 형식/길이 검증
+          LEN=${#HZ}
+          if ! [[ "$HZ" =~ ^[A-Z0-9]+$ ]]; then
+            echo "ERROR: Hosted Zone ID has invalid characters. Expect only A-Z0-9 (e.g., Z23ABC4XYZL05B)."
+            exit 1
+          fi
+          if [ "$LEN" -gt 32 ]; then
+            echo "ERROR: Hosted Zone ID length ($LEN) > 32. Check your secret value."
+            exit 1
+          fi
+
+          # 2) CloudFront 배포 도메인 및 CF HostedZoneId
           CF_DESC="$(aws cloudfront get-distribution --id "$CF_DIST_ID")"
           CF_DOMAIN="$(echo "$CF_DESC" | jq -r '.Distribution.DomainName')"
           CF_HOSTED_ZONE_ID="Z2FDTNDATAQYW2"
-          
-          IFS=',' read -ra DOMAINS <<< "${CUSTOM_DOMAINS}"
+
+          # 3) 도메인 정제(스킴/경로/공백 제거, 소문자화)
+          IFS=',' read -ra DOMAINS_RAW <<< "${CUSTOM_DOMAINS}"
+          DOMAINS=()
+          for raw in "${DOMAINS_RAW[@]}"; do
+            d="$(echo "$raw" | xargs | tr '[:upper:]' '[:lower:]')"
+            [ -z "$d" ] && continue
+            d="${d#http://}"; d="${d#https://}"; d="${d%%/*}"; d="${d%.}"
+            if [[ "$d" =~ ^(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)+$ ]]; then
+              DOMAINS+=("$d")
+            else
+              echo "Skip invalid domain literal: '$d'"
+            fi
+          done
+
+          # 4) 도메인별 UPSERT
           for d in "${DOMAINS[@]}"; do
             jq -n \
               --arg domain "$d" \
@@ -375,9 +410,12 @@ jobs:
                   }
                 ]
               }' > change-batch.json
-          
+
+            echo "Applying to hosted zone '$HZ' for domain '$d'..."
+            cat change-batch.json
+
             aws route53 change-resource-record-sets \
-              --hosted-zone-id "$HOSTED_ZONE_ID" \
+              --hosted-zone-id "$HZ" \
               --change-batch file://change-batch.json
           done
 
