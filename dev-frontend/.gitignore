@@ -23,4 +23,4 @@ dist-ssr
 *.sln
 *.sw?
 
-.idea/workspace.xml
+workspace.xml
