@@ -333,43 +333,47 @@ jobs:
         if: env.CUSTOM_DOMAINS != '' && env.HOSTED_ZONE_ID != ''
         run: |
           set -euo pipefail
+          
           CF_DESC="$(aws cloudfront get-distribution --id "$CF_DIST_ID")"
           CF_DOMAIN="$(echo "$CF_DESC" | jq -r '.Distribution.DomainName')"
-          CF_HOSTED_ZONE_ID="Z2FDTNDATAQYW2"  # CloudFront 고정 HostedZoneId
-
+          CF_HOSTED_ZONE_ID="Z2FDTNDATAQYW2"
+          
           IFS=',' read -ra DOMAINS <<< "${CUSTOM_DOMAINS}"
           for d in "${DOMAINS[@]}"; do
-            cat > change-batch.json <<JSON
-            {
-              "Comment": "Alias ${d} to ${CF_DOMAIN}",
-              "Changes": [
-                {
-                  "Action": "UPSERT",
-                  "ResourceRecordSet": {
-                    "Name": "${d}",
-                    "Type": "A",
-                    "AliasTarget": {
-                      "HostedZoneId": "${CF_HOSTED_ZONE_ID}",
-                      "DNSName": "${CF_DOMAIN}",
-                      "EvaluateTargetHealth": false
+            jq -n \
+              --arg domain "$d" \
+              --arg cf "$CF_DOMAIN" \
+              --arg cf_hz "$CF_HOSTED_ZONE_ID" \
+              '{
+                Comment: ("Alias " + $domain + " to " + $cf),
+                Changes: [
+                  {
+                    Action: "UPSERT",
+                    ResourceRecordSet: {
+                      Name: $domain,
+                      Type: "A",
+                      AliasTarget: {
+                        HostedZoneId: $cf_hz,
+                        DNSName: $cf,
+                        EvaluateTargetHealth: false
+                      }
+                    }
+                  },
+                  {
+                    Action: "UPSERT",
+                    ResourceRecordSet: {
+                      Name: $domain,
+                      Type: "AAAA",
+                      AliasTarget: {
+                        HostedZoneId: $cf_hz,
+                        DNSName: $cf,
+                        EvaluateTargetHealth: false
+                      }
                     }
                   }
-                },
-                {
-                  "Action": "UPSERT",
-                  "ResourceRecordSet": {
-                    "Name": "${d}",
-                    "Type": "AAAA",
-                    "AliasTarget": {
-                      "HostedZoneId": "${CF_HOSTED_ZONE_ID}",
-                      "DNSName": "${CF_DOMAIN}",
-                      "EvaluateTargetHealth": false
-                    }
-                  }
-                }
-              ]
-            }
-            JSON
+                ]
+              }' > change-batch.json
+          
             aws route53 change-resource-record-sets \
               --hosted-zone-id "${HOSTED_ZONE_ID}" \
               --change-batch file://change-batch.json
