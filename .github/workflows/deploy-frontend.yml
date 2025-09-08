@@ -374,8 +374,9 @@ jobs:
                 ]
               }' > change-batch.json
           
+            HZ="${HOSTED_ZONE_ID##*/}"
             aws route53 change-resource-record-sets \
-              --hosted-zone-id "${HOSTED_ZONE_ID}" \
+              --hosted-zone-id "$HZ" \
               --change-batch file://change-batch.json
           done
 
