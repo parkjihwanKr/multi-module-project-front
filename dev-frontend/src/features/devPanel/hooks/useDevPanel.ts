@@ -39,7 +39,11 @@ export function useDevPanel() {
 
   // 개별 액션들
   const onLogin = wrap("Login", async () => {
-    window.location.replace(loginRedirectUrl);
+    const to = loginRedirectUrl;
+    const stub = { status: 302, statusText: "Redirect", data: { to } };
+    window.location.replace(to);
+    // 반환 형태를 { status, statusText, data }로 맞췄기에 처리 로직 추가
+    return stub;
   });
 
   const onLogout = wrap("Logout", async () => {
