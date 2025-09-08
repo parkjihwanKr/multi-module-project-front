@@ -9,6 +9,7 @@ import {
 } from "../api/client";
 
 export function useDevPanel() {
+  const loginRedirectUrl = "https://dev.auth.ap-northeast-2.amazoncognito.com/login?client_id=3cl5co374t00o6nuurgiu4qco0&redirect_uri=https%3A%2F%2Fpnql8ejfy3.execute-api.ap-northeast-2.amazonaws.com%2Fdev%2Fv1%2Fauth%2Fcallback&response_type=code&scope=email+openid+phone";
   const [loading, setLoading] = useState(false);
   const [output, setOutput] = useState("Ready.");
 
@@ -37,6 +38,10 @@ export function useDevPanel() {
   );
 
   // 개별 액션들
+  const onLogin = wrap("Login", async () => {
+    window.location.replace(loginRedirectUrl);
+  });
+
   const onLogout = wrap("Logout", async () => {
     let result;
     try{
@@ -78,7 +83,7 @@ export function useDevPanel() {
       const worker = async (count: number) => {
         for (let i = 0; i < count; i++) {
           try {
-            const { ok } = await fetch("/v1/orders", {
+            const { ok } = await fetch("v1/orders", {
               method: "POST",
               credentials: "include",
               headers: { "Content-Type": "application/json", Accept: "application/json" },
@@ -109,6 +114,7 @@ export function useDevPanel() {
   return {
     loading,
     output,
+    onLogin,
     onLogout,
     onMyInfo,
     onUpdateMyInfo,
