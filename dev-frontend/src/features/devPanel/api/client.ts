@@ -2,7 +2,7 @@
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "";
 
 export const DEV_API_GATEWAY
-    = "https://pnql8ejfy3.execute-api.ap-northeast-2.amazonaws.com/dev";
+    = "https://api.dev.baegobiseu.com";
 
 export const ENDPOINTS = {
   logout: "v1/auth/logout",
