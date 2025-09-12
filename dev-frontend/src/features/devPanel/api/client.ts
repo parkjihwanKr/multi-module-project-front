@@ -79,12 +79,21 @@ export async function apiLogout() {
     credentials: "include",
     headers: { "Content-Type": "application/json" },
   });
+  clearAuthMemory();
+  alert("test");
   return { ok: res.ok, status: res.status, statusText: res.statusText, data: null };
 }
 
 export async function apiMyInfo() {
   // 공통 래퍼가 URL 붙이기/파싱/Envelope을 모두 처리
-  return fetchText(ENDPOINTS.myInfo, { headers: authHeaders() });
+  // return fetchText(ENDPOINTS.myInfo, { headers: authHeaders() });
+  const res
+      = await fetch(resolveUrl(DEV_API_GATEWAY+"/"+ENDPOINTS.myInfo), {
+    method: "GET",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+  });
+  return { ok: res.ok, status: res.status, statusText: res.statusText, data: null };
 }
 
 export async function apiProductDetail(id: number) {
