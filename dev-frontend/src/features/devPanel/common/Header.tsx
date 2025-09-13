@@ -5,10 +5,10 @@ export default function Header(
   return (
       <div className={styles.wrap}>
         <button onClick={onLogin} className={styles.loginBtn}>
-          로그인
+          Login
         </button>
         <button onClick={onLogout} className={styles.logoutBtn}>
-          로그아웃
+          Logout
         </button>
       </div>
   );
