@@ -8,7 +8,9 @@ export const ENDPOINTS = {
   refresh : "v1/auth/refresh",
   productDetails: (id: number) => `v1/products/${id}`,
   orders: "v1/orders",
-  payments: "v1/payments"
+  payments: "v1/payments",
+  redirectUrl:
+      "https://auth.dev.baegobiseu.com/login?client_id=3cl5co374t00o6nuurgiu4qco0&response_type=code&scope=email+openid+phone&redirect_uri=https%3A%2F%2Fapi.dev.baegobiseu.com%2Fv1%2Fauth%2Fcallback"
 };
 
 // URL 보정 유틸

@@ -1,10 +1,14 @@
 export class ApiError extends Error {
-  constructor(
-      public status: number,
-      public statusText: string,
-      public body?: unknown
-  ) {
+  status: number;
+  statusText: string;
+  body?: unknown;
+
+  constructor(status: number, statusText: string, body?: unknown) {
     super(`${status} ${statusText}`);
+    this.status = status;
+    this.statusText = statusText;
+    this.body = body;
+    Object.setPrototypeOf(this, ApiError.prototype); // instanceof 안정성
   }
 }
 

@@ -33,8 +33,7 @@ async function tryRefresh(): Promise<string | null> {
         setAccessToken(null);
         return null;
       } finally {
-        // 완료 후 다음 호출을 위해 초기화
-        const _ = refreshPromise; refreshPromise = null;
+        refreshPromise = null;
       }
     })();
   }
@@ -79,7 +78,8 @@ async function callJSON<T>(
     if (e instanceof ApiError) {
       return { ok: false, status: e.status, statusText: e.statusText, data: (e.body as T) ?? null };
     }
-    return { ok: false, status: 500, statusText: "Network Error", data: e.message };
+    const msg = e instanceof Error ? e.message : String(e);
+    return { ok: false, status: 0, statusText: "Network Error", data: msg as unknown as T };
   }
 }
 
