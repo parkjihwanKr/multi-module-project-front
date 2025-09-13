@@ -5,7 +5,7 @@ import {
   apiMyInfo,
   apiOrderCreate,
   apiPaymentsMe,
-  apiProductDetail, clearAuthTokens,
+  apiProductDetail,
 } from "../api/client";
 
 export function useDevPanel() {
@@ -47,14 +47,12 @@ export function useDevPanel() {
   });
 
   const onLogout = wrap("Logout", async () => {
-    let result;
     try{
-      result = await apiLogout();
-    }finally {
-      clearAuthTokens();
+      const result = await apiLogout();
+      return result;
+    }catch (e) {
+      throw e;
     }
-    if(result.ok) window.location.replace("/login");
-    return result;
   });
   const onMyInfo = wrap("내 정보 조회", apiMyInfo);
   const onUpdateMyInfo = wrap("내 정보 조회", apiMyInfo);//apiUpdateMyInfo);
