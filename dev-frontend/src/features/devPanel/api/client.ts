@@ -76,7 +76,10 @@ async function callJSON<T>(
       return { ok: false, status: 401, statusText: "Unauthorized", data: null };
     }
     if (e instanceof ApiError) {
-      return { ok: false, status: e.status, statusText: e.statusText, data: (e.body as T) ?? null };
+      return {
+        ok: false, status: e.status,
+        statusText: e.statusText, data: (e.body as T) ?? null
+      };
     }
     const msg = e instanceof Error ? e.message : String(e);
     return { ok: false, status: 0, statusText: "Network Error", data: msg as unknown as T };
