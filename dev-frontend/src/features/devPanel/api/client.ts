@@ -1,115 +1,135 @@
-// src/features/devPanel/api/client.ts
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "";
-
-export const DEV_API_GATEWAY
-    = "https://api.dev.baegobiseu.com";
-
-export const ENDPOINTS = {
-  logout: "v1/auth/logout",
-  myInfo: "v1/users/me",
-  productDetail: (id: number) => `v1/products/${id}`,
-  orderCreate: "v1/orders",
-  payments: "v1/payments/me",
-};
-
-function resolveUrl(input: RequestInfo): RequestInfo {
-  if (typeof input === "string" && input.startsWith("/")) {
-    return `${API_BASE}${input}`;
-  }
-  return input;
-}
-
-// 삭제 예정
-export function clearAuthTokens() {
-  localStorage.removeItem("ACCESS_TOKEN");
-  localStorage.removeItem("ID_TOKEN");
-  localStorage.removeItem("REFRESH_TOKEN");
-}
+import { DEV_API_GATEWAY, ENDPOINTS, resolveUrl } from "./env";
+import { fetchJSON, ApiError } from "./http";
 
 let ACCESS_TOKEN_MEMORY: string | null = null;
+export function setAccessToken(token: string | null) { ACCESS_TOKEN_MEMORY = token; }
+export function getAccessToken(): string | null { return ACCESS_TOKEN_MEMORY; }
+export function clearAuthMemory() { ACCESS_TOKEN_MEMORY = null; }
 
-export function setAccessToken(token: string | null) {
-  ACCESS_TOKEN_MEMORY = token;
-}
-
-export function getAccessToken(): string | null {
-  return ACCESS_TOKEN_MEMORY;
-}
-
-// 필요하면 메모리 클리어 헬퍼
-export function clearAuthMemory() {
-  ACCESS_TOKEN_MEMORY = null;
-}
-
-// 공통 fetch 헬퍼 (텍스트/JSON 자동 파싱)
-async function fetchText(input: RequestInfo, init?: RequestInit) {
-  const req: RequestInit = {
-    credentials: "include",
-    ...init,
-  };
-  const res = await fetch(resolveUrl(input), req);
-  const text = await res.text();
-
-  let data: unknown = text;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    /* JSON이 아니면 그대로 텍스트 유지 */
-  }
-
-  return { ok: res.ok, status: res.status, statusText: res.statusText, data };
-}
-
-// Authorization 헤더(옵션)
+// Authorization 헤더 부착
 function authHeaders(): Record<string, string> {
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    Accept: "application/json",
+  const h: Record<string, string> = {};
+  const t = getAccessToken();
+  if (t) h.Authorization = `Bearer ${t}`;
+  return h;
+}
+
+// 리프레시 중복 호출 방지(동시 요청 큐)
+let refreshPromise: Promise<string | null> | null = null;
+
+async function tryRefresh(): Promise<string | null> {
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      // 세션 쿠키 보내기 위해 credentials: 'include'
+      const url = `${DEV_API_GATEWAY}/${ENDPOINTS.refresh}`;
+      try {
+        const data = await fetchJSON<{ accessToken: string }>(url, {
+          method: "POST",
+          credentials: "include",
+        });
+        setAccessToken(data?.accessToken ?? null);
+        return getAccessToken();
+      } catch {
+        setAccessToken(null);
+        return null;
+      } finally {
+        refreshPromise = null;
+      }
+    })();
+  }
+  return refreshPromise;
+}
+
+// 공통 호출: 401(만료) 시 1회 자동 갱신 후 재시도
+async function callJSON<T>(
+    pathOrUrl: string,
+    opts: {
+      method?: string;
+      headers?: Record<string, string>;
+      body?: any;
+      credentials?: RequestCredentials;
+    } = {},
+    triedRefresh = false
+): Promise<{ ok: boolean; status: number; statusText: string; data: T | null }> {
+  const url = pathOrUrl.startsWith("http") ? pathOrUrl : resolveUrl(pathOrUrl);
+  const merged = {
+    ...opts,
+    headers: { ...(opts.headers ?? {}), ...authHeaders() }, // 항상 최신 토큰 부착
   };
-  const idToken = getAccessToken(); // ← localStorage 대신 메모리 사용
-  if (idToken) headers.Authorization = `Bearer ${idToken}`;
-  return headers;
+
+  try {
+    const data = await fetchJSON<T>(url, merged);
+    return { ok: true, status: 200, statusText: "OK", data };
+  } catch (e) {
+    if (e instanceof ApiError && (e.status === 401 || e.status === 419)) {
+      if (triedRefresh) {
+        // 이미 한 번 시도했으면 더 이상 반복하지 않음
+        return { ok: false, status: e.status, statusText: e.statusText, data: (e.body as T) ?? null };
+      }
+      // 액세스 토큰을 갱신 시도
+      const newToken = await tryRefresh();
+      if (newToken) {
+        // 새 토큰으로 재시도 (Authorization 헤더는 위에서 매번 조립되므로 그대로 call)
+        return callJSON<T>(url, opts, true);
+      }
+      // 리프레시 실패 → 인증 만료 처리
+      return { ok: false, status: 401, statusText: "Unauthorized", data: null };
+    }
+    if (e instanceof ApiError) {
+      return { ok: false, status: e.status, statusText: e.statusText, data: (e.body as T) ?? null };
+    }
+    const msg = e instanceof Error ? e.message : String(e);
+    return { ok: false, status: 0, statusText: "Network Error", data: msg as unknown as T };
+  }
 }
 
-// ===== 개별 API 함수들 =====
 export async function apiLogout() {
-  const res
-      = await fetch(resolveUrl(DEV_API_GATEWAY+"/"+ENDPOINTS.logout), {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-  });
-  clearAuthMemory();
-  alert("test");
-  return { ok: res.ok, status: res.status, statusText: res.statusText, data: null };
+  const resp = await callJSON<null>(
+      `${DEV_API_GATEWAY}/${ENDPOINTS.logout}`, // 절대 URL 사용도 OK
+      { method: "POST", credentials: "include" }
+  );
+  if (resp.ok) clearAuthMemory();
+  return resp;
 }
 
+/** 이하의 API 처리는 AccessToken을 통한 API GATEWAY JWT Authorizer 인증 흐름만 처리 */
+// 내 정보 조회
 export async function apiMyInfo() {
-  // 공통 래퍼가 URL 붙이기/파싱/Envelope을 모두 처리
-  // return fetchText(ENDPOINTS.myInfo, { headers: authHeaders() });
-  const res
-      = await fetch(resolveUrl(DEV_API_GATEWAY+"/"+ENDPOINTS.myInfo), {
-    method: "GET",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-  });
-  return { ok: res.ok, status: res.status, statusText: res.statusText, data: null };
+  return callJSON<{ id: string; email: string; role: string }>(
+      `${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`,
+      {
+        // 토큰 기반일 때만 Authorization 부착
+        method: "GET", credentials: 'omit', headers: { ...authHeaders() },
+      }
+  );
 }
 
+// 상품 상세
 export async function apiProductDetail(id: number) {
-  return fetchText(ENDPOINTS.productDetail(id), { headers: authHeaders() });
+  return callJSON(`${ENDPOINTS.productDetails(id)}`, {
+    method: "GET",
+    credentials: 'omit',
+    headers: { ...authHeaders() },
+  });
 }
 
 export type OrderCreateInput = { productId: number; quantity: number };
 
+// 주문 생성
 export async function apiOrderCreate(input: OrderCreateInput) {
-  return fetchText(ENDPOINTS.orderCreate, {
+  return callJSON(`${ENDPOINTS.orders}`, {
     method: "POST",
-    headers: authHeaders(),
-    body: JSON.stringify(input),
+    credentials: 'omit',
+    headers: { ...authHeaders() },
+    body: input,
   });
 }
 
+// 내 결제 내역
 export async function apiPaymentsMe() {
-  return fetchText(ENDPOINTS.payments, { headers: authHeaders() });
+  return callJSON(`${ENDPOINTS.payments}`, {
+    method: "GET",
+    credentials: "include",
+    headers: { ...authHeaders() },
+  });
 }
