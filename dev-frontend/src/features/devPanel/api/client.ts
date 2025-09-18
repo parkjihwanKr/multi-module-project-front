@@ -101,8 +101,7 @@ export async function apiMyInfo() {
   return callJSON<{ id: string; email: string; role: string }>(
       `${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`,
       {
-        // 토큰 기반일 때만 Authorization 부착
-        method: "GET", credentials: 'omit', headers: { ...authHeaders() },
+        method: "GET", credentials: 'include', headers: { ...authHeaders() },
       }
   );
 }
