@@ -19,6 +19,25 @@ function authHeaders(): Record<string, string> {
 // 리프레시 중복 호출 방지(동시 요청 큐)
 let refreshPromise: Promise<string | null> | null = null;
 
+async function completeHostedUiLogin() {
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get("code");
+  if (!code) throw new Error("missing code");
+
+  // 서버는 지금 GET으로 code 받도록 되어 있으니 그대로 사용
+  const res = await fetch(
+      `https://api.dev.baegobiseu.com/v1/auth/callback?code=${encodeURIComponent(code)}`,
+      { method: "GET", credentials: "include" }
+  );
+  if (!res.ok) throw new Error(`callback failed: ${res.status}`);
+
+  const data = await res.json();
+  setAccessToken(data?.accessToken ?? null);
+  window.location.replace(`${ENDPOINTS.home}`);
+}
+
+completeHostedUiLogin().catch(console.error);
+
 async function tryRefresh(): Promise<string | null> {
   if (!refreshPromise) {
     refreshPromise = (async () => {

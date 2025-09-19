@@ -2,6 +2,7 @@ export const DEV_API_GATEWAY = "https://api.dev.baegobiseu.com";
 
 // 엔드포인트 경로 집합
 export const ENDPOINTS = {
+  home: "https://dev.baegobiseu.com/",
   myInfo: "v1/users/me",
   logout: "v1/auth/logout",
   login: "v1/auth/login",
