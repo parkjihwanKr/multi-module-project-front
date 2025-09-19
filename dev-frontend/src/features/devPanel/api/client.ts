@@ -10,8 +10,12 @@ export function clearAuthMemory() { ACCESS_TOKEN_MEMORY = null; }
 function authHeaders(): Record<string, string> {
   const h: Record<string, string> = {};
   const t = getAccessToken();
-  if (t) h.Authorization = `Bearer ${t}`;
-  return h;
+  if (t) {
+    h.Authorization = `Bearer ${t}`;
+    return h;
+  } else{
+    alert("AccessToken is not exist in Memeory");
+  }
 }
 
 // 리프레시 중복 호출 방지(동시 요청 큐)
