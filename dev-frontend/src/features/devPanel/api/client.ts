@@ -10,11 +10,10 @@ export function clearAuthMemory() { ACCESS_TOKEN_MEMORY = null; }
 function authHeaders(): Record<string, string> {
   const h: Record<string, string> = {};
   const t = getAccessToken();
-  if (t) {
-    h.Authorization = `Bearer ${t}`;
-    return h;
-  } else{
-    alert("AccessToken is not exist in Memeory");
+  if (t) return { Authorization: `Bearer ${t}` };
+  else {
+    console.warn("Access token is not in memory");
+    return {};
   }
 }
 
