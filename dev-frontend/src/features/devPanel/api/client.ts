@@ -8,7 +8,6 @@ export function clearAuthMemory() { ACCESS_TOKEN_MEMORY = null; }
 
 // Authorization 헤더 부착
 function authHeaders(): Record<string, string> {
-  const h: Record<string, string> = {};
   const t = getAccessToken();
   if (t) return { Authorization: `Bearer ${t}` };
   else {
