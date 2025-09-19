@@ -27,11 +27,10 @@ async function tryRefresh(): Promise<string | null> {
       // 세션 쿠키 보내기 위해 credentials: 'include'
       const url = `${DEV_API_GATEWAY}/${ENDPOINTS.refresh}`;
       try {
-        const data = await fetchJSON<{ accessToken: string }>(url, {
-          method: "POST",
-          credentials: "include",
-        });
-        setAccessToken(data?.accessToken ?? null);
+        const data = await fetchJSON<any>(
+            url, { method: "POST", credentials: "include" });
+        const token = data?.accessToken ?? data?.access_token ?? null;
+        setAccessToken(token);
         return getAccessToken();
       } catch {
         setAccessToken(null);
