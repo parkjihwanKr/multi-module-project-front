@@ -1,13 +1,16 @@
 import {JSX, useEffect} from "react";
+import { useNavigate } from "react-router-dom";
 import { setAccessToken } from "../api/client";
-import { ENDPOINTS } from "../api/env";
+import { ENDPOINTS } from "../api/env"; // alias 없이 상대경로 권장
 
 export default function LoginCallback(): JSX.Element | null {
+  const navigate = useNavigate();
+
   useEffect(() => {
     (async () => {
       const params = new URLSearchParams(location.search);
       const code = params.get("code");
-      if (!code) return;
+      if (!code) { navigate("/", { replace: true }); return; }
 
       const res = await fetch(
           `${ENDPOINTS.callback}?code=${encodeURIComponent(code)}`,
@@ -16,16 +19,20 @@ export default function LoginCallback(): JSX.Element | null {
       if (!res.ok) throw new Error(`callback failed: ${res.status}`);
       const data = await res.json();
 
+      // 1) 메모리 토큰 주입
       setAccessToken(data?.accessToken ?? null);
 
-      // URL에서 ?code 제거 (리로드 없음)
-      window.history.replaceState({}, "", "/");
+      // (선택) 사용자가 강제로 새로고침해도 복구되게, 1회성 브리지
+      if (data?.accessToken) {
+        sessionStorage.setItem("boot_access_token", data.accessToken);
+      }
 
-      // 필요 시 복귀 경로 처리
-      // const returnTo = sessionStorage.getItem("returnTo") || "/";
+      // 2) SPA 내에서 바로 홈(or returnTo)으로 전환 (풀 리로드 없음)
+      const returnTo = sessionStorage.getItem("returnTo") || "/";
       sessionStorage.removeItem("returnTo");
-    })().catch(console.error);
-  }, []);
+      navigate(returnTo, { replace: true });
+    })().catch(() => navigate("/", { replace: true }));
+  }, [navigate]);
 
-  return null; // 로딩만 하는 페이지
+  return null;
 }
