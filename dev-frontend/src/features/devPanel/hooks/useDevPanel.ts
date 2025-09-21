@@ -1,6 +1,6 @@
 // src/features/devPanel/hooks/useDevPanel.ts
 import { useCallback, useState } from "react";
-import { ENDPOINTS } from "../api/env";
+import {getRedirectUrl} from "../api/env";
 import {
   apiLogout,
   apiMyInfo,
@@ -17,7 +17,7 @@ type StdResp<T = unknown> = {
 };
 
 export function useDevPanel() {
-  const loginRedirectUrl = ENDPOINTS.redirectUrl;
+  const loginRedirectUrl = getRedirectUrl();
   const [loading, setLoading] = useState(false);
   const [output, setOutput] = useState("Ready.");
 
