@@ -29,14 +29,13 @@ async function handleLoginCallback() {
   // 4) URL 정리 (code/state 제거)
   window.history.replaceState({}, "", "/");
 
-  // 5) 원래 가려던 곳으로 복귀
+  // 5) 원래 가려던 곳으로 복귀 (리로드 없이)
   const returnTo = sessionStorage.getItem("returnTo") || "/";
   sessionStorage.removeItem("returnTo");
 
-  // SPA라면 라우터로 이동(리로드 없이). 바닐라면 아래 중 하나 택1:
-  // - 리로드 없이 앱 재그리기: initApp(); window.history.replaceState({}, "", returnTo);
-  // - 간단히 이동(리로드됨): 
-  window.location.replace(returnTo);
+  // 여기서는 전역 라우터 접근이 없다고 가정하고, 간단하게:
+  window.history.pushState({}, "", returnTo);
+  window.dispatchEvent(new PopStateEvent("popstate"));
 }
 
 (async () => {

@@ -1,10 +1,19 @@
 import React from "react";
-import ReactDOM from "react-dom/client";
-import "./index.css";            // ← 반드시 존재해야 함
-import DevHome from "./features/devPanel/pages/DevHome";
+import { createRoot } from "react-dom/client";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
+// 아래 두 컴포넌트가 "default export"인지 확인하세요.
+// (아래 2번 항목 참고)
+import DevHome from "./features/devPanel/pages/DevHome";
+import LoginCallback from "./features/devPanel/components/LoginCallback";
+
+createRoot(document.getElementById("root")!).render(
     <React.StrictMode>
-      <DevHome />
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<DevHome />} />
+          <Route path="/login/callback" element={<LoginCallback />} />
+        </Routes>
+      </BrowserRouter>
     </React.StrictMode>
 );
