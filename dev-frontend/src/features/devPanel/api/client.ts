@@ -33,10 +33,7 @@ async function completeHostedUiLogin() {
 
   const data = await res.json();
   setAccessToken(data?.accessToken ?? null);
-  window.location.replace(`${ENDPOINTS.home}`);
 }
-
-completeHostedUiLogin().catch(console.error);
 
 async function tryRefresh(): Promise<string | null> {
   if (!refreshPromise) {
