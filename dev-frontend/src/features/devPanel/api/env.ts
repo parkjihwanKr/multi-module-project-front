@@ -36,7 +36,7 @@ export function getRedirectUrl(): string {
   u.search = new URLSearchParams({
     response_type: "code",
     client_id: COGNITO_CLIENT_ID,
-    redirect_uri: ENDPOINTS.callback,
+    redirect_uri: FRONT_REDIRECT_URI,
     scope,
     state,
   }).toString();
