@@ -22,7 +22,7 @@ export default function LoginCallback(): JSX.Element | null {
       window.history.replaceState({}, "", "/");
 
       // 필요 시 복귀 경로 처리
-      const returnTo = sessionStorage.getItem("returnTo") || "/";
+      // const returnTo = sessionStorage.getItem("returnTo") || "/";
       sessionStorage.removeItem("returnTo");
     })().catch(console.error);
   }, []);
