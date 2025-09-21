@@ -1,6 +1,6 @@
 import {JSX, useEffect} from "react";
 import { setAccessToken } from "../api/client";
-import { ENDPOINTS } from "@/features/devPanel/api/env";
+import { ENDPOINTS } from "../api/env";
 
 export default function LoginCallback(): JSX.Element | null {
   useEffect(() => {
