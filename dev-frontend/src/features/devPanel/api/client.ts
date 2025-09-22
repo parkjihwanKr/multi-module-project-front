@@ -3,27 +3,20 @@ import { fetchJSON, ApiError } from "./http";
 
 let ACCESS_TOKEN_MEMORY: string | null = null;
 export function setAccessToken(token: string | null) {
-  console.debug("setAccessToken()", token);
   ACCESS_TOKEN_MEMORY = token;
-  if (token) {
-    sessionStorage.setItem("boot_access_token", token);
-  } else {
-    sessionStorage.removeItem("boot_access_token");
-  }
 }
 
 export function getAccessToken(): string | null {
-  console.debug("getAccessToken() ->", ACCESS_TOKEN_MEMORY);
   return ACCESS_TOKEN_MEMORY;
 }
 export function clearAuthMemory() { ACCESS_TOKEN_MEMORY = null; }
 
-// 초기화
-export function bootstrapAccessTokenFromSession() {
-  const token = sessionStorage.getItem("boot_access_token");
-  if (token) {
-    setAccessToken(token);
-  }
+// 메모리에 토큰이 존재하지 않을 때
+export async function ensureAccessToken(): Promise<string | null> {
+  const t = getAccessToken();
+  if (t) return t;
+  // 메모리에 토큰이 없을 때만 /refresh를 호출해 신규 토큰을 메모리에 세팅
+  return await tryRefresh(); // 성공 시 새 토큰 문자열, 실패 시 null
 }
 
 // Authorization 헤더 부착
