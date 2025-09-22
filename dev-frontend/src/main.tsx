@@ -7,7 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 // (아래 2번 항목 참고)
 import DevHome from "./features/devPanel/pages/DevHome";
 import LoginCallback from "./features/devPanel/components/LoginCallback";
-import {bootstrapAccessTokenFromSession, setAccessToken} from "@/features/devPanel/api/client.ts";
+import {bootstrapAccessTokenFromSession} from "./features/devPanel/api/client.ts";
 
 bootstrapAccessTokenFromSession();
 
