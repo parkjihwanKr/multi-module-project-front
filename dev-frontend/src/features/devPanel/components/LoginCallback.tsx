@@ -14,10 +14,10 @@ export default function LoginCallback(): JSX.Element | null {
       const code = params.get("code");
       if (!code) { navigate("/", { replace: true }); return; }
 
-      const res = await fetch(
-          `${ENDPOINTS.callback}?code=${encodeURIComponent(code)}`,
-          { method: "GET", credentials: "include" }
-      );
+      const res
+          = await fetch(`${ENDPOINTS.callback}?code=${encodeURIComponent(code!)}`, {
+        method: 'GET', credentials: 'include', headers: { 'Accept': 'application/json' },
+      });
       if (!res.ok) throw new Error(`callback failed: ${res.status}`);
       const data = await res.json();
 
