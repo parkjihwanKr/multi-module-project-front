@@ -1,6 +1,6 @@
 import {JSX, useEffect} from "react";
 import { useNavigate } from "react-router-dom";
-import { setAccessToken } from "../api/client";
+import {getAccessToken, setAccessToken} from "../api/client";
 import { ENDPOINTS } from "../api/env"; // alias 없이 상대경로 권장
 
 export default function LoginCallback(): JSX.Element | null {
@@ -24,8 +24,9 @@ export default function LoginCallback(): JSX.Element | null {
       console.log("callback response", data);
       // 1) 메모리 토큰 주입
       const token = data?.accessToken ?? data?.access_token ?? null;
+      console.log("LoginCallback will call setAccessToken with", token);
       setAccessToken(token);
-
+      console.log("after setAccessToken getAccessToken():", getAccessToken());
       // (선택) 사용자가 강제로 새로고침해도 복구되게, 1회성 브리지
       if (data?.accessToken) {
         sessionStorage.setItem("boot_access_token", data.accessToken);

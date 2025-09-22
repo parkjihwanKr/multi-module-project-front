@@ -1,6 +1,6 @@
 // main.ts
 import { setAccessToken } from "../api/client";
-import { ENDPOINTS } from "@/features/devPanel/api/env.ts";
+import { ENDPOINTS } from "../api/env.ts";
 
 async function handleLoginCallback() {
   const params = new URLSearchParams(location.search);

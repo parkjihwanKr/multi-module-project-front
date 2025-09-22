@@ -3,6 +3,7 @@ import { fetchJSON, ApiError } from "./http";
 
 let ACCESS_TOKEN_MEMORY: string | null = null;
 export function setAccessToken(token: string | null) {
+  console.debug("setAccessToken()", token);
   ACCESS_TOKEN_MEMORY = token;
   if (token) {
     sessionStorage.setItem("boot_access_token", token);
@@ -11,7 +12,10 @@ export function setAccessToken(token: string | null) {
   }
 }
 
-export function getAccessToken(): string | null { return ACCESS_TOKEN_MEMORY; }
+export function getAccessToken(): string | null {
+  console.debug("getAccessToken() ->", ACCESS_TOKEN_MEMORY);
+  return ACCESS_TOKEN_MEMORY;
+}
 export function clearAuthMemory() { ACCESS_TOKEN_MEMORY = null; }
 
 // 초기화
