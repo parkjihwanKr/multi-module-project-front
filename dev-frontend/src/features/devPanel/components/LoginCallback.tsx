@@ -18,9 +18,10 @@ export default function LoginCallback(): JSX.Element | null {
           = await fetch(`${ENDPOINTS.callback}?code=${encodeURIComponent(code!)}`, {
         method: 'GET', credentials: 'include', headers: { 'Accept': 'application/json' },
       });
+
       if (!res.ok) throw new Error(`callback failed: ${res.status}`);
       const data = await res.json();
-
+      console.log("callback response", data);
       // 1) 메모리 토큰 주입
       const token = data?.accessToken ?? data?.access_token ?? null;
       setAccessToken(token);
