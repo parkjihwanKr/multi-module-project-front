@@ -28,6 +28,8 @@ export default function LoginCallback(): JSX.Element | null {
       setAccessToken(accessToken);
       setIdToken(idToken);
 
+      console.log(accessToken);
+      console.log(idToken);
       // 2) SPA 내에서 바로 홈(or returnTo)으로 전환 (풀 리로드 없음)
       const returnTo = sessionStorage.getItem("returnTo") || "/";
       sessionStorage.removeItem("returnTo");
