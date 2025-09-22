@@ -30,12 +30,10 @@ export async function ensureAccessToken(): Promise<string | null> {
 
 // Authorization 헤더 부착
 function authHeaders(): Record<string, string> {
-  const t = getAccessToken();
-  if (t) return { Authorization: `Bearer ${t}` };
-  else {
-    console.warn("Access token is not in memory");
-    return {};
-  }
+  const t = getAccessToken(); // 또는 getIdToken()
+  const h: Record<string, string> = {};
+  if (t) h.Authorization = `Bearer ${t}`;
+  return h;
 }
 
 function usersApiAuthHeaders() {
