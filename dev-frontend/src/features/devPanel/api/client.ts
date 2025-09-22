@@ -2,13 +2,22 @@ import { DEV_API_GATEWAY, ENDPOINTS, resolveUrl } from "./env";
 import { fetchJSON, ApiError } from "./http";
 
 let ACCESS_TOKEN_MEMORY: string | null = null;
+let ID_TOKEN_MEMORY: string | null = null;
 export function setAccessToken(token: string | null) {
   ACCESS_TOKEN_MEMORY = token;
+}
+export function setIdToken(token: string | null) {
+  ID_TOKEN_MEMORY = token;
 }
 
 export function getAccessToken(): string | null {
   return ACCESS_TOKEN_MEMORY;
 }
+
+export function getIdToken() {
+  return ID_TOKEN_MEMORY;
+}
+
 export function clearAuthMemory() { ACCESS_TOKEN_MEMORY = null; }
 
 // 메모리에 토큰이 존재하지 않을 때
