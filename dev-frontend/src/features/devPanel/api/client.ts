@@ -38,6 +38,11 @@ function authHeaders(): Record<string, string> {
   }
 }
 
+function usersApiAuthHeaders() {
+  const t = getIdToken();
+  return t ? { Authorization: `Bearer ${t}` } : {};
+}
+
 // 리프레시 중복 호출 방지(동시 요청 큐)
 let refreshPromise: Promise<string | null> | null = null;
 
@@ -121,10 +126,10 @@ export async function apiLogout() {
 /** 이하의 API 처리는 AccessToken을 통한 API GATEWAY JWT Authorizer 인증 흐름만 처리 */
 // 내 정보 조회
 export async function apiMyInfo() {
-  return callJSON<{ id: string; email: string; role: string }>(
+  return callJSON<{ sub: string; phone: string; email: string; role: string }>(
       `${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`,
       {
-        method: "GET", credentials: 'include', headers: { ...authHeaders() },
+        method: "GET", credentials: 'include', headers: { ...usersApiAuthHeaders() },
       }
   );
 }
