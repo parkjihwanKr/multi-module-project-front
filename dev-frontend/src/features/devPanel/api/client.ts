@@ -36,9 +36,11 @@ function authHeaders(): Record<string, string> {
   return h;
 }
 
-function usersApiAuthHeaders() {
+function usersApiAuthHeaders(): Record<string, string> {
   const t = getIdToken();
-  return t ? { Authorization: `Bearer ${t}` } : {};
+  const h: Record<string, string> = {};
+  if (t) h.Authorization = `Bearer ${t}`;
+  return h;
 }
 
 // 리프레시 중복 호출 방지(동시 요청 큐)
