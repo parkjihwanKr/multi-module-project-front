@@ -2,9 +2,25 @@ import { DEV_API_GATEWAY, ENDPOINTS, resolveUrl } from "./env";
 import { fetchJSON, ApiError } from "./http";
 
 let ACCESS_TOKEN_MEMORY: string | null = null;
-export function setAccessToken(token: string | null) { ACCESS_TOKEN_MEMORY = token; }
+export function setAccessToken(token: string | null) {
+  ACCESS_TOKEN_MEMORY = token;
+  if (token) {
+    sessionStorage.setItem("boot_access_token", token);
+  } else {
+    sessionStorage.removeItem("boot_access_token");
+  }
+}
+
 export function getAccessToken(): string | null { return ACCESS_TOKEN_MEMORY; }
 export function clearAuthMemory() { ACCESS_TOKEN_MEMORY = null; }
+
+// 초기화
+export function bootstrapAccessTokenFromSession() {
+  const token = sessionStorage.getItem("boot_access_token");
+  if (token) {
+    setAccessToken(token);
+  }
+}
 
 // Authorization 헤더 부착
 function authHeaders(): Record<string, string> {
