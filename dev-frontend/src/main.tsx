@@ -7,7 +7,9 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 // (아래 2번 항목 참고)
 import DevHome from "./features/devPanel/pages/DevHome";
 import LoginCallback from "./features/devPanel/components/LoginCallback";
-import {setAccessToken} from "@/features/devPanel/api/client.ts";
+import {bootstrapAccessTokenFromSession, setAccessToken} from "@/features/devPanel/api/client.ts";
+
+bootstrapAccessTokenFromSession();
 
 createRoot(document.getElementById("root")!).render(
     <React.StrictMode>
@@ -19,9 +21,3 @@ createRoot(document.getElementById("root")!).render(
       </BrowserRouter>
     </React.StrictMode>
 );
-
-const boot = sessionStorage.getItem("boot_access_token");
-if (boot) {
-  setAccessToken(boot);
-  sessionStorage.removeItem("boot_access_token");
-}
