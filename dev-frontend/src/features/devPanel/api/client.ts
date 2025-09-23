@@ -22,10 +22,8 @@ export function clearAuthMemory() { ACCESS_TOKEN_MEMORY = null; }
 
 // 메모리에 토큰이 존재하지 않을 때
 export async function ensureAccessToken(): Promise<string | null> {
-  const t = getAccessToken();
-  if (t) return t;
-  // 메모리에 토큰이 없을 때만 /refresh를 호출해 신규 토큰을 메모리에 세팅
-  return await tryRefresh(); // 성공 시 새 토큰 문자열, 실패 시 null
+  if (getAccessToken()) return getAccessToken();
+  return await tryRefresh();
 }
 
 // Authorization 헤더 부착
@@ -52,16 +50,24 @@ async function tryRefresh(): Promise<string | null> {
       // 세션 쿠키 보내기 위해 credentials: 'include'
       const url = `${DEV_API_GATEWAY}/${ENDPOINTS.refresh}`;
       try {
-        const data = await fetchJSON<any>(
-            url, { method: "POST", credentials: "include" });
+        console.debug("[auth] tryRefresh → POST", url);
+        const data = await fetchJSON<any>(url, {
+          method: "POST",
+          credentials: "include",
+          // 헤더 추가
+          headers: { "Content-Type": "application/json" },
+        });
         const token = data?.accessToken ?? data?.access_token ?? null;
         if (token) {
           setAccessToken(token);
+          console.debug("tryRefresh success (accessToken in memory)");
           return token;
         }
         setAccessToken(null);
+        console.debug("tryRefresh no-token");
         return null;
-      } catch {
+      } catch (e){
+        console.debug("tryRefresh fail", e);
         setAccessToken(null);
         return null;
       } finally {
