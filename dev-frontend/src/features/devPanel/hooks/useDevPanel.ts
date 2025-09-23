@@ -31,7 +31,8 @@ export function useDevPanel() {
           async () => {
             setLoading(true);
             try {
-              const { ok, status, statusText, data } = await fn();
+              const { ok, status, statusText, data }
+                  = await fn();
               const tag = ok ? `${label} — ${status} ${statusText}` : `${label} — ${status} ${statusText}`;
               show(tag, data);
             } catch (e: any) {

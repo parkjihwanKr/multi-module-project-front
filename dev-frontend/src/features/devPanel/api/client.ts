@@ -156,10 +156,13 @@ export async function apiMyInfo(): Promise<{
 }> {
   const url = `${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`;
 
+  console.log("readMyInfo ....");
+  console.log("url : ", url);
   // 실제 호출을 묶는 클로저 (토큰은 매번 최신 메모리에서 읽어붙임)
   const doCall = async () => {
     const access = getAccessToken();
     const headers: Record<string, string> = { "Content-Type": "application/json" };
+    console.log("accessToken : ",access);
     if (access) headers.Authorization = `Bearer ${access}`;
 
     // 디버깅: Authorization 부착 여부 확인
@@ -168,7 +171,7 @@ export async function apiMyInfo(): Promise<{
         url,
         "auth?",
         headers.Authorization
-            ? headers.Authorization.slice(0, 32) + "...(" + headers.Authorization.length + ")"
+            ? headers.Authorization.slice(0, 8) + "...(" + headers.Authorization.length + ")"
             : "none"
     );
 
@@ -200,6 +203,7 @@ export async function apiMyInfo(): Promise<{
     /* ignore parse error; body stays as text/null */
   }
 
+  console.log(res);
   if (!res.ok) {
     return { ok: false, status: res.status, statusText: res.statusText, data: body };
   }
