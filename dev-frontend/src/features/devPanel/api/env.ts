@@ -8,7 +8,7 @@ export const ENDPOINTS = {
   home: "https://dev.baegobiseu.com/",
   myInfo: "v1/users/me",
   logout: "v1/auth/logout",
-  // login: "v1/auth/login",
+  loginCallback: "/login/callback",
   refresh : "v1/auth/refresh",
   productDetails: (id: number) => `v1/products/${id}`,
   orders: "v1/orders",

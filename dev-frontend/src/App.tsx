@@ -1,18 +1,24 @@
-import {JSX, useEffect, useState} from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { JSX, useEffect, useState } from "react";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { ENDPOINTS } from "./features/devPanel/api/env.ts";
 
-// 기존 페이지/컴포넌트
 import DevHome from "./features/devPanel/pages/DevHome";
 import LoginCallback from "./features/devPanel/components/LoginCallback";
-
-// 메모리 토큰 확보 유틸 (client.ts에 추가/수정: 아래 주석 참고)
 import { ensureAccessToken } from "./features/devPanel/api/client";
 
 function AuthBootstrap({ children }: { children: JSX.Element }) {
   const [ready, setReady] = useState(false);
+  const location = useLocation();
 
   useEffect(() => {
     let alive = true;
+
+    // 콜백 페이지에서는 refresh를 건너뜀
+    if (location.pathname.startsWith(ENDPOINTS.loginCallback)) {
+      setReady(true);
+      return;
+    }
+
     (async () => {
       try {
         await ensureAccessToken();
@@ -20,10 +26,13 @@ function AuthBootstrap({ children }: { children: JSX.Element }) {
         if (alive) setReady(true);
       }
     })();
-    return () => { alive = false; };
-  }, []);
 
-  if (!ready) return null; // 또는 로딩 스피너
+    return () => {
+      alive = false;
+    };
+  }, [location.pathname]);
+
+  if (!ready) return null; // 로딩 스피너나 placeholder 가능
   return children;
 }
 

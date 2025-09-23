@@ -55,8 +55,12 @@ async function tryRefresh(): Promise<string | null> {
         const data = await fetchJSON<any>(
             url, { method: "POST", credentials: "include" });
         const token = data?.accessToken ?? data?.access_token ?? null;
-        setAccessToken(token);
-        return getAccessToken();
+        if (token) {
+          setAccessToken(token);
+          return token;
+        }
+        setAccessToken(null);
+        return null;
       } catch {
         setAccessToken(null);
         return null;
