@@ -145,13 +145,65 @@ export async function apiLogout() {
 
 /** 이하의 API 처리는 AccessToken을 통한 API GATEWAY JWT Authorizer 인증 흐름만 처리 */
 // 내 정보 조회
-export async function apiMyInfo() {
-  return callJSON<{ sub: string; phone: string; email: string; role: string }>(
-      `${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`,
-      {
-        method: "GET", credentials: 'include', headers: { ...usersApiAuthHeaders() },
-      }
-  );
+type Me = { sub: string; phone: string; email: string; role: string };
+
+// 단일형: apiMyInfo 안에서 직접 fetch + 401이면 tryRefresh 후 1회 재시도
+export async function apiMyInfo(): Promise<{
+  ok: boolean;
+  status: number;
+  statusText: string;
+  data: Me | { message?: string } | null;
+}> {
+  const url = `${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`;
+
+  // 실제 호출을 묶는 클로저 (토큰은 매번 최신 메모리에서 읽어붙임)
+  const doCall = async () => {
+    const access = getAccessToken();
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (access) headers.Authorization = `Bearer ${access}`;
+
+    // 디버깅: Authorization 부착 여부 확인
+    console.debug(
+        "[apiMyInfo] → GET",
+        url,
+        "auth?",
+        headers.Authorization
+            ? headers.Authorization.slice(0, 32) + "...(" + headers.Authorization.length + ")"
+            : "none"
+    );
+
+    return fetch(url, {
+      method: "GET",
+      credentials: "include", // 세션 쿠키 필요 시
+      headers,
+    });
+  };
+
+  // 1차 호출
+  let res = await doCall();
+
+  // 401이면 1회에 한해 refresh 시도 → 재호출
+  if (res.status === 401) {
+    console.debug("[apiMyInfo] 401 → tryRefresh()");
+    const newToken = await tryRefresh(); // 성공 시 setAccessToken 호출됨
+    if (newToken) {
+      res = await doCall();
+    }
+  }
+
+  // 응답 바디 파싱(성공/실패 공통)
+  let body: any = null;
+  try {
+    const txt = await res.text();
+    body = txt ? JSON.parse(txt) : null;
+  } catch {
+    /* ignore parse error; body stays as text/null */
+  }
+
+  if (!res.ok) {
+    return { ok: false, status: res.status, statusText: res.statusText, data: body };
+  }
+  return { ok: true, status: 200, statusText: "OK", data: body as Me };
 }
 
 // 상품 상세
