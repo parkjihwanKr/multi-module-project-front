@@ -98,11 +98,19 @@ async function callJSON<T>(
   try {
     const data = await fetchJSON<T>(url, merged);
     return { ok: true, status: 200, statusText: "OK", data };
-  } catch (e) {
-    if (e instanceof ApiError && (e.status === 401 || e.status === 419)) {
+  } catch (e: any) {
+    const status = e instanceof ApiError ? e.status : e?.status;
+    const statusText = e instanceof ApiError ? e.statusText : e?.statusText;
+
+    if (status === 401 || status === 419) {
       if (triedRefresh) {
-        // 이미 한 번 시도했으면 더 이상 반복하지 않음
-        return { ok: false, status: e.status, statusText: e.statusText, data: (e.body as T) ?? null };
+        // apiError에 대한 반환 방식 변경
+        return {
+          ok: false,
+          status: status ?? 401,
+          statusText: statusText ?? "Unauthorized",
+          data: (e?.body as T) ?? null,
+        };
       }
       // 액세스 토큰을 갱신 시도
       const newToken = await tryRefresh();
@@ -115,8 +123,10 @@ async function callJSON<T>(
     }
     if (e instanceof ApiError) {
       return {
-        ok: false, status: e.status,
-        statusText: e.statusText, data: (e.body as T) ?? null
+        ok: false,
+        status: e.status,
+        statusText: e.statusText,
+        data: (e.body as T) ?? null,
       };
     }
     const msg = e instanceof Error ? e.message : String(e);
