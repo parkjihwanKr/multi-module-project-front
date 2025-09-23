@@ -50,7 +50,7 @@ async function tryRefresh(): Promise<string | null> {
       // 세션 쿠키 보내기 위해 credentials: 'include'
       const url = `${DEV_API_GATEWAY}/${ENDPOINTS.refresh}`;
       try {
-        console.debug("[auth] tryRefresh → POST", url);
+        console.log("[auth] tryRefresh → POST", url);
         const data = await fetchJSON<any>(url, {
           method: "POST",
           credentials: "include",
@@ -60,14 +60,14 @@ async function tryRefresh(): Promise<string | null> {
         const token = data?.accessToken ?? data?.access_token ?? null;
         if (token) {
           setAccessToken(token);
-          console.debug("tryRefresh success (accessToken in memory)");
+          console.log("tryRefresh success (accessToken in memory)");
           return token;
         }
         setAccessToken(null);
-        console.debug("tryRefresh no-token");
+        console.log("tryRefresh no-token");
         return null;
       } catch (e){
-        console.debug("tryRefresh fail", e);
+        console.log("tryRefresh fail", e);
         setAccessToken(null);
         return null;
       } finally {
@@ -187,7 +187,7 @@ export async function apiMyInfo(): Promise<{
 
   // 401이면 1회에 한해 refresh 시도 → 재호출
   if (res.status === 401) {
-    console.debug("[apiMyInfo] 401 → tryRefresh()");
+    console.log("apiMyInfo status 401 → tryRefresh()");
     const newToken = await tryRefresh(); // 성공 시 setAccessToken 호출됨
     if (newToken) {
       res = await doCall();
@@ -204,6 +204,7 @@ export async function apiMyInfo(): Promise<{
   }
 
   console.log(res);
+  console.log("res.status : ",res.status);
   if (!res.ok) {
     return { ok: false, status: res.status, statusText: res.statusText, data: body };
   }
