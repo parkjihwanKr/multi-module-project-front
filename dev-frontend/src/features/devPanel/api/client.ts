@@ -34,12 +34,12 @@ function authHeaders(): Record<string, string> {
   return h;
 }
 
-function usersApiAuthHeaders(): Record<string, string> {
+/*function usersApiAuthHeaders(): Record<string, string> {
   const t = getIdToken();
   const h: Record<string, string> = {};
   if (t) h.Authorization = `Bearer ${t}`;
   return h;
-}
+}*/
 
 // 리프레시 중복 호출 방지(동시 요청 큐)
 let refreshPromise: Promise<string | null> | null = null;
@@ -174,7 +174,7 @@ export async function apiMyInfo(): Promise<{
 
     return fetch(url, {
       method: "GET",
-      credentials: "include", // 세션 쿠키 필요 시
+      credentials: "include",
       headers,
     });
   };
