@@ -150,11 +150,10 @@ type Me = { sub: string; phone: string; email: string; role: string };
 // 단일형: apiMyInfo 안에서 직접 fetch + 401이면 tryRefresh 후 1회 재시도
 export async function apiMyInfo() {
   const url = `${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`;
-  // 쿠키 필요하면 credentials: 'include' 유지
   return callJSON<Me>(url, {
     method: "GET",
     credentials: "include",
-    // Authorization 헤더는 callJSON 내부에서 authHeaders()로 자동 부착됨
+    headers: { ...authHeaders() },
   });
 }
 
