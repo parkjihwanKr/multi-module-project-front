@@ -148,67 +148,14 @@ export async function apiLogout() {
 type Me = { sub: string; phone: string; email: string; role: string };
 
 // 단일형: apiMyInfo 안에서 직접 fetch + 401이면 tryRefresh 후 1회 재시도
-export async function apiMyInfo(): Promise<{
-  ok: boolean;
-  status: number;
-  statusText: string;
-  data: Me | { message?: string } | null;
-}> {
+export async function apiMyInfo() {
   const url = `${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`;
-
-  console.log("readMyInfo ....");
-  console.log("url : ", url);
-  // 실제 호출을 묶는 클로저 (토큰은 매번 최신 메모리에서 읽어붙임)
-  const doCall = async () => {
-    const access = getAccessToken();
-    const headers: Record<string, string> = { "Content-Type": "application/json" };
-    console.log("accessToken : ",access);
-    if (access) headers.Authorization = `Bearer ${access}`;
-
-    // 디버깅: Authorization 부착 여부 확인
-    console.debug(
-        "[apiMyInfo] → GET",
-        url,
-        "auth?",
-        headers.Authorization
-            ? headers.Authorization.slice(0, 8) + "...(" + headers.Authorization.length + ")"
-            : "none"
-    );
-
-    return fetch(url, {
-      method: "GET",
-      credentials: "include",
-      headers,
-    });
-  };
-
-  // 1차 호출
-  let res = await doCall();
-
-  // 401이면 1회에 한해 refresh 시도 → 재호출
-  if (res.status === 401) {
-    console.log("apiMyInfo status 401 → tryRefresh()");
-    const newToken = await tryRefresh(); // 성공 시 setAccessToken 호출됨
-    if (newToken) {
-      res = await doCall();
-    }
-  }
-
-  // 응답 바디 파싱(성공/실패 공통)
-  let body: any = null;
-  try {
-    const txt = await res.text();
-    body = txt ? JSON.parse(txt) : null;
-  } catch {
-    /* ignore parse error; body stays as text/null */
-  }
-
-  console.log(res);
-  console.log("res.status : ",res.status);
-  if (!res.ok) {
-    return { ok: false, status: res.status, statusText: res.statusText, data: body };
-  }
-  return { ok: true, status: 200, statusText: "OK", data: body as Me };
+  // 쿠키 필요하면 credentials: 'include' 유지
+  return callJSON<Me>(url, {
+    method: "GET",
+    credentials: "include",
+    // Authorization 헤더는 callJSON 내부에서 authHeaders()로 자동 부착됨
+  });
 }
 
 // 상품 상세
