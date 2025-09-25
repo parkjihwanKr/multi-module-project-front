@@ -1,6 +1,5 @@
 import {JSX, useEffect} from "react";
 import {useNavigate} from "react-router-dom";
-import {setAccessToken, setIdToken} from "../api/client";
 import {ENDPOINTS} from "../api/env";
 
 export default function LoginCallback(): JSX.Element | null {
