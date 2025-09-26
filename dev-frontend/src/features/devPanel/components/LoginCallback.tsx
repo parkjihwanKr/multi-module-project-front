@@ -36,11 +36,9 @@ export default function LoginCallback(): JSX.Element | null {
       setIdToken(idToken);
 
       // 2) 즉시 라우팅
-      // accessToken 로직 삭제 후, 재점검
       const returnTo = sessionStorage.getItem("returnTo") || "/";
       sessionStorage.removeItem("returnTo");
       navigate(returnTo, { replace: true });
-
     })().catch(() => navigate("/", { replace: true }));
   }, [navigate]);
 
