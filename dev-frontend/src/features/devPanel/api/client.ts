@@ -152,8 +152,7 @@ export async function apiMyInfo() {
   const url = `${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`;
   return callJSON<Me>(url, {
     method: "GET",
-    credentials: "include",
-    headers: { ...authHeaders() },
+    credentials: "omit"
   });
 }
 

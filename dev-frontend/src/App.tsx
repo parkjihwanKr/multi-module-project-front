@@ -1,6 +1,6 @@
 import { JSX, useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { ENDPOINTS } from "./features/devPanel/api/env.ts";
+import {DEV_API_GATEWAY, ENDPOINTS} from "./features/devPanel/api/env.ts";
 
 import DevHome from "./features/devPanel/pages/DevHome";
 import LoginCallback from "./features/devPanel/components/LoginCallback";
@@ -21,7 +21,16 @@ function AuthBootstrap({ children }: { children: JSX.Element }) {
 
     (async () => {
       try {
-        await ensureAccessToken();
+        const token = await ensureAccessToken();
+
+        // 보호 리소스 프리-핑, 응답은 무시 -> warmup
+        if (token) {
+          fetch(`${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`, {
+            method: "GET",
+            headers: { Authorization: `Bearer ${token}` },
+            credentials: "omit",
+          }).catch(() => void 0);
+        }
       } finally {
         if (alive) setReady(true);
       }
