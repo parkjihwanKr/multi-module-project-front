@@ -2,17 +2,44 @@ import { DEV_API_GATEWAY, ENDPOINTS, resolveUrl } from "./env";
 import { fetchJSON, ApiError } from "./http";
 
 let ACCESS_TOKEN_MEMORY: string | null = null;
-export function setAccessToken(token: string | null) { ACCESS_TOKEN_MEMORY = token; }
-export function getAccessToken(): string | null { return ACCESS_TOKEN_MEMORY; }
+let ID_TOKEN_MEMORY: string | null = null;
+export function setAccessToken(token: string | null) {
+  ACCESS_TOKEN_MEMORY = token;
+}
+export function setIdToken(token: string | null) {
+  ID_TOKEN_MEMORY = token;
+}
+
+export function getAccessToken(): string | null {
+  return ACCESS_TOKEN_MEMORY;
+}
+
+export function getIdToken() {
+  return ID_TOKEN_MEMORY;
+}
+
 export function clearAuthMemory() { ACCESS_TOKEN_MEMORY = null; }
+
+// 메모리에 토큰이 존재하지 않을 때
+export async function ensureAccessToken(): Promise<string | null> {
+  if (getAccessToken()) return getAccessToken();
+  return await tryRefresh();
+}
 
 // Authorization 헤더 부착
 function authHeaders(): Record<string, string> {
+  const t = getAccessToken(); // 또는 getIdToken()
   const h: Record<string, string> = {};
-  const t = getAccessToken();
   if (t) h.Authorization = `Bearer ${t}`;
   return h;
 }
+
+/*function usersApiAuthHeaders(): Record<string, string> {
+  const t = getIdToken();
+  const h: Record<string, string> = {};
+  if (t) h.Authorization = `Bearer ${t}`;
+  return h;
+}*/
 
 // 리프레시 중복 호출 방지(동시 요청 큐)
 let refreshPromise: Promise<string | null> | null = null;
@@ -23,13 +50,24 @@ async function tryRefresh(): Promise<string | null> {
       // 세션 쿠키 보내기 위해 credentials: 'include'
       const url = `${DEV_API_GATEWAY}/${ENDPOINTS.refresh}`;
       try {
-        const data = await fetchJSON<{ accessToken: string }>(url, {
+        console.log("[auth] tryRefresh → POST", url);
+        const data = await fetchJSON<any>(url, {
           method: "POST",
           credentials: "include",
+          // 헤더 추가
+          headers: { "Content-Type": "application/json" },
         });
-        setAccessToken(data?.accessToken ?? null);
-        return getAccessToken();
-      } catch {
+        const token = data?.accessToken ?? data?.access_token ?? null;
+        if (token) {
+          setAccessToken(token);
+          console.log("tryRefresh success (accessToken in memory)");
+          return token;
+        }
+        setAccessToken(null);
+        console.log("tryRefresh no-token");
+        return null;
+      } catch (e){
+        console.log("tryRefresh fail", e);
         setAccessToken(null);
         return null;
       } finally {
@@ -60,11 +98,19 @@ async function callJSON<T>(
   try {
     const data = await fetchJSON<T>(url, merged);
     return { ok: true, status: 200, statusText: "OK", data };
-  } catch (e) {
-    if (e instanceof ApiError && (e.status === 401 || e.status === 419)) {
+  } catch (e: any) {
+    const status = e instanceof ApiError ? e.status : e?.status;
+    const statusText = e instanceof ApiError ? e.statusText : e?.statusText;
+
+    if (status === 401 || status === 419) {
       if (triedRefresh) {
-        // 이미 한 번 시도했으면 더 이상 반복하지 않음
-        return { ok: false, status: e.status, statusText: e.statusText, data: (e.body as T) ?? null };
+        // apiError에 대한 반환 방식 변경
+        return {
+          ok: false,
+          status: status ?? 401,
+          statusText: statusText ?? "Unauthorized",
+          data: (e?.body as T) ?? null,
+        };
       }
       // 액세스 토큰을 갱신 시도
       const newToken = await tryRefresh();
@@ -76,7 +122,12 @@ async function callJSON<T>(
       return { ok: false, status: 401, statusText: "Unauthorized", data: null };
     }
     if (e instanceof ApiError) {
-      return { ok: false, status: e.status, statusText: e.statusText, data: (e.body as T) ?? null };
+      return {
+        ok: false,
+        status: e.status,
+        statusText: e.statusText,
+        data: (e.body as T) ?? null,
+      };
     }
     const msg = e instanceof Error ? e.message : String(e);
     return { ok: false, status: 0, statusText: "Network Error", data: msg as unknown as T };
@@ -94,14 +145,16 @@ export async function apiLogout() {
 
 /** 이하의 API 처리는 AccessToken을 통한 API GATEWAY JWT Authorizer 인증 흐름만 처리 */
 // 내 정보 조회
+type Me = { sub: string; phone: string; email: string; role: string };
+
+// 단일형: apiMyInfo 안에서 직접 fetch + 401이면 tryRefresh 후 1회 재시도
 export async function apiMyInfo() {
-  return callJSON<{ id: string; email: string; role: string }>(
-      `${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`,
-      {
-        // 토큰 기반일 때만 Authorization 부착
-        method: "GET", credentials: 'omit', headers: { ...authHeaders() },
-      }
-  );
+  const url = `${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`;
+  return callJSON<Me>(url, {
+    method: "GET",
+    credentials: "include",
+    headers: { ...authHeaders() },
+  });
 }
 
 // 상품 상세

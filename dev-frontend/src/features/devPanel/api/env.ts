@@ -1,16 +1,19 @@
 export const DEV_API_GATEWAY = "https://api.dev.baegobiseu.com";
+export const COGNITO_DOMAIN = "https://dev.auth.ap-northeast-2.amazoncognito.com";
+export const COGNITO_CLIENT_ID = "3cl5co374t00o6nuurgiu4qco0";
+export const FRONT_REDIRECT_URI = "https://dev.baegobiseu.com/login/callback";
 
 // 엔드포인트 경로 집합
 export const ENDPOINTS = {
+  home: "https://dev.baegobiseu.com/",
   myInfo: "v1/users/me",
   logout: "v1/auth/logout",
-  login: "v1/auth/login",
+  loginCallback: "/login/callback",
   refresh : "v1/auth/refresh",
   productDetails: (id: number) => `v1/products/${id}`,
   orders: "v1/orders",
   payments: "v1/payments",
-  redirectUrl:
-      "https://auth.dev.baegobiseu.com/login?client_id=3cl5co374t00o6nuurgiu4qco0&response_type=code&scope=email+openid+phone&redirect_uri=https%3A%2F%2Fapi.dev.baegobiseu.com%2Fv1%2Fauth%2Fcallback"
+  callback: "https://api.dev.baegobiseu.com/v1/auth/callback",
 };
 
 // URL 보정 유틸
@@ -21,4 +24,21 @@ export function resolveUrl(path: string): string {
   }
   // 상대 경로면 API_BASE 붙이기
   return `${DEV_API_GATEWAY}/${path.replace(/^\/+/, "")}`;
+}
+
+export function getRedirectUrl(): string {
+  // CSRF 방지 state
+  const state = crypto.getRandomValues(new Uint32Array(1))[0].toString(16);
+  sessionStorage.setItem("oauth_state", state);
+
+  const scope = "openid email phone offline_access";
+  const u = new URL("/oauth2/authorize", COGNITO_DOMAIN);
+  u.search = new URLSearchParams({
+    response_type: "code",
+    client_id: COGNITO_CLIENT_ID,
+    redirect_uri: new URL("/login/callback", location.origin).toString(),
+    scope,
+    state,
+  }).toString();
+  return u.toString();
 }

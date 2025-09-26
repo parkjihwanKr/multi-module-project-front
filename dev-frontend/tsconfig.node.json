@@ -1,36 +1,11 @@
 {
+  "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
-    "target": "ES2023",
-    "lib": ["ES2023"],
+    "composite": true,
     "module": "ESNext",
-
-    "skipLibCheck": true,
-
-    /* Bundler mode */
-    "moduleResolution": "Bundler",
-    "allowImportingTsExtensions": true,
-    "verbatimModuleSyntax": false,
-    "moduleDetection": "force",
-
-    "noEmit": true,
-
-    /* Linting / Strict */
-    "strict": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "erasableSyntaxOnly": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true,
-
-    /* Node 타입 */
-    "types": ["node"]
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "noEmit": true
   },
-  "include": [
-    "vite.config.ts",
-    "eslint.config.js",
-    "tailwind.config.*",
-    "postcss.config.*"
-  ],
-  "exclude": ["src"]
+  "include": ["vite.config.ts"],
 }

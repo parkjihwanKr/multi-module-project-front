@@ -1,10 +1,10 @@
 import React from "react";
-import ReactDOM from "react-dom/client";
-import "./index.css";            // ← 반드시 존재해야 함
-import DevHome from "./features/devPanel/pages/DevHome";
+import { createRoot } from "react-dom/client";
+import "./index.css";
+import App from "./App";
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
+createRoot(document.getElementById("root")!).render(
     <React.StrictMode>
-      <DevHome />
+      <App />
     </React.StrictMode>
 );
