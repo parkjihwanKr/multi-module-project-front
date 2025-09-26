@@ -35,17 +35,7 @@ export default function LoginCallback(): JSX.Element | null {
       setAccessToken(accessToken);
       setIdToken(idToken);
 
-      // 2) SPA 내에서 바로 홈(or returnTo)으로 전환 (풀 리로드 없음)
-      if (accessToken) {
-        fetch(`${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`, {
-          method: "GET",
-          headers: { Authorization: `Bearer ${accessToken}` },
-          credentials: "omit",
-          cache: "no-store",
-        }).catch(() => {});
-      }
-
-      // 3) 즉시 라우팅
+      // 2) 즉시 라우팅
       const returnTo = sessionStorage.getItem("returnTo") || "/";
       sessionStorage.removeItem("returnTo");
       navigate(returnTo, { replace: true });
