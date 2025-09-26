@@ -1,7 +1,7 @@
 import {JSX, useEffect} from "react";
 import {useNavigate} from "react-router-dom";
 import {setAccessToken, setIdToken} from "../api/client";
-import {ENDPOINTS} from "../api/env";
+import {DEV_API_GATEWAY, ENDPOINTS} from "../api/env";
 
 export default function LoginCallback(): JSX.Element | null {
   const navigate = useNavigate();
@@ -37,7 +37,7 @@ export default function LoginCallback(): JSX.Element | null {
 
       // 2) SPA 내에서 바로 홈(or returnTo)으로 전환 (풀 리로드 없음)
       if (accessToken) {
-        fetch(`${ENDPOINTS.apiBase}/${ENDPOINTS.myInfo}`, {
+        fetch(`${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`, {
           method: "GET",
           headers: { Authorization: `Bearer ${accessToken}` },
           credentials: "omit",
