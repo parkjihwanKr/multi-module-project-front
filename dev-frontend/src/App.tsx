@@ -20,19 +20,24 @@ function AuthBootstrap({ children }: { children: JSX.Element }) {
     }
 
     (async () => {
+      console.time("boot auth bootstrap");
       try {
         const token = await ensureAccessToken();
 
         // 보호 리소스 프리-핑, 응답은 무시 -> warmup
         if (token) {
+          console.time("boot warmup /me");
           fetch(`${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`, {
             method: "GET",
             headers: { Authorization: `Bearer ${token}` },
             credentials: "omit",
-          }).catch(() => void 0);
+          })
+          .finally(() => console.timeEnd("[boot] warmup /me"))
+          .catch(() => void 0);
         }
       } finally {
         if (alive) setReady(true);
+        console.timeEnd("boot auth bootstrap");
       }
     })();
 

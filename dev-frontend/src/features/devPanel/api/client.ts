@@ -50,7 +50,8 @@ async function tryRefresh(): Promise<string | null> {
       // 세션 쿠키 보내기 위해 credentials: 'include'
       const url = `${DEV_API_GATEWAY}/${ENDPOINTS.refresh}`;
       try {
-        console.log("[auth] tryRefresh → POST", url);
+        console.time("auth tryRefresh");
+        console.log("auth tryRefresh → POST", url);
         const data = await fetchJSON<any>(url, {
           method: "POST",
           credentials: "include",
@@ -60,14 +61,17 @@ async function tryRefresh(): Promise<string | null> {
         const token = data?.accessToken ?? data?.access_token ?? null;
         if (token) {
           setAccessToken(token);
-          console.log("tryRefresh success (accessToken in memory)");
+          console.timeEnd("auth tryRefresh");
+          console.log("auth tryRefresh success (accessToken in memory)");
           return token;
         }
         setAccessToken(null);
-        console.log("tryRefresh no-token");
+        console.timeEnd("auth tryRefresh");
+        console.log("auth tryRefresh no-token");
         return null;
       } catch (e){
-        console.log("tryRefresh fail", e);
+        console.timeEnd("auth tryRefresh");
+        console.log("auth tryRefresh fail", e);
         setAccessToken(null);
         return null;
       } finally {
@@ -96,9 +100,12 @@ async function callJSON<T>(
   };
 
   try {
+    console.time(`[api] ${merged.method ?? "GET"} ${url}`);
     const data = await fetchJSON<T>(url, merged);
+    console.timeEnd(`[api] ${merged.method ?? "GET"} ${url}`);
     return { ok: true, status: 200, statusText: "OK", data };
   } catch (e: any) {
+    console.timeEnd(`[api] ${merged.method ?? "GET"} ${url}`);
     const status = e instanceof ApiError ? e.status : e?.status;
     const statusText = e instanceof ApiError ? e.statusText : e?.statusText;
 
