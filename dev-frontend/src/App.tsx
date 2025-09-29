@@ -36,6 +36,7 @@ function AuthBootstrap({ children }: { children: JSX.Element }) {
           .catch(() => void 0);
         }
       } finally {
+        // 테스트
         if (alive) setReady(true);
         console.timeEnd("boot auth bootstrap");
       }
