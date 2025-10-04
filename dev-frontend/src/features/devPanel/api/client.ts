@@ -56,10 +56,11 @@ async function tryRefresh(): Promise<string | null> {
           method: "POST",
           credentials: "include",
           // 헤더 추가
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "text/plain" },
+          body : ''
         });
         const token = data?.accessToken ?? data?.access_token ?? null;
-        if (token) {
+        if  (token) {
           setAccessToken(token);
           console.timeEnd("auth tryRefresh");
           console.log("auth tryRefresh success (accessToken in memory)");

@@ -46,12 +46,12 @@ export default function LoginCallback(): JSX.Element | null {
       console.timeEnd("cb parse json");
 
       // 1) 메모리에 토큰 주입
-      console.time("[cb] set tokens");
+      console.time("cb set tokens");
       const accessToken = data?.accessToken ?? data?.access_token ?? null;
       const idToken = data?.idToken ?? data?.id_token ?? null;
       setAccessToken(accessToken);
       setIdToken(idToken);
-      console.timeEnd("[cb] set tokens");
+      console.timeEnd("cb set tokens");
 
       // 2) 즉시 라우팅
       console.time("cb navigate");
