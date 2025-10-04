@@ -1,65 +1,54 @@
 import { JSX, useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import {DEV_API_GATEWAY, ENDPOINTS} from "./features/devPanel/api/env.ts";
+import { useLocation } from "react-router-dom";
+import { DEV_API_GATEWAY, ENDPOINTS } from "./features/devPanel/api/env";
+import { tryRefreshOnce, getAccessToken } from "./features/devPanel/api/client.ts";
 
-import DevHome from "./features/devPanel/pages/DevHome";
-import LoginCallback from "./features/devPanel/components/LoginCallback";
-import { ensureAccessToken } from "./features/devPanel/api/client";
 
-function AuthBootstrap({ children }: { children: JSX.Element }) {
   const [ready, setReady] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
     let alive = true;
 
-    // 콜백 페이지에서는 refresh를 건너뜀
+    // 1) 화면을 우선 렌더 (콜백 페이지 포함해 즉시 표시)
+    setReady(true);
+
+    // 2) 콜백 페이지는 별도 처리하므로 여기서는 refresh 스킵
     if (location.pathname.startsWith(ENDPOINTS.loginCallback)) {
-      setReady(true);
-      return;
+      return () => {
+        alive = false;
+      };
     }
 
-    (async () => {
-      console.time("boot auth bootstrap");
-      try {
-        const token = await ensureAccessToken();
+    // 3) 다음 틱에 비동기로 refresh 1회만 수행 (렌더 비차단)
+    const tid = setTimeout(() => {
+      console.time("[boot] auth bootstrap");
+      void tryRefreshOnce()
+      .catch(() => void 0)
+      .finally(() => {
+        console.timeEnd("[boot] auth bootstrap");
 
-        // 보호 리소스 프리-핑, 응답은 무시 -> warmup
-        if (token) {
-          console.time("boot warmup /me");
+        // 토큰이 준비됐으면 보호 API 사전 워밍업 (응답은 버림)
+        const token = getAccessToken();
+        if (token && alive) {
+          console.time("[boot] warmup /me");
           fetch(`${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`, {
             method: "GET",
-            headers: { Authorization: `Bearer ${token}` },
             credentials: "omit",
+            headers: { Authorization: `Bearer ${token}` },
           })
-          .finally(() => console.timeEnd("[boot] warmup /me"))
-          .catch(() => void 0);
+          .catch(() => void 0)
+          .finally(() => console.timeEnd("[boot] warmup /me"));
         }
-      } finally {
-        // 테스트
-        if (alive) setReady(true);
-        console.timeEnd("boot auth bootstrap");
-      }
-    })();
+      });
+    }, 0);
 
     return () => {
       alive = false;
+      clearTimeout(tid);
     };
   }, [location.pathname]);
 
-  if (!ready) return null; // 로딩 스피너나 placeholder 가능
+  if (!ready) return null; // 필요 시 스피너/스켈레톤 넣기
   return children;
-}
-
-export default function App() {
-  return (
-      <BrowserRouter>
-        <AuthBootstrap>
-          <Routes>
-            <Route path="/" element={<DevHome />} />
-            <Route path="/login/callback" element={<LoginCallback />} />
-          </Routes>
-        </AuthBootstrap>
-      </BrowserRouter>
-  );
 }

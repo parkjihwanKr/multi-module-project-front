@@ -83,6 +83,74 @@ async function tryRefresh(): Promise<string | null> {
   return refreshPromise;
 }
 
+// 단일 시행 테스트
+let refreshInflight: Promise<string | null> | null = null;
+
+export function tryRefreshOnce(): Promise<string | null> {
+  if (refreshInflight) return refreshInflight;
+
+  const run = async (): Promise<string | null> => {
+    const url = `${DEV_API_GATEWAY}/${ENDPOINTS.refresh}`;
+    const ctrl = new AbortController();
+    const timeout = setTimeout(() => ctrl.abort(), 2500);
+
+    try {
+      console.time("auth tryRefresh");
+      console.log("auth tryRefresh → POST", url);
+
+      const res = await fetch(url, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "text/plain" }, // simple request
+        body: "",                                   // 서버는 바디를 사용하지 않음
+        signal: ctrl.signal,
+      });
+
+      // JSON 파싱 (비정상 바디도 안전하게 처리)
+      let data: any = null;
+      try {
+        data = await res.json();
+      } catch {
+        data = null;
+      }
+
+      const token: string | null =
+          (data && (data.accessToken || data.access_token)) || null;
+
+      if (res.ok && token) {
+        setAccessToken(token);
+        console.timeEnd("auth tryRefresh");
+        console.log("auth tryRefresh success (accessToken in memory)");
+        return token;
+      }
+
+      // 실패 케이스 (401/403/5xx/토큰 누락 등)
+      setAccessToken(null);
+      console.timeEnd("auth tryRefresh");
+      console.log("auth tryRefresh no-token", res.status, data);
+      return null;
+    } finally {
+      clearTimeout(timeout);
+    }
+  };
+
+  refreshInflight = (async () => {
+    // 1차 시도
+    const t1 = await run();
+    if (t1) return t1;
+
+    // 2차 짧은 재시도
+    try {
+      const t2 = await run();
+      return t2;
+    } finally {
+      refreshInflight = null;
+    }
+  })();
+
+  return refreshInflight;
+}
+
 // 공통 호출: 401(만료) 시 1회 자동 갱신 후 재시도
 async function callJSON<T>(
     pathOrUrl: string,
