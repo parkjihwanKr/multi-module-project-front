@@ -21,10 +21,10 @@ export function getIdToken() {
 export function clearAuthMemory() { ACCESS_TOKEN_MEMORY = null; }
 
 // 메모리에 토큰이 존재하지 않을 때
-export async function ensureAccessToken(): Promise<string | null> {
+/*export async function ensureAccessToken(): Promise<string | null> {
   if (getAccessToken()) return getAccessToken();
   return await tryRefresh();
-}
+}*/
 
 // Authorization 헤더 부착
 function authHeaders(): Record<string, string> {
