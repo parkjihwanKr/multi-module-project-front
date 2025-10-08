@@ -33,7 +33,6 @@ export default function DevHome() {
             loading={loading}
             output={output}
             onMyInfo={onMyInfo}
-            onUpdateMyInfo={onUpdateMyInfo}
             onCreateProduct={onCreateProduct}
             onListMyProducts={onListMyProducts}
             onListProducts={onListProducts}

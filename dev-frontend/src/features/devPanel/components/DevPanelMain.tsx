@@ -1,6 +1,7 @@
 import ActionButton from "./ActionButton";
 import styles from "./DevPanelMain.module.css";
 import {useState} from "react";
+import UpdateMyInfoModal from "../components/UpdateMyInfoModal";
 
 type Props = {
   loading: boolean;
@@ -21,7 +22,6 @@ export default function DevPanelMain({
                                        loading,
                                        output,
                                        onMyInfo,
-                                       onUpdateMyInfo,
                                        onCreateProduct,
                                        onListMyProducts,
                                        onListProducts,
@@ -47,8 +47,8 @@ export default function DevPanelMain({
                 <UpdateMyInfoModal
                     open={open}
                     onClose={() => setOpen(false)}
-                    onSuccess={(user) => console.log("업데이트 완료:", user)}
-                    initial={{}} // 기존 값을 알고 있으면 { id, address, phoneNumber }로 채워 넣으세요.
+                    onSuccess={(user : unknown) => console.log("업데이트 완료:", user)}
+                    initial={{}}
                 />
                 <ActionButton label="상품 1개 상세보기" onClick={onProductDetail} loading={loading}/>
                 <ActionButton label="상품 1개 주문" onClick={onCreateProduct} loading={loading}/>
