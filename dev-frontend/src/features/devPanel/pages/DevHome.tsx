@@ -2,7 +2,7 @@ import AppLayout from "../layouts/AppLayout";
 import Header from "../common/Header";
 import Footer from "../common/Footer";
 import DevPanelMain from "../components/DevPanelMain";
-import { useDevPanel } from "../hooks/useDevPanel";
+import {useDevPanel} from "../hooks/useDevPanel";
 
 export default function DevHome() {
   const {

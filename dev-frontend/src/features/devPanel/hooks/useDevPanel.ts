@@ -1,12 +1,12 @@
 // src/features/devPanel/hooks/useDevPanel.ts
-import { useCallback, useState } from "react";
+import {useCallback, useState} from "react";
 import {getRedirectUrl} from "../api/env";
 import {
   apiLogout,
   apiMyInfo,
   apiOrderCreate,
   apiPaymentsMe,
-  apiProductDetail, apiUpdateMyInfo,
+  apiProductDetail,
 } from "../api/client";
 
 type StdResp<T = unknown> = {
