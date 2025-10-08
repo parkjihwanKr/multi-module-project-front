@@ -112,7 +112,6 @@ export function useDevPanel() {
     onLogin,
     onLogout,
     onMyInfo,
-    onUpdateMyInfo,
     onCreateProduct,
     onListMyProducts,
     onListProducts,

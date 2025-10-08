@@ -7,7 +7,6 @@ type Props = {
   loading: boolean;
   output: string;
   onMyInfo: () => void;
-  onUpdateMyInfo: () => void;
   onProductDetail: () => void;
   onCreateProduct: () => void;
   onListMyProducts: () => void;
