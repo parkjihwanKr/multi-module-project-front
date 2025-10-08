@@ -226,11 +226,47 @@ type Me = { sub: string; phone: string; email: string; role: string };
 // 단일형: apiMyInfo 안에서 직접 fetch + 401이면 tryRefresh 후 1회 재시도
 export async function apiMyInfo() {
   const url = `${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`;
+  const ah = await authHeaders();
+
   return callJSON<Me>(url, {
     method: "GET",
-    credentials: "omit"
+    credentials: "omit",
+    headers: {
+      ...ah,
+    }
   });
 }
+
+export async function apiUpdateMyInfo(
+    payload: { id: string; address: string; phoneNumber: string }) {
+  const url = `${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`;
+  const ah = await authHeaders();
+
+  const res = await fetch(url, {
+    method: "PATCH",
+    credentials: "omit",
+    headers: { "Content-Type": "application/json", ...ah },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok && data?.ok !== false, status: res.status, data };
+}
+
+/*export type MeUpdateInput = Partial<Me>;
+export async function apiUpdateMyInfo(input: MeUpdateInput) {
+  const url = `${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`;
+  const ah = await authHeaders();
+
+  return callJSON<Me>(url, {
+    method: "PATCH",
+    credentials: "omit",
+    headers: {
+      "Content-Type": "application/json",
+      ...ah,
+    },
+    body: JSON.stringify(input),
+  });
+}*/
 
 // 상품 상세
 export async function apiProductDetail(id: number) {

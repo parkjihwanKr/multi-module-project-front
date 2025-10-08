@@ -6,7 +6,7 @@ import {
   apiMyInfo,
   apiOrderCreate,
   apiPaymentsMe,
-  apiProductDetail,
+  apiProductDetail, apiUpdateMyInfo,
 } from "../api/client";
 
 type StdResp<T = unknown> = {
@@ -58,7 +58,7 @@ export function useDevPanel() {
 
   const onMyInfo = wrap("내 정보 조회", apiMyInfo);
   // TODO: apiUpdateMyInfo로 교체
-  const onUpdateMyInfo = wrap("내 정보 갱신 (stub)", apiMyInfo);
+  const onUpdateMyInfo = wrap("내 정보 갱신 (stub)", apiUpdateMyInfo);
 
   // 상품
   // TODO: 전용 API로 교체
