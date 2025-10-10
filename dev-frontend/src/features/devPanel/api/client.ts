@@ -221,7 +221,7 @@ export async function apiLogout() {
 
 /** 이하의 API 처리는 AccessToken을 통한 API GATEWAY JWT Authorizer 인증 흐름만 처리 */
 // 내 정보 조회
-type Me = { sub: string; phone: string; email: string; role: string };
+type Me = { sub: string; phoneNumber: string; email: string; role: string };
 
 // 단일형: apiMyInfo 안에서 직접 fetch + 401이면 tryRefresh 후 1회 재시도
 export async function apiMyInfo() {
@@ -237,7 +237,7 @@ export async function apiMyInfo() {
   });
 }
 
-export async function apiUpdateMyInfo(
+export async function apiPatchMyInfo(
     payload: { id: string; address: string; phoneNumber: string }) {
   const url = `${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`;
   const ah = await authHeaders();

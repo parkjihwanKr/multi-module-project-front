@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import {apiUpdateMyInfo} from "@/features/devPanel/api/client.ts";
+import {apiPatchMyInfo} from "@/features/devPanel/api/client.ts";
 
 // === UI: Modal + Form ===
 interface UpdateMyInfoModalProps {
@@ -43,7 +43,7 @@ export default function UpdateMyInfoModal({ open, onClose, onSuccess, initial }:
     setError(null);
     try {
       const payload = { id: id.trim(), address: address.trim(), phoneNumber: phoneNumber.trim() };
-      const res = await apiUpdateMyInfo(payload);
+      const res = await apiPatchMyInfo(payload);
       if (!res.ok) {
         const msg = res.data?.message || `업데이트 실패 (HTTP ${res.status})`;
         setError(msg);
@@ -72,14 +72,13 @@ export default function UpdateMyInfoModal({ open, onClose, onSuccess, initial }:
 
           <form onSubmit={onSubmit} className="space-y-4">
             <div>
-              <label className="mb-1 block text-sm font-medium">아이디(닉네임) <span className="text-red-500">*</span></label>
+              <label className="mb-1 block text-sm font-medium">아이디 <span className="text-red-500">*</span></label>
               <input
                   type="text"
                   className="w-full rounded-xl border p-2 outline-none focus:ring dark:bg-zinc-800 dark:border-zinc-700"
                   value={id}
                   onChange={(e) => setId(e.target.value)}
                   onBlur={() => setTouched((t) => ({ ...t, id: true }))}
-                  placeholder="예: meme_master"
                   required
               />
               {touched.id && id.trim().length === 0 && (
@@ -95,7 +94,7 @@ export default function UpdateMyInfoModal({ open, onClose, onSuccess, initial }:
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   onBlur={() => setTouched((t) => ({ ...t, address: true }))}
-                  placeholder="예: 서울시 강남구 …"
+                  placeholder="서울시 강남구 …"
                   required
               />
               {touched.address && address.trim().length === 0 && (
@@ -111,7 +110,7 @@ export default function UpdateMyInfoModal({ open, onClose, onSuccess, initial }:
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
                   onBlur={() => setTouched((t) => ({ ...t, phoneNumber: true }))}
-                  placeholder="예: 010-1234-5678"
+                  placeholder="010-1234-5678"
                   required
               />
               {touched.phoneNumber && phoneNumber.trim().length === 0 && (
