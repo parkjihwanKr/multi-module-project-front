@@ -2,6 +2,7 @@ import { JSX, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { DEV_API_GATEWAY, ENDPOINTS } from "../api/env";
 import { tryRefreshOnce, getAccessToken } from "../api/client.ts";
+import {useMeStore} from "../store/meStore.ts";
 
 /**
  * 초기 화면 렌더를 막지 않고, refresh는 백그라운드에서 단 한 번만 수행합니다.
@@ -11,48 +12,19 @@ import { tryRefreshOnce, getAccessToken } from "../api/client.ts";
 export default function AuthBootstrap({ children }: { children: JSX.Element }) {
   const [ready, setReady] = useState(false);
   const location = useLocation();
+  const refreshMe = useMeStore(s => s.refreshMe);
 
   useEffect(() => {
-    let alive = true;
-
-    // 1) 화면을 우선 렌더 (콜백 페이지 포함해 즉시 표시)
-    setReady(true);
-
-    // 2) 콜백 페이지는 별도 처리하므로 여기서는 refresh 스킵
-    if (location.pathname.startsWith(ENDPOINTS.loginCallback)) {
-      return () => {
-        alive = false;
-      };
-    }
-
-    // 3) 다음 틱에 비동기로 refresh 1회만 수행 (렌더 비차단)
     const tid = setTimeout(() => {
-      console.time("[boot] auth bootstrap");
       void tryRefreshOnce()
       .catch(() => void 0)
-      .finally(() => {
-        console.timeEnd("[boot] auth bootstrap");
-
-        // 토큰이 준비됐으면 보호 API 사전 워밍업 (응답은 버림)
-        const token = getAccessToken();
-        if (token && alive) {
-          console.time("[boot] warmup /me");
-          fetch(`${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`, {
-            method: "GET",
-            credentials: "omit",
-            headers: { Authorization: `Bearer ${token}` },
-          })
-          .catch(() => void 0)
-          .finally(() => console.timeEnd("[boot] warmup /me"));
-        }
+      .finally(async () => {
+        // 캐시에 /v1/users/me GET 요청에 대한 정보 적재
+        await refreshMe();
       });
     }, 0);
-
-    return () => {
-      alive = false;
-      clearTimeout(tid);
-    };
-  }, [location.pathname]);
+    return () => clearTimeout(tid);
+  }, [location.pathname, refreshMe]);
 
   if (!ready) return null; // 필요 시 스피너/스켈레톤 넣기
   return children;

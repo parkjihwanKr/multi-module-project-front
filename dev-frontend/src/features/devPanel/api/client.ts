@@ -1,5 +1,5 @@
-import { DEV_API_GATEWAY, ENDPOINTS, resolveUrl } from "./env";
-import { fetchJSON, ApiError } from "./http";
+import {DEV_API_GATEWAY, ENDPOINTS, resolveUrl} from "./env";
+import {ApiError, fetchJSON} from "./http";
 
 let ACCESS_TOKEN_MEMORY: string | null = null;
 let ID_TOKEN_MEMORY: string | null = null;
@@ -221,7 +221,7 @@ export async function apiLogout() {
 
 /** 이하의 API 처리는 AccessToken을 통한 API GATEWAY JWT Authorizer 인증 흐름만 처리 */
 // 내 정보 조회
-type Me = { sub: string; phoneNumber: string; email: string; role: string };
+type Me = { sub: string; phoneNumber: string; email: string; role: string; ver: number };
 
 // 단일형: apiMyInfo 안에서 직접 fetch + 401이면 tryRefresh 후 1회 재시도
 export async function apiMyInfo() {
@@ -238,7 +238,7 @@ export async function apiMyInfo() {
 }
 
 export async function apiPatchMyInfo(
-    payload: { id: string; address: string; phoneNumber: string }) {
+    payload: { id: string; address: string; phoneNumber: string; ver:number }) {
   const url = `${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`;
   const ah = await authHeaders();
 
@@ -251,22 +251,6 @@ export async function apiPatchMyInfo(
   const data = await res.json().catch(() => ({}));
   return { ok: res.ok && data?.ok !== false, status: res.status, data };
 }
-
-/*export type MeUpdateInput = Partial<Me>;
-export async function apiUpdateMyInfo(input: MeUpdateInput) {
-  const url = `${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`;
-  const ah = await authHeaders();
-
-  return callJSON<Me>(url, {
-    method: "PATCH",
-    credentials: "omit",
-    headers: {
-      "Content-Type": "application/json",
-      ...ah,
-    },
-    body: JSON.stringify(input),
-  });
-}*/
 
 // 상품 상세
 export async function apiProductDetail(id: number) {

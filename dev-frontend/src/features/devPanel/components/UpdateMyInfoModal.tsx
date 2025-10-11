@@ -1,60 +1,67 @@
-import React, { useState, useEffect, useMemo } from "react";
-import {apiPatchMyInfo} from "@/features/devPanel/api/client.ts";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { apiPatchMyInfo } from "@/features/devPanel/api/client";
+import { useMeStore } from "../store/meStore";
 
-// === UI: Modal + Form ===
-interface UpdateMyInfoModalProps {
+export type UpdateMyInfoModalProps = {
   open: boolean;
   onClose: () => void;
-  onSuccess?: (user: any) => void; // receives server-returned user object
-  initial?: { id?: string; address?: string; phoneNumber?: string };
-}
+  onSuccess?: (updated: any) => void;
+};
 
-export default function UpdateMyInfoModal({ open, onClose, onSuccess, initial }: UpdateMyInfoModalProps) {
-  const [id, setId] = useState(initial?.id ?? "");
-  const [address, setAddress] = useState(initial?.address ?? "");
-  const [phoneNumber, setPhoneNumber] = useState(initial?.phoneNumber ?? "");
+export default function UpdateMyInfoModal({ open, onClose, onSuccess }: UpdateMyInfoModalProps) {
+  const me = useMeStore((s) => s.me);
+  const setMe = useMeStore((s) => s.setMe);
+  const refreshMe = useMeStore((s) => s.refreshMe);
+
+  // 폼 상태
+  const [id, setId] = useState("");
+  const [address, setAddress] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [touched, setTouched] = useState({ id: false, address: false, phoneNumber: false });
+  const verRef = useRef<number>(0);
 
+  // 모달 오픈 시 전역 me로 초기화
   useEffect(() => {
-    if (open) {
-      setId(initial?.id ?? "");
-      setAddress(initial?.address ?? "");
-      setPhoneNumber(initial?.phoneNumber ?? "");
-      setError(null);
-      setTouched({ id: false, address: false, phoneNumber: false });
+    if (!open) return;
+    if (!me) {
+      void refreshMe();
+      return;
     }
-  }, [open, initial?.id, initial?.address, initial?.phoneNumber]);
+    setId(me.id ?? "");
+    setAddress(me.address ?? "");
+    setPhoneNumber(me.phoneNumber ?? "");
+    verRef.current = me.ver ?? 0; // 캐시된 최신 ver 주입
+  }, [open, me, refreshMe]);
 
-  const valid = useMemo(() => {
-    const idOk = id.trim().length > 0; // required
-    const addrOk = address.trim().length > 0; // required
-    const phoneOk = phoneNumber.trim().length > 0; // required; add regex if needed
-    return idOk && addrOk && phoneOk;
-  }, [id, address, phoneNumber]);
+  const valid = useMemo(() => id.trim() && address.trim() && phoneNumber.trim(), [id, address, phoneNumber]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setTouched({ id: true, address: true, phoneNumber: true });
-    if (!valid || submitting) return;
+    if (!valid || !me || submitting) return;
 
     setSubmitting(true);
-    setError(null);
     try {
-      const payload = { id: id.trim(), address: address.trim(), phoneNumber: phoneNumber.trim() };
-      const res = await apiPatchMyInfo(payload);
+      const res = await apiPatchMyInfo({
+        id: id.trim(),
+        address: address.trim(),
+        phoneNumber: phoneNumber.trim(),
+        ver: verRef.current, // 낙관적 락: 기대 버전 포함
+      });
+
       if (!res.ok) {
-        const msg = res.data?.message || `업데이트 실패 (HTTP ${res.status})`;
-        setError(msg);
+        if (res.status === 409 || res.status === 412) {
+          await refreshMe();
+          alert("다른 곳에서 먼저 수정되었습니다. 화면을 새로고침 후 다시 시도해 주세요.");
+        } else {
+          alert(res.data?.message ?? `업데이트 실패 (HTTP ${res.status})`);
+        }
         return;
       }
-      // normalize: prefer res.data.user if present
-      const updatedUser = res.data?.user ?? res.data;
-      onSuccess?.(updatedUser);
+
+      const updated = res.data;
+      setMe(updated);
+      onSuccess?.(updated);
       onClose();
-    } catch (err: any) {
-      setError(err?.message ?? "알 수 없는 오류");
     } finally {
       setSubmitting(false);
     }
@@ -63,81 +70,57 @@ export default function UpdateMyInfoModal({ open, onClose, onSuccess, initial }:
   if (!open) return null;
 
   return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
-        <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl dark:bg-zinc-900 dark:text-zinc-100">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold">개인정보 수정</h2>
-            <button onClick={onClose} className="rounded-xl p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800" aria-label="close">✕</button>
-          </div>
+      <div role="dialog" aria-modal="true" className="fixed inset-0 flex items-center justify-center p-4 bg-black/40">
+        <form onSubmit={onSubmit} className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl space-y-4">
+          <h2 className="text-xl font-semibold">개인정보 수정</h2>
 
-          <form onSubmit={onSubmit} className="space-y-4">
-            <div>
-              <label className="mb-1 block text-sm font-medium">아이디 <span className="text-red-500">*</span></label>
-              <input
-                  type="text"
-                  className="w-full rounded-xl border p-2 outline-none focus:ring dark:bg-zinc-800 dark:border-zinc-700"
-                  value={id}
-                  onChange={(e) => setId(e.target.value)}
-                  onBlur={() => setTouched((t) => ({ ...t, id: true }))}
-                  required
-              />
-              {touched.id && id.trim().length === 0 && (
-                  <p className="mt-1 text-sm text-red-500">아이디(닉네임)는 필수입니다.</p>
-              )}
-            </div>
+          {!me ? (
+              <p className="text-sm text-gray-500">내 정보를 불러오는 중입니다…</p>
+          ) : (
+              <>
+                <label className="block">
+                  <span className="text-sm text-gray-600">닉네임 (id)</span>
+                  <input
+                      className="mt-1 w-full rounded-lg border p-2"
+                      value={id}
+                      onChange={(e) => setId(e.target.value)}
+                      placeholder="닉네임"
+                  />
+                </label>
 
-            <div>
-              <label className="mb-1 block text-sm font-medium">주소 <span className="text-red-500">*</span></label>
-              <input
-                  type="text"
-                  className="w-full rounded-xl border p-2 outline-none focus:ring dark:bg-zinc-800 dark:border-zinc-700"
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  onBlur={() => setTouched((t) => ({ ...t, address: true }))}
-                  placeholder="서울시 강남구 …"
-                  required
-              />
-              {touched.address && address.trim().length === 0 && (
-                  <p className="mt-1 text-sm text-red-500">주소는 필수입니다.</p>
-              )}
-            </div>
+                <label className="block">
+                  <span className="text-sm text-gray-600">주소</span>
+                  <input
+                      className="mt-1 w-full rounded-lg border p-2"
+                      value={address}
+                      onChange={(e) => setAddress(e.target.value)}
+                      placeholder="주소"
+                  />
+                </label>
 
-            <div>
-              <label className="mb-1 block text-sm font-medium">전화번호 <span className="text-red-500">*</span></label>
-              <input
-                  type="tel"
-                  className="w-full rounded-xl border p-2 outline-none focus:ring dark:bg-zinc-800 dark:border-zinc-700"
-                  value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value)}
-                  onBlur={() => setTouched((t) => ({ ...t, phoneNumber: true }))}
-                  placeholder="010-1234-5678"
-                  required
-              />
-              {touched.phoneNumber && phoneNumber.trim().length === 0 && (
-                  <p className="mt-1 text-sm text-red-500">전화번호는 필수입니다.</p>
-              )}
-            </div>
+                <label className="block">
+                  <span className="text-sm text-gray-600">전화번호</span>
+                  <input
+                      className="mt-1 w-full rounded-lg border p-2"
+                      value={phoneNumber}
+                      onChange={(e) => setPhoneNumber(e.target.value)}
+                      placeholder="010-xxxx-xxxx"
+                  />
+                </label>
 
-            {error && (
-                <div className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-700 dark:border-red-700/40 dark:bg-red-900/30 dark:text-red-200">
-                  {error}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 border">취소</button>
+                  <button
+                      type="submit"
+                      disabled={!valid || submitting}
+                      className="rounded-lg px-4 py-2 bg-black text-white disabled:opacity-50"
+                  >
+                    {submitting ? "저장 중…" : "저장"}
+                  </button>
                 </div>
-            )}
-
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <button type="button" onClick={onClose} className="rounded-xl px-4 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-800">
-                취소
-              </button>
-              <button
-                  type="submit"
-                  disabled={!valid || submitting}
-                  className="rounded-xl bg-black px-4 py-2 text-white disabled:opacity-50 dark:bg-white dark:text-black"
-              >
-                {submitting ? "저장 중…" : "저장"}
-              </button>
-            </div>
-          </form>
-        </div>
+              </>
+          )}
+        </form>
       </div>
   );
 }
