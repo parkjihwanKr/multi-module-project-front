@@ -8,7 +8,7 @@ export type UpdateMyInfoModalProps = {
   onSuccess?: (updated: any) => void;
 };
 
-export default function UpdateMyInfoModal({ open, onClose, onSuccess }: UpdateMyInfoModalProps) {
+export default function PatchMyInfoModal({ open, onClose, onSuccess }: UpdateMyInfoModalProps) {
   const me = useMeStore((s) => s.me);
   const setMe = useMeStore((s) => s.setMe);
   const refreshMe = useMeStore((s) => s.refreshMe);

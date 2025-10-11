@@ -1,7 +1,7 @@
 import ActionButton from "./ActionButton";
 import styles from "./DevPanelMain.module.css";
 import {useState} from "react";
-import UpdateMyInfoModal from "../components/UpdateMyInfoModal";
+import PatchMyInfoModal from "./PatchMyInfoModal.tsx";
 
 type Props = {
   loading: boolean;
@@ -43,7 +43,7 @@ export default function DevPanelMain({
               <div className={styles.buttons}>
                 <ActionButton label="개인정보 조회" onClick={onMyInfo} loading={loading}/>
                 <ActionButton label="개인정보 수정" onClick={() => setOpen(true)} />
-                <UpdateMyInfoModal
+                <PatchMyInfoModal
                     open={open}
                     onClose={() => setOpen(false)}
                     onSuccess={(user : unknown) => console.log("업데이트 완료:", user)}

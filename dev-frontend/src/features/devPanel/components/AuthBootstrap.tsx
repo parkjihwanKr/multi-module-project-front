@@ -1,7 +1,6 @@
-import { JSX, useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
-import { DEV_API_GATEWAY, ENDPOINTS } from "../api/env";
-import { tryRefreshOnce, getAccessToken } from "../api/client.ts";
+import {JSX, useEffect} from "react";
+import {useLocation} from "react-router-dom";
+import {tryRefreshOnce} from "../api/client.ts";
 import {useMeStore} from "../store/meStore.ts";
 
 /**
@@ -10,7 +9,6 @@ import {useMeStore} from "../store/meStore.ts";
  * - 보호 API 사전워밍업(/v1/users/me)은 토큰이 준비된 뒤 비동기로 수행
  */
 export default function AuthBootstrap({ children }: { children: JSX.Element }) {
-  const [ready, setReady] = useState(false);
   const location = useLocation();
   const refreshMe = useMeStore(s => s.refreshMe);
 
@@ -26,6 +24,5 @@ export default function AuthBootstrap({ children }: { children: JSX.Element }) {
     return () => clearTimeout(tid);
   }, [location.pathname, refreshMe]);
 
-  if (!ready) return null; // 필요 시 스피너/스켈레톤 넣기
   return children;
 }
