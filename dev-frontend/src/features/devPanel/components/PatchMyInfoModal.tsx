@@ -2,13 +2,13 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { apiPatchMyInfo } from "@/features/devPanel/api/client";
 import { useMeStore } from "../store/meStore";
 
-export type UpdateMyInfoModalProps = {
+export type PatchMyInfoModalProps = {
   open: boolean;
   onClose: () => void;
   onSuccess?: (updated: any) => void;
 };
 
-export default function PatchMyInfoModal({ open, onClose, onSuccess }: UpdateMyInfoModalProps) {
+export default function PatchMyInfoModal({ open, onClose, onSuccess }: PatchMyInfoModalProps) {
   const me = useMeStore((s) => s.me);
   const setMe = useMeStore((s) => s.setMe);
   const refreshMe = useMeStore((s) => s.refreshMe);

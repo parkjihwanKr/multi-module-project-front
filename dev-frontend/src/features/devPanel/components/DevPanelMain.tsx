@@ -47,7 +47,6 @@ export default function DevPanelMain({
                     open={open}
                     onClose={() => setOpen(false)}
                     onSuccess={(user : unknown) => console.log("업데이트 완료:", user)}
-                    initial={{}}
                 />
                 <ActionButton label="상품 1개 상세보기" onClick={onProductDetail} loading={loading}/>
                 <ActionButton label="상품 1개 주문" onClick={onCreateProduct} loading={loading}/>
