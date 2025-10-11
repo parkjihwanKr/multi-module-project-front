@@ -70,50 +70,87 @@ export default function PatchMyInfoModal({ open, onClose, onSuccess }: PatchMyIn
   if (!open) return null;
 
   return (
-      <div role="dialog" aria-modal="true" className="fixed inset-0 flex items-center justify-center p-4 bg-black/40">
-        <form onSubmit={onSubmit} className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl space-y-4">
-          <h2 className="text-xl font-semibold">개인정보 수정</h2>
+      <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      >
+        <form
+            onSubmit={onSubmit}
+            className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl dark:bg-zinc-900 dark:text-zinc-100"
+        >
+          {/* 헤더 */}
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-lg font-semibold">개인정보 수정</h2>
+            <button
+                type="button"
+                onClick={onClose}
+                aria-label="close"
+                className="rounded-xl p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            >
+              ✕
+            </button>
+          </div>
 
           {!me ? (
-              <p className="text-sm text-gray-500">내 정보를 불러오는 중입니다…</p>
+              <p className="text-sm text-zinc-600 dark:text-zinc-400">내 정보를 불러오는 중입니다…</p>
           ) : (
               <>
-                <label className="block">
-                  <span className="text-sm text-gray-600">닉네임 (id)</span>
+                {/* 닉네임 */}
+                <label className="mb-3 block">
+              <span className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                닉네임 (id)
+              </span>
                   <input
-                      className="mt-1 w-full rounded-lg border p-2"
+                      className="mt-1 w-full rounded-xl border border-zinc-300 p-2 outline-none
+                           focus:ring focus:ring-zinc-200
+                           dark:bg-zinc-800 dark:border-zinc-700"
                       value={id}
                       onChange={(e) => setId(e.target.value)}
                       placeholder="닉네임"
                   />
                 </label>
 
-                <label className="block">
-                  <span className="text-sm text-gray-600">주소</span>
+                {/* 주소 */}
+                <label className="mb-3 block">
+                  <span className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">주소</span>
                   <input
-                      className="mt-1 w-full rounded-lg border p-2"
+                      className="mt-1 w-full rounded-xl border border-zinc-300 p-2 outline-none
+                           focus:ring focus:ring-zinc-200
+                           dark:bg-zinc-800 dark:border-zinc-700"
                       value={address}
                       onChange={(e) => setAddress(e.target.value)}
                       placeholder="주소"
                   />
                 </label>
 
-                <label className="block">
-                  <span className="text-sm text-gray-600">전화번호</span>
+                {/* 전화번호 */}
+                <label className="mb-4 block">
+                  <span className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">전화번호</span>
                   <input
-                      className="mt-1 w-full rounded-lg border p-2"
+                      className="mt-1 w-full rounded-xl border border-zinc-300 p-2 outline-none
+                           focus:ring focus:ring-zinc-200
+                           dark:bg-zinc-800 dark:border-zinc-700"
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
                       placeholder="010-xxxx-xxxx"
                   />
                 </label>
 
+                {/* 액션 버튼 */}
                 <div className="flex justify-end gap-2 pt-2">
-                  <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 border">취소</button>
+                  <button
+                      type="button"
+                      onClick={onClose}
+                      className="rounded-xl px-4 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                  >
+                    취소
+                  </button>
                   <button
                       type="submit"
                       disabled={!valid || submitting}
-                      className="rounded-lg px-4 py-2 bg-black text-white disabled:opacity-50"
+                      className="rounded-xl bg-black px-4 py-2 text-white disabled:opacity-50
+                           dark:bg-white dark:text-black"
                   >
                     {submitting ? "저장 중…" : "저장"}
                   </button>
