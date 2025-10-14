@@ -1,7 +1,9 @@
-import { create } from "zustand";
-import { apiMyInfo } from "@/features/devPanel/api/client";
+import {create} from "zustand";
+import {apiMyInfo} from "../api/client";
 
-export type Me = { id?: string; address?: string; phoneNumber?: string; ver: number;};
+export type Me = {
+  id?: string; nickname?:string; name?:string;
+  address?: string; phoneNumber?: string; ver: number;};
 
 type MeState = {
   me: Me | null;

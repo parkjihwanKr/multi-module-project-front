@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { apiPatchMyInfo } from "@/features/devPanel/api/client";
-import { useMeStore } from "../store/meStore";
+import React, {useEffect, useMemo, useRef, useState} from "react";
+import {apiPatchMyInfo} from "@/features/devPanel/api/client";
+import {useMeStore} from "../store/meStore";
 
 export type PatchMyInfoModalProps = {
   open: boolean;
@@ -14,7 +14,8 @@ export default function PatchMyInfoModal({ open, onClose, onSuccess }: PatchMyIn
   const refreshMe = useMeStore((s) => s.refreshMe);
 
   // 폼 상태
-  const [id, setId] = useState("");
+  const [name, setName] = useState("");
+  const [nickname, setNickname] = useState("");
   const [address, setAddress] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -27,13 +28,16 @@ export default function PatchMyInfoModal({ open, onClose, onSuccess }: PatchMyIn
       void refreshMe();
       return;
     }
-    setId(me.id ?? "");
+    setName(me.name ?? "");
+    setNickname(me.nickname ?? "");
     setAddress(me.address ?? "");
     setPhoneNumber(me.phoneNumber ?? "");
     verRef.current = me.ver ?? 0; // 캐시된 최신 ver 주입
   }, [open, me, refreshMe]);
 
-  const valid = useMemo(() => id.trim() && address.trim() && phoneNumber.trim(), [id, address, phoneNumber]);
+  const valid = useMemo(
+      () => name.trim() && address.trim() && phoneNumber.trim(),
+      [name, nickname, address, phoneNumber]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -42,7 +46,8 @@ export default function PatchMyInfoModal({ open, onClose, onSuccess }: PatchMyIn
     setSubmitting(true);
     try {
       const res = await apiPatchMyInfo({
-        id: id.trim(),
+        name: name.trim(),
+        nickname: nickname.trim(),
         address: address.trim(),
         phoneNumber: phoneNumber.trim(),
         ver: verRef.current, // 낙관적 락: 기대 버전 포함
@@ -80,13 +85,12 @@ export default function PatchMyInfoModal({ open, onClose, onSuccess }: PatchMyIn
             className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl dark:bg-zinc-900 dark:text-zinc-100"
         >
           {/* 헤더 */}
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold">개인정보 수정</h2>
+          <div className="mb-4 relative flex items-center justify-center">
+            <h2 className="absolute left-1/2 -translate-x-1/2 text-lg font-semibold">개인정보 수정</h2>
             <button
-                type="button"
                 onClick={onClose}
+                className="ml-auto rounded-xl p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800"
                 aria-label="close"
-                className="rounded-xl p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800"
             >
               ✕
             </button>
@@ -96,24 +100,35 @@ export default function PatchMyInfoModal({ open, onClose, onSuccess }: PatchMyIn
               <p className="text-sm text-zinc-600 dark:text-zinc-400">내 정보를 불러오는 중입니다…</p>
           ) : (
               <>
-                {/* 닉네임 */}
-                <label className="mb-3 block">
+              <label className="mb-3 block">
               <span className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                닉네임 (id)
+                실명 (name)
               </span>
                   <input
                       className="mt-1 w-full rounded-xl border border-zinc-300 p-2 outline-none
                            focus:ring focus:ring-zinc-200
                            dark:bg-zinc-800 dark:border-zinc-700"
-                      value={id}
-                      onChange={(e) => setId(e.target.value)}
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
                       placeholder="닉네임"
                   />
                 </label>
-
-                {/* 주소 */}
                 <label className="mb-3 block">
-                  <span className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">주소</span>
+              <span className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                닉네임 (nickname)
+              </span>
+                  <input
+                      className="mt-1 w-full rounded-xl border border-zinc-300 p-2 outline-none
+                           focus:ring focus:ring-zinc-200
+                           dark:bg-zinc-800 dark:border-zinc-700"
+                      value={nickname}
+                      onChange={(e) => setNickname(e.target.value)}
+                      placeholder="닉네임"
+                  />
+                </label>
+                <label className="mb-3 block">
+                  <span
+                      className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">주소</span>
                   <input
                       className="mt-1 w-full rounded-xl border border-zinc-300 p-2 outline-none
                            focus:ring focus:ring-zinc-200
@@ -123,10 +138,9 @@ export default function PatchMyInfoModal({ open, onClose, onSuccess }: PatchMyIn
                       placeholder="주소"
                   />
                 </label>
-
-                {/* 전화번호 */}
                 <label className="mb-4 block">
-                  <span className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">전화번호</span>
+                  <span
+                      className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">전화번호</span>
                   <input
                       className="mt-1 w-full rounded-xl border border-zinc-300 p-2 outline-none
                            focus:ring focus:ring-zinc-200
@@ -136,8 +150,6 @@ export default function PatchMyInfoModal({ open, onClose, onSuccess }: PatchMyIn
                       placeholder="010-xxxx-xxxx"
                   />
                 </label>
-
-                {/* 액션 버튼 */}
                 <div className="flex justify-end gap-2 pt-2">
                   <button
                       type="button"

@@ -1,7 +1,6 @@
 export const DEV_API_GATEWAY = "https://api.dev.baegobiseu.com";
 export const COGNITO_DOMAIN = "https://dev.auth.ap-northeast-2.amazoncognito.com";
 export const COGNITO_CLIENT_ID = "3cl5co374t00o6nuurgiu4qco0";
-export const FRONT_REDIRECT_URI = "https://dev.baegobiseu.com/login/callback";
 
 // 엔드포인트 경로 집합
 export const ENDPOINTS = {
