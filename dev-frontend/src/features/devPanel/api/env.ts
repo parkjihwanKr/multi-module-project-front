@@ -20,10 +20,6 @@ export const METHOD = {
   get: "GET", post: "POST", patch: "PATCH", delete: "DELETE", update: "UPDATE", put: "PUT"
 };
 
-export const CREDENTIALS_TYPE = {
-  omit: "omit",
-  include: "include",
-};
 // URL 보정 유틸
 export function resolveUrl(path: string): string {
   // 이미 절대 URL이면 그대로 반환

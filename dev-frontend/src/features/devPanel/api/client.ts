@@ -1,4 +1,4 @@
-import {CREDENTIALS_TYPE, DEV_API_GATEWAY, ENDPOINTS, METHOD, resolveUrl} from "./env";
+import {DEV_API_GATEWAY, ENDPOINTS, METHOD, resolveUrl} from "./env";
 import {ApiError, fetchJSON} from "./http";
 
 let ACCESS_TOKEN_MEMORY: string | null = null;
@@ -45,8 +45,8 @@ async function tryRefresh(): Promise<string | null> {
         console.time("auth tryRefresh");
         console.log("auth tryRefresh → POST", url);
         const data = await fetchJSON<any>(url, {
-          method: METHOD.post,
-          credentials: CREDENTIALS_TYPE.include,
+          method: "POST",
+          credentials: "include",
           // 헤더 추가
           headers: { "Content-Type": "text/plain" },
           body : ''
@@ -91,8 +91,8 @@ export function tryRefreshOnce(): Promise<string | null> {
       console.log("auth tryRefresh → POST", url);
 
       const res = await fetch(url, {
-        method: METHOD.post,
-        credentials: CREDENTIALS_TYPE.include,
+        method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "text/plain" }, // simple request
         body: "",                                   // 서버는 바디를 사용하지 않음
         signal: ctrl.signal,
@@ -205,7 +205,7 @@ async function callJSON<T>(
 export async function apiLogout() {
   const resp = await callJSON<null>(
       `${DEV_API_GATEWAY}/${ENDPOINTS.logout}`, // 절대 URL 사용도 OK
-      { method: METHOD.post, credentials: CREDENTIALS_TYPE.include, }
+      { method: "POST", credentials: "include" }
   );
   if (resp.ok) clearAuthMemory();
   return resp;
@@ -224,7 +224,7 @@ export async function apiMyInfo() {
 
   return callJSON<Me>(url, {
     method: METHOD.get,
-    credentials: CREDENTIALS_TYPE.omit,
+    credentials: "omit",
     headers: {...ah,}
   });
 }
@@ -236,7 +236,7 @@ export async function apiPatchMyInfo(
 
   const res = await fetch(url, {
     method: METHOD.patch,
-    credentials: CREDENTIALS_TYPE.omit,
+    credentials: "omit",
     headers: { "Content-Type": "application/json", ...ah },
     body: JSON.stringify(payload),
   });
@@ -250,7 +250,7 @@ export async function apiRequestPatchRole(
     payload: { name: string; role: string; message: string; updatedAt: number }) {
   return callJSON(`${DEV_API_GATEWAY}/${ENDPOINTS.role(id)}`, {
     method: METHOD.patch,
-    credentials: CREDENTIALS_TYPE.omit,
+    credentials: "omit",
     headers: { "Content-Type": "application/json" },
     body: payload,
   });
@@ -260,7 +260,7 @@ export async function apiRequestPatchRole(
 export async function apiProductDetail(id: number) {
   return callJSON(`${ENDPOINTS.productDetails(id)}`, {
     method: METHOD.get,
-    credentials: CREDENTIALS_TYPE.omit,
+    credentials: "omit",
     headers: { ...authHeaders() },
   });
 }
@@ -271,7 +271,7 @@ export type OrderCreateInput = { productId: number; quantity: number };
 export async function apiOrderCreate(input: OrderCreateInput) {
   return callJSON(`${ENDPOINTS.orders}`, {
     method: METHOD.post,
-    credentials: CREDENTIALS_TYPE.omit,
+    credentials: "omit",
     headers: { ...authHeaders() },
     body: input,
   });
@@ -281,7 +281,7 @@ export async function apiOrderCreate(input: OrderCreateInput) {
 export async function apiPaymentsMe() {
   return callJSON(`${ENDPOINTS.payments}`, {
     method: METHOD.get,
-    credentials: CREDENTIALS_TYPE.omit,
+    credentials: "omit",
     headers: { ...authHeaders() },
   });
 }
