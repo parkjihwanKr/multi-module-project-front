@@ -2,11 +2,8 @@ import React, {useEffect, useMemo, useRef, useState} from "react";
 import {apiPatchMyInfo} from "../../api/client.ts";
 import {useMeStore} from "../../store/meStore.ts";
 import {
-  buttonGhostCls,
-  buttonPrimaryCls,
-  inputCls,
-  labelTextCls
-} from "@/features/devPanel/common/formClasses.ts";
+  buttonGhostCls, buttonPrimaryCls, inputCls, labelTextCls
+} from "../../common/formClasses.ts";
 
 export type PatchMyInfoModalProps = {
   open: boolean;
