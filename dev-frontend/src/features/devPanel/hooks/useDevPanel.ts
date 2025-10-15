@@ -61,8 +61,6 @@ export function useDevPanel() {
     // ex) setOpenRoleModal(true) 를 여기서 관리한다면 lift-up 필요
     // 만약 모달은 DevPanelMain에서 열면, 여기선 단순 no-op 또는 로그
     console.log("request to open PatchRole modal");
-    const input = {};
-    return await apiRequestPatchMyRole(input);
   };
 
 

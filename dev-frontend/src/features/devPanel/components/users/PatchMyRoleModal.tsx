@@ -79,7 +79,6 @@ export default function PatchMyRoleModal({ open, onClose, onSuccess }: Props) {
 
           {error && <div className="text-sm text-red-600 mb-2">{error}</div>}
 
-          {/**테스트**/}
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={onClose} className={buttonGhostCls} disabled={submitting}>
               취소
