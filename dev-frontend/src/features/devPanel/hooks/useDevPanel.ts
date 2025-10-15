@@ -6,7 +6,7 @@ import {
   apiMyInfo,
   apiOrderCreate,
   apiPaymentsMe,
-  apiProductDetail,
+  apiProductDetail, apiRequestPatchMyRole,
 } from "../api/client";
 
 type StdResp<T = unknown> = {
@@ -56,11 +56,13 @@ export function useDevPanel() {
     return await apiLogout();
   });
 
-  const onRequestPatchRole = () => {
+  const onRequestPatchRole = async () => {
     // 화면에서 모달을 직접 열지 않는다면: 라우팅/상태-setter를 호출
     // ex) setOpenRoleModal(true) 를 여기서 관리한다면 lift-up 필요
     // 만약 모달은 DevPanelMain에서 열면, 여기선 단순 no-op 또는 로그
     console.log("request to open PatchRole modal");
+    const input = {};
+    return await apiRequestPatchMyRole(input);
   };
 
 

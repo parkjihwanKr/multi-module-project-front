@@ -2,13 +2,13 @@ import ActionButton from "./ActionButton";
 import styles from "./DevPanelMain.module.css";
 import {useState} from "react";
 import PatchMyInfoModal from "./users/PatchMyInfoModal.tsx";
-import PatchMyRoleModal from "@/features/devPanel/components/users/PatchMyRoleModal.tsx";
+import PatchMyRoleModal from "./users/PatchMyRoleModal.tsx";
 
 type Props = {
   loading: boolean;
   output: string;
   onMyInfo: () => void;
-  onRequestPatchRole?: () => void;
+  onRequestPatchRole: () => void;
   onProductDetail: () => void;
   onCreateProduct: () => void;
   onListMyProducts: () => void;
@@ -33,7 +33,7 @@ export default function DevPanelMain({
                                        onListMyOrders,
                                        onListPayments
                                      }: Props) {
-  const [openMyInfo, setOpenMyInfo] = useState(false);
+  const [openMyInfoModal, setOpenMyInfoModal] = useState(false);
   const [openRoleModal, setOpenRoleModal] = useState(false);
 
   return (
@@ -47,16 +47,13 @@ export default function DevPanelMain({
             <div className={styles.card}>
               <div className={styles.buttons}>
                 <ActionButton label="개인정보 조회" onClick={onMyInfo} loading={loading}/>
-                <ActionButton label="개인정보 수정" onClick={() => setOpenMyInfo(true)} />
+                <ActionButton label="개인정보 수정" onClick={() => setOpenMyInfoModal(true)} />
                 <PatchMyInfoModal
-                    open={openMyInfo}
-                    onClose={() => setOpenMyInfo(false)}
+                    open={openMyInfoModal}
+                    onClose={() => setOpenMyInfoModal(false)}
                     onSuccess={(user: unknown) => console.log("업데이트 완료:", user)}
                 />
-                <ActionButton
-                    label="나의 권한 변경"
-                    onClick={() =>
-                        (onRequestPatchRole ? onRequestPatchRole() : setOpenRoleModal(true))} />
+                <ActionButton label="나의 권한 변경" onClick={() => setOpenRoleModal(true)} />
                 <PatchMyRoleModal
                     open={openRoleModal}
                     onClose={() => setOpenRoleModal(false)}
