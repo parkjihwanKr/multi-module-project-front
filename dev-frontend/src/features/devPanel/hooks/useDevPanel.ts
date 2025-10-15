@@ -56,6 +56,14 @@ export function useDevPanel() {
     return await apiLogout();
   });
 
+  const onRequestPatchRole = () => {
+    // 화면에서 모달을 직접 열지 않는다면: 라우팅/상태-setter를 호출
+    // ex) setOpenRoleModal(true) 를 여기서 관리한다면 lift-up 필요
+    // 만약 모달은 DevPanelMain에서 열면, 여기선 단순 no-op 또는 로그
+    console.log("request to open PatchRole modal");
+  };
+
+
   const onMyInfo = wrap("내 정보 조회", apiMyInfo);
   // 상품
   // TODO: 해당 부분은 임시로 api 요청을 전달하는 거짓된 API이기에 추후 삭제 예정

@@ -1,16 +1,16 @@
 // src/features/devPanel/components/PatchMyRoleModal.tsx
 import React, { useState } from "react";
-import ModalBase from "./common/ModalBase";
-import { inputCls, labelTextCls, buttonPrimaryCls, buttonGhostCls } from "./common/formClasses";
+import ModalBase from "../../common/ModalBase";
+import { inputCls, labelTextCls, buttonPrimaryCls, buttonGhostCls } from "../../common/formClasses";
 import { apiRequestPatchMyRole } from "../../api/client";
 
 type Props = {
   open: boolean;
   onClose: () => void;
-  onDone?: () => void;
+  onSuccess?: () => void;
 };
 
-export default function PatchMyRoleModal({ open, onClose, onDone }: Props) {
+export default function PatchMyRoleModal({ open, onClose, onSuccess }: Props) {
   const [role, setRole] = useState("user");
   const [message, setMessage] = useState("");
   const [file, setFile] = useState<File | undefined>();
@@ -32,7 +32,7 @@ export default function PatchMyRoleModal({ open, onClose, onDone }: Props) {
     setSubmitting(false);
 
     if (res.ok) {
-      onDone?.();
+      onSuccess?.();
       onClose();
     } else {
       setError((res.data as any)?.error || res.statusText || "요청 처리에 실패했습니다");

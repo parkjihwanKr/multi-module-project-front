@@ -8,7 +8,7 @@ type Props = {
   loading: boolean;
   output: string;
   onMyInfo: () => void;
-  onPatchRole?: () => void;
+  onRequestPatchRole?: () => void;
   onProductDetail: () => void;
   onCreateProduct: () => void;
   onListMyProducts: () => void;
@@ -23,7 +23,7 @@ export default function DevPanelMain({
                                        loading,
                                        output,
                                        onMyInfo,
-                                       onPatchRole,
+                                       onRequestPatchRole,
                                        onCreateProduct,
                                        onListMyProducts,
                                        onListProducts,
@@ -53,11 +53,14 @@ export default function DevPanelMain({
                     onClose={() => setOpenMyInfo(false)}
                     onSuccess={(user: unknown) => console.log("업데이트 완료:", user)}
                 />
-                <ActionButton label="나의 권한 변경" onClick={() => setOpenRoleModal(true)} />
+                <ActionButton
+                    label="나의 권한 변경"
+                    onClick={() =>
+                        (onRequestPatchRole ? onRequestPatchRole() : setOpenRoleModal(true))} />
                 <PatchMyRoleModal
                     open={openRoleModal}
                     onClose={() => setOpenRoleModal(false)}
-                    onSuccess={()=> {onMyInfo(); onMyInfo();}}
+                    onSuccess={()=> {onMyInfo();}}
                 />
                 <ActionButton label="관리자 상품 생성" onClick={onCreateProduct} loading={loading}/>
                 <ActionButton label="나의 상품 리스트 보기" onClick={onListMyProducts} loading={loading}/>
