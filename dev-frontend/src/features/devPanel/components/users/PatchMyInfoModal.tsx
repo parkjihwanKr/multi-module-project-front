@@ -4,6 +4,7 @@ import {useMeStore} from "../../store/meStore.ts";
 import {
   buttonGhostCls, buttonPrimaryCls, inputCls, labelTextCls
 } from "../../common/formClasses.ts";
+import ModalBase from "../../common/ModalBase.tsx";
 
 export type PatchMyInfoModalProps = {
   open: boolean;
