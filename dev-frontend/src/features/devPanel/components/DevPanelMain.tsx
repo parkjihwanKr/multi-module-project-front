@@ -1,13 +1,14 @@
 import ActionButton from "./ActionButton";
 import styles from "./DevPanelMain.module.css";
 import {useState} from "react";
-import PatchMyInfoModal from "./PatchMyInfoModal.tsx";
+import PatchMyInfoModal from "./users/PatchMyInfoModal.tsx";
+import PatchMyRoleModal from "@/features/devPanel/components/users/PatchMyRoleModal.tsx";
 
 type Props = {
   loading: boolean;
   output: string;
   onMyInfo: () => void;
-  onPatchRole: () => void;
+  onPatchRole?: () => void;
   onProductDetail: () => void;
   onCreateProduct: () => void;
   onListMyProducts: () => void;
@@ -32,7 +33,9 @@ export default function DevPanelMain({
                                        onListMyOrders,
                                        onListPayments
                                      }: Props) {
-  const [open, setOpen] = useState(false);
+  const [openMyInfo, setOpenMyInfo] = useState(false);
+  const [openRoleModal, setOpenRoleModal] = useState(false);
+
   return (
       <div className="grid h-full grid-rows-[1fr_1fr]">
         {/* 상단 40% */}
@@ -44,13 +47,18 @@ export default function DevPanelMain({
             <div className={styles.card}>
               <div className={styles.buttons}>
                 <ActionButton label="개인정보 조회" onClick={onMyInfo} loading={loading}/>
-                <ActionButton label="개인정보 수정" onClick={() => setOpen(true)} />
+                <ActionButton label="개인정보 수정" onClick={() => setOpenMyInfo(true)} />
                 <PatchMyInfoModal
-                    open={open}
-                    onClose={() => setOpen(false)}
-                    onSuccess={(user : unknown) => console.log("업데이트 완료:", user)}
+                    open={openMyInfo}
+                    onClose={() => setOpenMyInfo(false)}
+                    onSuccess={(user: unknown) => console.log("업데이트 완료:", user)}
                 />
-                <ActionButton label="나의 권한 변경" onClick={onPatchRole} loading={loading}/>
+                <ActionButton label="나의 권한 변경" onClick={() => setOpenRoleModal(true)} />
+                <PatchMyRoleModal
+                    open={openRoleModal}
+                    onClose={() => setOpenRoleModal(false)}
+                    onSuccess={()=> {onMyInfo(); onMyInfo();}}
+                />
                 <ActionButton label="관리자 상품 생성" onClick={onCreateProduct} loading={loading}/>
                 <ActionButton label="나의 상품 리스트 보기" onClick={onListMyProducts} loading={loading}/>
                 <ActionButton label="상품 1개 상세보기" onClick={onProductDetail} loading={loading}/>

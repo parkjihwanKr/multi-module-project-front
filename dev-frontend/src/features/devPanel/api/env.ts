@@ -6,7 +6,7 @@ export const COGNITO_CLIENT_ID = "3cl5co374t00o6nuurgiu4qco0";
 export const ENDPOINTS = {
   home: "https://dev.baegobiseu.com/",
   myInfo: "v1/users/me",
-  role: (id:number) => `v1/users/${id}/role`,
+  myRole: "v1/users/me/role",
   logout: "v1/auth/logout",
   loginCallback: "/login/callback",
   refresh : "v1/auth/refresh",

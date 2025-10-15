@@ -245,14 +245,26 @@ export async function apiPatchMyInfo(
 }
 
 // TODO success message : "추후, 권한 수정 요청 사항을 '알림'을 통해 알려드리겠습니다."
-export async function apiRequestPatchRole(
-    id: number,
-    payload: { name: string; role: string; message: string; updatedAt: number }) {
-  return callJSON(`${DEV_API_GATEWAY}/${ENDPOINTS.role(id)}`, {
+export async function apiRequestPatchMyRole(input: {
+  role: string;
+  message?: string;
+  updatedAt: number;
+  file?: File;           // 업로드할 문서 파일
+}) {
+  const url = `${DEV_API_GATEWAY}/${ENDPOINTS.myRole}`.replace(/([^:]\/)\/+/g, "$1");
+
+  // 파일 업로드가 있으므로 FormData 사용
+  const form = new FormData();
+  form.append("role", input.role);
+  form.append("updatedAt", String(input.updatedAt));
+  if (input.message) form.append("message", input.message);
+  if (input.file) form.append("document", input.file, input.file.name);
+
+  // Content-Type 헤더는 브라우저가 boundary 포함해서 자동 설정하도록 생략
+  return callJSON(url, {
     method: METHOD.patch,
-    credentials: "omit",
-    headers: { "Content-Type": "application/json" },
-    body: payload,
+    credentials: "include" as RequestCredentials,
+    body: form,
   });
 }
 
