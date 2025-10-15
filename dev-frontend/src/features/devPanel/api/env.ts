@@ -17,7 +17,7 @@ export const ENDPOINTS = {
 };
 
 export const METHOD = {
-  get: "GET", patch: "PATCH", delete: "DELETE", update: "UPDATE", put: "PUT"
+  get: "GET", post: "POST", patch: "PATCH", delete: "DELETE", update: "UPDATE", put: "PUT"
 };
 
 export const CREDENTIALS_TYPE = {

@@ -7,7 +7,7 @@ type Props = {
   loading: boolean;
   output: string;
   onMyInfo: () => void;
-  onUpdateRole: () => void;
+  onPatchRole: () => void;
   onProductDetail: () => void;
   onCreateProduct: () => void;
   onListMyProducts: () => void;

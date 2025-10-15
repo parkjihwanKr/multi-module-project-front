@@ -45,8 +45,8 @@ async function tryRefresh(): Promise<string | null> {
         console.time("auth tryRefresh");
         console.log("auth tryRefresh → POST", url);
         const data = await fetchJSON<any>(url, {
-          method: "POST",
-          credentials: "include",
+          method: METHOD.post,
+          credentials: CREDENTIALS_TYPE.include,
           // 헤더 추가
           headers: { "Content-Type": "text/plain" },
           body : ''
@@ -91,8 +91,8 @@ export function tryRefreshOnce(): Promise<string | null> {
       console.log("auth tryRefresh → POST", url);
 
       const res = await fetch(url, {
-        method: "POST",
-        credentials: "include",
+        method: METHOD.post,
+        credentials: CREDENTIALS_TYPE.include,
         headers: { "Content-Type": "text/plain" }, // simple request
         body: "",                                   // 서버는 바디를 사용하지 않음
         signal: ctrl.signal,
@@ -205,7 +205,7 @@ async function callJSON<T>(
 export async function apiLogout() {
   const resp = await callJSON<null>(
       `${DEV_API_GATEWAY}/${ENDPOINTS.logout}`, // 절대 URL 사용도 OK
-      { method: "POST", credentials: "include" }
+      { method: METHOD.post, credentials: CREDENTIALS_TYPE.include, }
   );
   if (resp.ok) clearAuthMemory();
   return resp;
@@ -259,8 +259,8 @@ export async function apiRequestPatchRole(
 // 상품 상세
 export async function apiProductDetail(id: number) {
   return callJSON(`${ENDPOINTS.productDetails(id)}`, {
-    method: "GET",
-    credentials: 'omit',
+    method: METHOD.get,
+    credentials: CREDENTIALS_TYPE.omit,
     headers: { ...authHeaders() },
   });
 }
@@ -270,8 +270,8 @@ export type OrderCreateInput = { productId: number; quantity: number };
 // 주문 생성
 export async function apiOrderCreate(input: OrderCreateInput) {
   return callJSON(`${ENDPOINTS.orders}`, {
-    method: "POST",
-    credentials: 'omit',
+    method: METHOD.post,
+    credentials: CREDENTIALS_TYPE.omit,
     headers: { ...authHeaders() },
     body: input,
   });
@@ -280,8 +280,8 @@ export async function apiOrderCreate(input: OrderCreateInput) {
 // 내 결제 내역
 export async function apiPaymentsMe() {
   return callJSON(`${ENDPOINTS.payments}`, {
-    method: "GET",
-    credentials: "include",
+    method: METHOD.get,
+    credentials: CREDENTIALS_TYPE.omit,
     headers: { ...authHeaders() },
   });
 }
