@@ -6,7 +6,7 @@ import {
   apiMyInfo,
   apiOrderCreate,
   apiPaymentsMe,
-  apiProductDetail, apiRequestPatchMyRole,
+  apiProductDetail
 } from "../api/client";
 
 type StdResp<T = unknown> = {
