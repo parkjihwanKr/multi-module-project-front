@@ -1,0 +1,22 @@
+import {create} from "zustand";
+import {apiMyInfo} from "../api/client";
+
+export type Me = {
+  id?: string; nickname?:string; name?:string;
+  address?: string; phoneNumber?: string; ver: number;};
+
+type MeState = {
+  me: Me | null;
+  setMe: (m: Me | null) => void;
+  refreshMe: () => Promise<void>;
+};
+
+export const useMeStore = create<MeState>((set) => ({
+  me: null,
+  setMe: (m) => set({ me: m }),
+  refreshMe: async () => {
+    const res = await apiMyInfo();
+    if (res.ok) set({ me: res.data as Me });
+    else set({ me: null });
+  },
+}));

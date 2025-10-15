@@ -1,5 +1,5 @@
-import { DEV_API_GATEWAY, ENDPOINTS, resolveUrl } from "./env";
-import { fetchJSON, ApiError } from "./http";
+import {DEV_API_GATEWAY, ENDPOINTS, resolveUrl} from "./env";
+import {ApiError, fetchJSON} from "./http";
 
 let ACCESS_TOKEN_MEMORY: string | null = null;
 let ID_TOKEN_MEMORY: string | null = null;
@@ -21,10 +21,10 @@ export function getIdToken() {
 export function clearAuthMemory() { ACCESS_TOKEN_MEMORY = null; }
 
 // 메모리에 토큰이 존재하지 않을 때
-export async function ensureAccessToken(): Promise<string | null> {
+/*export async function ensureAccessToken(): Promise<string | null> {
   if (getAccessToken()) return getAccessToken();
   return await tryRefresh();
-}
+}*/
 
 // Authorization 헤더 부착
 function authHeaders(): Record<string, string> {
@@ -50,24 +50,29 @@ async function tryRefresh(): Promise<string | null> {
       // 세션 쿠키 보내기 위해 credentials: 'include'
       const url = `${DEV_API_GATEWAY}/${ENDPOINTS.refresh}`;
       try {
-        console.log("[auth] tryRefresh → POST", url);
+        console.time("auth tryRefresh");
+        console.log("auth tryRefresh → POST", url);
         const data = await fetchJSON<any>(url, {
           method: "POST",
           credentials: "include",
           // 헤더 추가
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "text/plain" },
+          body : ''
         });
         const token = data?.accessToken ?? data?.access_token ?? null;
-        if (token) {
+        if  (token) {
           setAccessToken(token);
-          console.log("tryRefresh success (accessToken in memory)");
+          console.timeEnd("auth tryRefresh");
+          console.log("auth tryRefresh success (accessToken in memory)");
           return token;
         }
         setAccessToken(null);
-        console.log("tryRefresh no-token");
+        console.timeEnd("auth tryRefresh");
+        console.log("auth tryRefresh no-token");
         return null;
       } catch (e){
-        console.log("tryRefresh fail", e);
+        console.timeEnd("auth tryRefresh");
+        console.log("auth tryRefresh fail", e);
         setAccessToken(null);
         return null;
       } finally {
@@ -76,6 +81,74 @@ async function tryRefresh(): Promise<string | null> {
     })();
   }
   return refreshPromise;
+}
+
+// 단일 시행 테스트
+let refreshInflight: Promise<string | null> | null = null;
+
+export function tryRefreshOnce(): Promise<string | null> {
+  if (refreshInflight) return refreshInflight;
+
+  const run = async (): Promise<string | null> => {
+    const url = `${DEV_API_GATEWAY}/${ENDPOINTS.refresh}`;
+    const ctrl = new AbortController();
+    const timeout = setTimeout(() => ctrl.abort(), 2500);
+
+    try {
+      console.time("auth tryRefresh");
+      console.log("auth tryRefresh → POST", url);
+
+      const res = await fetch(url, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "text/plain" }, // simple request
+        body: "",                                   // 서버는 바디를 사용하지 않음
+        signal: ctrl.signal,
+      });
+
+      // JSON 파싱 (비정상 바디도 안전하게 처리)
+      let data: any = null;
+      try {
+        data = await res.json();
+      } catch {
+        data = null;
+      }
+
+      const token: string | null =
+          (data && (data.accessToken || data.access_token)) || null;
+
+      if (res.ok && token) {
+        setAccessToken(token);
+        console.timeEnd("auth tryRefresh");
+        console.log("auth tryRefresh success (accessToken in memory)");
+        return token;
+      }
+
+      // 실패 케이스 (401/403/5xx/토큰 누락 등)
+      setAccessToken(null);
+      console.timeEnd("auth tryRefresh");
+      console.log("auth tryRefresh no-token", res.status, data);
+      return null;
+    } finally {
+      clearTimeout(timeout);
+    }
+  };
+
+  refreshInflight = (async () => {
+    // 1차 시도
+    const t1 = await run();
+    if (t1) return t1;
+
+    // 2차 짧은 재시도
+    try {
+      const t2 = await run();
+      return t2;
+    } finally {
+      refreshInflight = null;
+    }
+  })();
+
+  return refreshInflight;
 }
 
 // 공통 호출: 401(만료) 시 1회 자동 갱신 후 재시도
@@ -96,9 +169,12 @@ async function callJSON<T>(
   };
 
   try {
+    console.time(`[api] ${merged.method ?? "GET"} ${url}`);
     const data = await fetchJSON<T>(url, merged);
+    console.timeEnd(`[api] ${merged.method ?? "GET"} ${url}`);
     return { ok: true, status: 200, statusText: "OK", data };
   } catch (e: any) {
+    console.timeEnd(`[api] ${merged.method ?? "GET"} ${url}`);
     const status = e instanceof ApiError ? e.status : e?.status;
     const statusText = e instanceof ApiError ? e.statusText : e?.statusText;
 
@@ -145,16 +221,37 @@ export async function apiLogout() {
 
 /** 이하의 API 처리는 AccessToken을 통한 API GATEWAY JWT Authorizer 인증 흐름만 처리 */
 // 내 정보 조회
-type Me = { sub: string; phone: string; email: string; role: string };
+type Me = {
+  sub: string; id: string; phoneNumber: string;
+  email: string; role: string; ver: number };
 
 // 단일형: apiMyInfo 안에서 직접 fetch + 401이면 tryRefresh 후 1회 재시도
 export async function apiMyInfo() {
   const url = `${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`;
+  const ah = await authHeaders();
+
   return callJSON<Me>(url, {
     method: "GET",
-    credentials: "include",
-    headers: { ...authHeaders() },
+    credentials: "omit",
+    headers: {
+      ...ah,
+    }
   });
+}
+
+export async function apiPatchMyInfo(
+    payload: { nickname: string; name:string; address: string; phoneNumber: string; ver:number }) {
+  const url = `${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`;
+  const ah = await authHeaders();
+
+  const res = await fetch(url, {
+    method: "PATCH",
+    credentials: "omit",
+    headers: { "Content-Type": "application/json", ...ah },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok && data?.ok !== false, status: res.status, data };
 }
 
 // 상품 상세

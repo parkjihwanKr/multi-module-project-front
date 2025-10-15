@@ -2,7 +2,7 @@ import AppLayout from "../layouts/AppLayout";
 import Header from "../common/Header";
 import Footer from "../common/Footer";
 import DevPanelMain from "../components/DevPanelMain";
-import { useDevPanel } from "../hooks/useDevPanel";
+import {useDevPanel} from "../hooks/useDevPanel";
 
 export default function DevHome() {
   const {
@@ -11,7 +11,6 @@ export default function DevHome() {
     onLogin,
     onLogout,
     onMyInfo,
-    onUpdateMyInfo,
     onCreateProduct,
     onListMyProducts,
     onListProducts,
@@ -33,7 +32,6 @@ export default function DevHome() {
             loading={loading}
             output={output}
             onMyInfo={onMyInfo}
-            onUpdateMyInfo={onUpdateMyInfo}
             onCreateProduct={onCreateProduct}
             onListMyProducts={onListMyProducts}
             onListProducts={onListProducts}

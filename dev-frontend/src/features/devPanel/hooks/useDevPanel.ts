@@ -1,5 +1,5 @@
 // src/features/devPanel/hooks/useDevPanel.ts
-import { useCallback, useState } from "react";
+import {useCallback, useState} from "react";
 import {getRedirectUrl} from "../api/env";
 import {
   apiLogout,
@@ -58,7 +58,7 @@ export function useDevPanel() {
 
   const onMyInfo = wrap("내 정보 조회", apiMyInfo);
   // TODO: apiUpdateMyInfo로 교체
-  const onUpdateMyInfo = wrap("내 정보 갱신 (stub)", apiMyInfo);
+  // const onUpdateMyInfo = wrap("내 정보 갱신 (stub)", apiUpdateMyInfo);
 
   // 상품
   // TODO: 전용 API로 교체
@@ -112,7 +112,6 @@ export function useDevPanel() {
     onLogin,
     onLogout,
     onMyInfo,
-    onUpdateMyInfo,
     onCreateProduct,
     onListMyProducts,
     onListProducts,

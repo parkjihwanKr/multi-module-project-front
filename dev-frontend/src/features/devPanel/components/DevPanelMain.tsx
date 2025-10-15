@@ -1,11 +1,12 @@
 import ActionButton from "./ActionButton";
 import styles from "./DevPanelMain.module.css";
+import {useState} from "react";
+import PatchMyInfoModal from "./PatchMyInfoModal.tsx";
 
 type Props = {
   loading: boolean;
   output: string;
   onMyInfo: () => void;
-  onUpdateMyInfo: () => void;
   onProductDetail: () => void;
   onCreateProduct: () => void;
   onListMyProducts: () => void;
@@ -20,7 +21,6 @@ export default function DevPanelMain({
                                        loading,
                                        output,
                                        onMyInfo,
-                                       onUpdateMyInfo,
                                        onCreateProduct,
                                        onListMyProducts,
                                        onListProducts,
@@ -30,6 +30,7 @@ export default function DevPanelMain({
                                        onListMyOrders,
                                        onListPayments
                                      }: Props) {
+  const [open, setOpen] = useState(false);
   return (
       <div className="grid h-full grid-rows-[1fr_1fr]">
         {/* 상단 40% */}
@@ -41,7 +42,12 @@ export default function DevPanelMain({
             <div className={styles.card}>
               <div className={styles.buttons}>
                 <ActionButton label="개인정보 조회" onClick={onMyInfo} loading={loading}/>
-                <ActionButton label="개인정보 수정" onClick={onUpdateMyInfo} loading={loading}/>
+                <ActionButton label="개인정보 수정" onClick={() => setOpen(true)} />
+                <PatchMyInfoModal
+                    open={open}
+                    onClose={() => setOpen(false)}
+                    onSuccess={(user : unknown) => console.log("업데이트 완료:", user)}
+                />
                 <ActionButton label="상품 1개 상세보기" onClick={onProductDetail} loading={loading}/>
                 <ActionButton label="상품 1개 주문" onClick={onCreateProduct} loading={loading}/>
                 <ActionButton label="나의 상품 리스트 보기" onClick={onListMyProducts} loading={loading}/>
