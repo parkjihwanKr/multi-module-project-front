@@ -23,7 +23,6 @@ export default function DevPanelMain({
                                        loading,
                                        output,
                                        onMyInfo,
-                                       onRequestPatchRole,
                                        onCreateProduct,
                                        onListMyProducts,
                                        onListProducts,
