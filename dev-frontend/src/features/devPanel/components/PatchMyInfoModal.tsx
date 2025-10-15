@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo, useRef, useState} from "react";
-import {apiPatchMyInfo} from "@/features/devPanel/api/client";
+import {apiPatchMyInfo} from "../api/client";
 import {useMeStore} from "../store/meStore";
 
 export type PatchMyInfoModalProps = {

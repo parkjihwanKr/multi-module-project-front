@@ -7,6 +7,7 @@ import {
   apiOrderCreate,
   apiPaymentsMe,
   apiProductDetail,
+  apiRequestPatchRole,
 } from "../api/client";
 
 type StdResp<T = unknown> = {
@@ -59,7 +60,7 @@ export function useDevPanel() {
   const onMyInfo = wrap("내 정보 조회", apiMyInfo);
   // TODO: apiUpdateMyInfo로 교체
   // const onUpdateMyInfo = wrap("내 정보 갱신 (stub)", apiUpdateMyInfo);
-
+  const onRequestPatchRole = wrap("내 권한 요청",apiRequestPatchRole);
   // 상품
   // TODO: 전용 API로 교체
   const onCreateProduct = wrap("상품 등록 (stub)", apiMyInfo);
@@ -112,6 +113,7 @@ export function useDevPanel() {
     onLogin,
     onLogout,
     onMyInfo,
+    onRequestPatchRole,
     onCreateProduct,
     onListMyProducts,
     onListProducts,

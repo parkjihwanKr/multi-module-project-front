@@ -7,6 +7,7 @@ type Props = {
   loading: boolean;
   output: string;
   onMyInfo: () => void;
+  onUpdateRole: () => void;
   onProductDetail: () => void;
   onCreateProduct: () => void;
   onListMyProducts: () => void;
@@ -21,6 +22,7 @@ export default function DevPanelMain({
                                        loading,
                                        output,
                                        onMyInfo,
+                                       onPatchRole,
                                        onCreateProduct,
                                        onListMyProducts,
                                        onListProducts,
@@ -48,9 +50,12 @@ export default function DevPanelMain({
                     onClose={() => setOpen(false)}
                     onSuccess={(user : unknown) => console.log("업데이트 완료:", user)}
                 />
-                <ActionButton label="상품 1개 상세보기" onClick={onProductDetail} loading={loading}/>
-                <ActionButton label="상품 1개 주문" onClick={onCreateProduct} loading={loading}/>
+                <ActionButton label="나의 권한 변경" onClick={onPatchRole} loading={loading}/>
+                <ActionButton label="관리자 상품 생성" onClick={onCreateProduct} loading={loading}/>
                 <ActionButton label="나의 상품 리스트 보기" onClick={onListMyProducts} loading={loading}/>
+                <ActionButton label="상품 1개 상세보기" onClick={onProductDetail} loading={loading}/>
+                <ActionButton label="상품 주문" onClick={onCreateProduct} loading={loading}/>
+                <ActionButton label="내가 주문한 상품 페이지 보기" onClick={onListProducts} loading={loading}/>
                 <ActionButton label="모든 상품 페이지 보기" onClick={onListMyOrders} loading={loading}/>
                 <ActionButton label="상품 1개 주문" onClick={onOrderOne} loading={loading}/>
                 <ActionButton
@@ -58,7 +63,6 @@ export default function DevPanelMain({
                     onClick={onOrderHundred}
                     loading={loading}
                 />
-                <ActionButton label="내가 주문한 상품 페이지 보기" onClick={onListProducts} loading={loading}/>
                 <ActionButton label="결제 내역 조회" onClick={onListPayments} loading={loading}/>
               </div>
               <p className={styles.note}></p>

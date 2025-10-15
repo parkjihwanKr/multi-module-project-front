@@ -1,21 +1,13 @@
-import {DEV_API_GATEWAY, ENDPOINTS, resolveUrl} from "./env";
+import {CREDENTIALS_TYPE, DEV_API_GATEWAY, ENDPOINTS, METHOD, resolveUrl} from "./env";
 import {ApiError, fetchJSON} from "./http";
 
 let ACCESS_TOKEN_MEMORY: string | null = null;
-let ID_TOKEN_MEMORY: string | null = null;
 export function setAccessToken(token: string | null) {
   ACCESS_TOKEN_MEMORY = token;
-}
-export function setIdToken(token: string | null) {
-  ID_TOKEN_MEMORY = token;
 }
 
 export function getAccessToken(): string | null {
   return ACCESS_TOKEN_MEMORY;
-}
-
-export function getIdToken() {
-  return ID_TOKEN_MEMORY;
 }
 
 export function clearAuthMemory() { ACCESS_TOKEN_MEMORY = null; }
@@ -222,8 +214,8 @@ export async function apiLogout() {
 /** 이하의 API 처리는 AccessToken을 통한 API GATEWAY JWT Authorizer 인증 흐름만 처리 */
 // 내 정보 조회
 type Me = {
-  sub: string; id: string; phoneNumber: string;
-  email: string; role: string; ver: number };
+  name: string; nickname:string; phoneNumber: string;
+  email: string; address:string; role: string; ver: number };
 
 // 단일형: apiMyInfo 안에서 직접 fetch + 401이면 tryRefresh 후 1회 재시도
 export async function apiMyInfo() {
@@ -231,11 +223,9 @@ export async function apiMyInfo() {
   const ah = await authHeaders();
 
   return callJSON<Me>(url, {
-    method: "GET",
-    credentials: "omit",
-    headers: {
-      ...ah,
-    }
+    method: METHOD.get,
+    credentials: CREDENTIALS_TYPE.omit,
+    headers: {...ah,}
   });
 }
 
@@ -245,13 +235,25 @@ export async function apiPatchMyInfo(
   const ah = await authHeaders();
 
   const res = await fetch(url, {
-    method: "PATCH",
-    credentials: "omit",
+    method: METHOD.patch,
+    credentials: CREDENTIALS_TYPE.omit,
     headers: { "Content-Type": "application/json", ...ah },
     body: JSON.stringify(payload),
   });
   const data = await res.json().catch(() => ({}));
   return { ok: res.ok && data?.ok !== false, status: res.status, data };
+}
+
+// TODO success message : "추후, 권한 수정 요청 사항을 '알림'을 통해 알려드리겠습니다."
+export async function apiRequestPatchRole(
+    id: number,
+    payload: { name: string; role: string; message: string; updatedAt: number }) {
+  return callJSON(`${DEV_API_GATEWAY}/${ENDPOINTS.role(id)}`, {
+    method: METHOD.patch,
+    credentials: CREDENTIALS_TYPE.omit,
+    headers: { "Content-Type": "application/json" },
+    body: payload,
+  });
 }
 
 // 상품 상세

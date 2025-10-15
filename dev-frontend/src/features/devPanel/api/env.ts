@@ -6,6 +6,7 @@ export const COGNITO_CLIENT_ID = "3cl5co374t00o6nuurgiu4qco0";
 export const ENDPOINTS = {
   home: "https://dev.baegobiseu.com/",
   myInfo: "v1/users/me",
+  role: (id:number) => `v1/users/${id}/role`,
   logout: "v1/auth/logout",
   loginCallback: "/login/callback",
   refresh : "v1/auth/refresh",
@@ -15,6 +16,14 @@ export const ENDPOINTS = {
   callback: "https://api.dev.baegobiseu.com/v1/auth/callback",
 };
 
+export const METHOD = {
+  get: "GET", patch: "PATCH", delete: "DELETE", update: "UPDATE", put: "PUT"
+};
+
+export const CREDENTIALS_TYPE = {
+  omit: "omit",
+  include: "include",
+};
 // URL 보정 유틸
 export function resolveUrl(path: string): string {
   // 이미 절대 URL이면 그대로 반환
