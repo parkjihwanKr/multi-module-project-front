@@ -27,7 +27,6 @@ export default function PatchMyRoleModal({ open, onClose, onSuccess }: Props) {
       role,
       message,
       file,
-      updatedAt: Date.now(),
     });
     setSubmitting(false);
 

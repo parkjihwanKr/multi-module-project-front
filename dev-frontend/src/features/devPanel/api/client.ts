@@ -248,7 +248,6 @@ export async function apiPatchMyInfo(
 export async function apiRequestPatchMyRole(input: {
   role: string;
   message?: string;
-  updatedAt: number;
   file?: File;           // 업로드할 문서 파일
 }) {
   const url = `${DEV_API_GATEWAY}/${ENDPOINTS.myRole}`.replace(/([^:]\/)\/+/g, "$1");
@@ -256,14 +255,13 @@ export async function apiRequestPatchMyRole(input: {
   // 파일 업로드가 있으므로 FormData 사용
   const form = new FormData();
   form.append("role", input.role);
-  form.append("updatedAt", String(input.updatedAt));
   if (input.message) form.append("message", input.message);
   if (input.file) form.append("document", input.file, input.file.name);
 
   // Content-Type 헤더는 브라우저가 boundary 포함해서 자동 설정하도록 생략
   return callJSON(url, {
     method: METHOD.patch,
-    credentials: "include" as RequestCredentials,
+    credentials: "omit",
     body: form,
   });
 }
