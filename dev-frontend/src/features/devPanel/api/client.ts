@@ -257,12 +257,12 @@ type RoleDocPresignResp = {
 };
 
 export async function apiGetRoleDocPresign(input: {
+  type: "role-doc";                 // 서버에서 key 전략에 사용됨
   filename: string;
-  contentType: string;
+  mimeType: string;
   size: number;
 }) {
   const proveRoleUrl = `${DEV_API_GATEWAY}/${ENDPOINTS.proveRole}`;
-  // 예: POST /v1/uploads/role-doc/presign
   return callJSON<RoleDocPresignResp>(proveRoleUrl, {
     method: METHOD.post,
     credentials: "omit",
@@ -311,8 +311,9 @@ export async function apiRequestPatchMyRole(
 
   // 파일 있으면: 1) presign 요청 → 2) S3 업로드 → 3) 메타데이터 확정 호출
   const presign = await apiGetRoleDocPresign({
+    type: "role-doc",
     filename: input.file.name,
-    contentType: input.file.type || "application/octet-stream",
+    mimeType: input.file.type || "application/octet-stream",
     size: input.file.size,
   });
 
