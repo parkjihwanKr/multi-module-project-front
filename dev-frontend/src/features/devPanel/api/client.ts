@@ -133,8 +133,7 @@ export function tryRefreshOnce(): Promise<string | null> {
 
     // 2차 짧은 재시도
     try {
-      const t2 = await run();
-      return t2;
+      return await run();
     } finally {
       refreshInflight = null;
     }
@@ -272,10 +271,11 @@ export async function apiGetRoleDocPresign(input: {
 }
 
 async function putToS3(url: string, file: File, extraHeaders?: Record<string, string>) {
-  const headers: Record<string, string> = {};
-
-  // presign 응답이 요구한 헤더 우선 전달 (x-amz-* 등)
-  if (extraHeaders) Object.assign(headers, extraHeaders);
+  // 사인된 헤더를 소문자 키로 세팅
+  const headers = new Headers();
+  if (extraHeaders) {
+    Object.entries(extraHeaders).forEach(([k, v]) => headers.set(k.toLowerCase(), v));
+  }
 
   // presign이 Content-Type을 요구하지 않았다면, 파일 타입을 지정 (일부 버킷 정책/미디어뷰어에 유용)
   if (!headers["Content-Type"] && file.type) {
@@ -288,8 +288,7 @@ async function putToS3(url: string, file: File, extraHeaders?: Record<string, st
   if (!res.ok) {
     const text = await res.text().catch(() => "");
     throw new Error(
-        `S3 upload failed: ${res.status} ${res.statusText}${text ? ` — ${text}` : ""}`
-    );
+        `S3 upload failed: ${res.status} ${res.statusText}${text ? ` — ${text}` : ""}`);
   }
 }
 
@@ -316,6 +315,8 @@ export async function apiRequestPatchMyRole(
     mimeType: input.file.type || "application/octet-stream",
     size: input.file.size,
   });
+
+  console.log("resp : ",presign);
 
   if (!presign.ok || !presign.data) {
     return { ok: false, status: presign.status, statusText: presign.statusText, data: presign.data };
