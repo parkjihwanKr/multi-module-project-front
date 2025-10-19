@@ -258,7 +258,7 @@ type RoleDocPresignResp = {
 
 export async function apiGetRoleDocPresign(input: {
   filename: string;
-  mimeType: string;
+  contentType: string;
   size: number;
 }) {
   const proveRoleUrl = `${DEV_API_GATEWAY}/${ENDPOINTS.proveRole}`;
@@ -312,7 +312,7 @@ export async function apiRequestPatchMyRole(
   // 파일 있으면: 1) presign 요청 → 2) S3 업로드 → 3) 메타데이터 확정 호출
   const presign = await apiGetRoleDocPresign({
     filename: input.file.name,
-    mimeType: input.file.type || "application/octet-stream",
+    contentType: input.file.type || "application/octet-stream",
     size: input.file.size,
   });
 
