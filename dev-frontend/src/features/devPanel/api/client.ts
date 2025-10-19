@@ -273,13 +273,16 @@ export async function apiGetRoleDocPresign(input: {
 async function putToS3(url: string, file: File, extraHeaders?: Record<string, string>) {
   // 사인된 헤더를 소문자 키로 세팅
   const headers = new Headers();
+
   if (extraHeaders) {
-    Object.entries(extraHeaders).forEach(([k, v]) => headers.set(k.toLowerCase(), v));
+    for (const [k, v] of Object.entries(extraHeaders)) {
+      headers.set(k.toLowerCase(), v);
+    }
   }
 
-  // presign이 Content-Type을 요구하지 않았다면, 파일 타입을 지정 (일부 버킷 정책/미디어뷰어에 유용)
-  if (!headers["Content-Type"] && file.type) {
-    headers["Content-Type"] = file.type;
+  // presign이 content-type을 서명에 포함하지 않았다면, 파일 타입을 1번만 지정
+  if (!headers.has("content-type") && file.type) {
+    headers.set("content-type", file.type);
   }
 
   const res = await fetch(url, {
