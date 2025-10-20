@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import ModalBase from "../../common/ModalBase";
 import { inputCls, labelTextCls, buttonPrimaryCls, buttonGhostCls } from "../../common/formClasses";
-import { apiRequestPatchMyRole } from "../../api/client";
+import { apiRequestPatchMyRole, PatchRoleResp } from "../../api/client";
 
 type Props = {
   open: boolean;
@@ -11,7 +11,7 @@ type Props = {
 };
 
 export default function PatchMyRoleModal({ open, onClose, onSuccess }: Props) {
-  const [role, setRole] = useState("user");
+  const [role, setRole] = useState("SELLER");
   const [message, setMessage] = useState("");
   const [file, setFile] = useState<File | undefined>();
   const [submitting, setSubmitting] = useState(false);
@@ -23,11 +23,7 @@ export default function PatchMyRoleModal({ open, onClose, onSuccess }: Props) {
 
     setSubmitting(true);
     setError(null);
-    const res = await apiRequestPatchMyRole({
-      role,
-      message,
-      file,
-    });
+    const res = await apiRequestPatchMyRole({ role, message, file });
     setSubmitting(false);
 
     if (res.ok) {
@@ -48,9 +44,9 @@ export default function PatchMyRoleModal({ open, onClose, onSuccess }: Props) {
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
             >
-              <option value="user">user</option>
-              <option value="manager">manager</option>
-              <option value="admin">admin</option>
+              <option value="SELLER">SELLER</option>
+              <option value="MANAGER">MANAGER</option>
+              <option value="ADMIN">ADMIN</option>
             </select>
           </label>
 

@@ -295,6 +295,23 @@ async function putToS3(url: string, file: File, extraHeaders?: Record<string, st
   }
 }
 
+export type PatchRoleResp = {
+  sub?: string;
+  ok: boolean;
+  requestId: string;
+  user: {
+    currentRole: string;        // 예: "ROLE_USER"
+    requestedRole: string;      // 예: "SELLER"
+    message: string;
+  };
+  files: Array<{
+    key: string;
+    contentType: string | null;
+    size: number | null;
+  }>;
+  notice?: string;              // "권한 심사 이후..." 등 안내 문구
+};
+
 export async function apiRequestPatchMyRole(
     input: { role: string; message?: string; file?: File; }) {
   // 파일 없으면: 에러 ->
@@ -329,17 +346,14 @@ export async function apiRequestPatchMyRole(
   await putToS3(presign.data.url, input.file, presign.data.headers);
 
   // 최종 메타데이터 확정 (문서 key만 전달)
-  return callJSON(`${DEV_API_GATEWAY}/${ENDPOINTS.myRole}`, {
+  return callJSON<PatchRoleResp>(`${DEV_API_GATEWAY}/${ENDPOINTS.myRole}`, {
     method: METHOD.patch,
     credentials: "omit",
     headers: { "Content-Type": "application/json" },
     body: {
       role: input.role,
       message: input.message ?? "",
-      documentKey: presign.data.key,
-      documentName: input.file.name,
-      documentMime: input.file.type || "application/octet-stream",
-      documentSize: input.file.size,
+      fileKeys: [ presign.data.key ]
     },
   });
 }
