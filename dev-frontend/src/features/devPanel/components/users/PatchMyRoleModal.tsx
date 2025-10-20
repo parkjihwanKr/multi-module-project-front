@@ -72,7 +72,7 @@ export default function PatchMyRoleModal({ open, onClose, onSuccess }: Props) {
             {file && <div className="text-xs mt-2">{file.name}</div>}
           </label>
 
-          {error && <div className="text-sm text-red-600 mb-2">{error}</div>}
+          {error && <div className="text-sm text-red-600 mb-2">{error} : {message}</div>}
 
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={onClose} className={buttonGhostCls} disabled={submitting}>
