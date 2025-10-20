@@ -1,8 +1,8 @@
 // src/features/devPanel/components/PatchMyRoleModal.tsx
-import React, { useState } from "react";
+import React, {useState} from "react";
 import ModalBase from "../../common/ModalBase";
-import { inputCls, labelTextCls, buttonPrimaryCls, buttonGhostCls } from "../../common/formClasses";
-import { apiRequestPatchMyRole, PatchRoleResp } from "../../api/client";
+import {buttonGhostCls, buttonPrimaryCls, inputCls, labelTextCls} from "../../common/formClasses";
+import {apiRequestPatchMyRole} from "../../api/client";
 
 type Props = {
   open: boolean;
