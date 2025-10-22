@@ -274,7 +274,7 @@ export async function apiGetRoleDocPresignBatch(input: {
   return callJSON<RoleDocPresignBatchResp>(url, {
     method: METHOD.post,
     credentials: "omit",
-    headers: { "Content-Type": "application/json" },
+    headers: { ...authHeaders(), "Content-Type": "application/json" },
     body: { files: input },
   });
 }
