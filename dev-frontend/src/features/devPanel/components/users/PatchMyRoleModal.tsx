@@ -13,17 +13,39 @@ type Props = {
 export default function PatchMyRoleModal({ open, onClose, onSuccess }: Props) {
   const [role, setRole] = useState("SELLER");
   const [message, setMessage] = useState("");
-  const [file, setFile] = useState<File | undefined>();
+  const [files, setFiles] = useState<File[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  function onFilesChange(e: React.ChangeEvent<HTMLInputElement>) {
+    setError(null);
+    const selected = Array.from(e.target.files ?? []);
+    if (selected.length === 0) {
+      setFiles([]);
+      return;
+    }
+    if (selected.length > 3) {
+      setError("파일은 최대 3개까지만 업로드할 수 있어요. 처음 3개만 선택됩니다.");
+    }
+    setFiles(selected.slice(0, 3));
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (submitting) return;
 
+    if (files.length < 1) {
+      setError("파일을 최소 1개 이상 선택해 주세요.");
+      return;
+    }
+
     setSubmitting(true);
     setError(null);
-    const res = await apiRequestPatchMyRole({ role, message, file });
+
+    // NOTE: apiRequestPatchMyRole가 files 배열을 받도록 구현되어 있어야 합니다.
+    // 기존에 file 단일 인자였다면 client 함수도 함께 수정해 주세요.
+    const res = await apiRequestPatchMyRole({ role, message, files });
+
     setSubmitting(false);
 
     if (res.ok) {
@@ -62,17 +84,24 @@ export default function PatchMyRoleModal({ open, onClose, onSuccess }: Props) {
           </label>
 
           <label className="mb-4 block">
-            <span className={labelTextCls}>나의 권한을 수정하기 위한 특정 문서 첨부</span>
+            <span className={labelTextCls}>증빙 문서 첨부 (최소 1개, 최대 3개)</span>
             <input
                 className={inputCls}
                 type="file"
+                multiple
                 accept=".pdf,.png,.jpg,.jpeg,.heic,.webp,.txt,.doc,.docx"
-                onChange={(e) => setFile(e.target.files?.[0])}
+                onChange={onFilesChange}
             />
-            {file && <div className="text-xs mt-2">{file.name}</div>}
+            {files.length > 0 && (
+                <ul className="text-xs mt-2 list-disc pl-5">
+                  {files.map((f, i) => (
+                      <li key={i}>{f.name}</li>
+                  ))}
+                </ul>
+            )}
           </label>
 
-          {error && <div className="text-sm text-red-600 mb-2">{error} : {message}</div>}
+          {error && <div className="text-sm text-red-600 mb-2">{error}</div>}
 
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={onClose} className={buttonGhostCls} disabled={submitting}>

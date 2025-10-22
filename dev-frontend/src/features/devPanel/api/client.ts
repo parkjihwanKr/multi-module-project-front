@@ -249,112 +249,85 @@ export async function apiPatchMyInfo(
 // 버킷명 : meme-commerce-bucket, prefix : users/{userSub}/credentials
 // userId는 Cogntio의 Sub 또는 서버에 저장된 Sub를 이용할 것
 
-type RoleDocPresignResp = {
-  key: string;                    // s3 object key (ex: uploads/roles/uuid.ext)
-  url: string;                    // PUT presigned URL
-  headers?: Record<string,string> // 필요 시 x-amz-* 헤더
+// presignResponseDto
+export type RoleDocPresignRespItem = {
+  key: string;
+  url: string;
+  headers?: Record<string, string>;
 };
 
-export async function apiGetRoleDocPresign(input: {
-  type: "role-doc";                 // 서버에서 key 전략에 사용됨
+// ok : ture, sub : number.toString(), nickname : "아무개", { persigned : presignResponseDto }
+export type RoleDocPresignBatchResp = {
+  ok: boolean;
+  sub?: string;
+  nickname?: string;
+  presigned: RoleDocPresignRespItem[];
+};
+
+export async function apiGetRoleDocPresignBatch(input: {
   filename: string;
-  mimeType: string;
   size: number;
-}) {
-  const proveRoleUrl = `${DEV_API_GATEWAY}/${ENDPOINTS.proveRole}`;
-  return callJSON<RoleDocPresignResp>(proveRoleUrl, {
+  mimeType: string;
+  type: string
+}[]) {
+  const url = `${DEV_API_GATEWAY}/${ENDPOINTS.proveRole}`; // 같은 엔드포인트를 다건으로 처리
+  return callJSON<RoleDocPresignBatchResp>(url, {
     method: METHOD.post,
     credentials: "omit",
     headers: { "Content-Type": "application/json" },
-    body: input,
+    body: { files: input },
   });
 }
 
 async function putToS3(url: string, file: File, extraHeaders?: Record<string, string>) {
-  // 사인된 헤더를 소문자 키로 세팅
   const headers = new Headers();
-
   if (extraHeaders) {
-    for (const [k, v] of Object.entries(extraHeaders)) {
-      headers.set(k.toLowerCase(), v);
-    }
+    for (const [k, v] of Object.entries(extraHeaders)) headers.set(k.toLowerCase(), v);
   }
+  if (!headers.has("content-type") && file.type) headers.set("content-type", file.type);
 
-  // presign이 content-type을 서명에 포함하지 않았다면, 파일 타입을 1번만 지정
-  if (!headers.has("content-type") && file.type) {
-    headers.set("content-type", file.type);
-  }
-
-  const res = await fetch(url, {
-    method: "PUT", credentials: "omit", headers, body: file,});
-
-  if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    throw new Error(
-        `S3 upload failed: ${res.status} ${res.statusText}${text ? ` — ${text}` : ""}`);
-  }
+  const res = await fetch(url, { method: "PUT", credentials: "omit", headers, body: file });
+  if (!res.ok) throw new Error(`S3 upload failed: ${res.status} ${res.statusText}`);
 }
 
-export type PatchRoleResp = {
-  sub?: string;
-  ok: boolean;
-  requestId: string;
-  user: {
-    currentRole: string;        // 예: "ROLE_USER"
-    requestedRole: string;      // 예: "SELLER"
-    message: string;
-  };
-  files: Array<{
-    key: string;
-    contentType: string | null;
-    size: number | null;
-  }>;
-  notice?: string;              // "권한 심사 이후..." 등 안내 문구
-};
-
-export async function apiRequestPatchMyRole(
-    input: { role: string; message?: string; file?: File; }) {
-  // 파일 없으면: 에러 ->
-  if (!input.file || input.file.size === 0) {
-    return {
-      ok: false,
-      status: 400,
-      statusText: "Bad Request",
-      data: {
-        ok: false,
-        error: "VALIDATION",
-        message: "자신의 권한을 증명하기 위한 파일은 필수적으로 필요합니다(최소 1개, 최대 3개)."
-      }
-    };
+export async function apiRequestPatchMyRole(input: { role: string; message?: string; files: File[]; }) {
+  const selected = (input.files ?? []).filter(f => f && f.size > 0).slice(0, 3);
+  if (selected.length < 1) {
+    return { ok: false, status: 400, statusText: "Bad Request", data: { ok:false, error:"VALIDATION-ERROR", message:"파일은 최소 1개 필요합니다." } };
   }
 
-  // 파일 있으면: 1) presign 요청 → 2) S3 업로드 → 3) 메타데이터 확정 호출
-  const presign = await apiGetRoleDocPresign({
-    type: "role-doc",
-    filename: input.file.name,
-    mimeType: input.file.type || "application/octet-stream",
-    size: input.file.size,
-  });
-
-  console.log("resp : ",presign);
-
-  if (!presign.ok || !presign.data) {
-    return { ok: false, status: presign.status, statusText: presign.statusText, data: presign.data };
+  // 1) presign 여러 개
+  const metas = selected.map(f => ({
+    type: "role-doc" as const,
+    filename: f.name,
+    mimeType: f.type || "application/octet-stream",
+    size: f.size,
+  }));
+  const pre = await apiGetRoleDocPresignBatch(metas);
+  if (!pre.ok || !pre.data?.ok) {
+    return { ok:false, status: pre.status, statusText: pre.statusText, data: pre.data };
   }
 
-  // S3 업로드
-  await putToS3(presign.data.url, input.file, presign.data.headers);
+  const list = pre.data.presigned;
+  if (!Array.isArray(list) || list.length !== selected.length) {
+    return { ok:false, status: 500, statusText: "Server Error", data: { ok:false, error:"SERVER-ERROR", message:"presign 개수 불일치" } };
+  }
 
-  // 최종 메타데이터 확정 (문서 key만 전달)
-  return callJSON<PatchRoleResp>(`${DEV_API_GATEWAY}/${ENDPOINTS.myRole}`, {
+  // 2) 각 파일 S3 PUT
+  const uploadedKeys: string[] = [];
+  for (let i = 0; i < selected.length; i++) {
+    const f = selected[i];
+    const p = list[i];
+    await putToS3(p.url, f, p.headers);
+    uploadedKeys.push(p.key);
+  }
+
+  // 3) 메타 확정
+  return callJSON(`${DEV_API_GATEWAY}/${ENDPOINTS.myRole}`, {
     method: METHOD.patch,
     credentials: "omit",
-    headers: { "Content-Type": "application/json" },
-    body: {
-      role: input.role,
-      message: input.message ?? "",
-      fileKeys: [ presign.data.key ]
-    },
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: { role: input.role, message: input.message ?? "", fileKeys: uploadedKeys },
   });
 }
 
