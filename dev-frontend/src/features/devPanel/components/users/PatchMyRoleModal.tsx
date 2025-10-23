@@ -42,6 +42,10 @@ export default function PatchMyRoleModal({ open, onClose, onSuccess }: Props) {
     setSubmitting(true);
     setError(null);
 
+    const msg = "이미 역할 요청을 하셨다면, 기존의 요청은 삭제 되고 재요청됩니다. 그래도 시행하시겠습니까?";
+    const ok = window.confirm(msg);
+    if (!ok) return;
+
     // NOTE: apiRequestPatchMyRole가 files 배열을 받도록 구현되어 있어야 합니다.
     // 기존에 file 단일 인자였다면 client 함수도 함께 수정해 주세요.
     const res = await apiRequestPatchMyRole({ role, message, files });
@@ -52,7 +56,7 @@ export default function PatchMyRoleModal({ open, onClose, onSuccess }: Props) {
       onSuccess?.();
       onClose();
     } else {
-      setError((res.data as any)?.error || res.statusText || "요청 처리에 실패했습니다");
+      setError((res.data as any)?.message || res.statusText || "요청 처리에 실패했습니다");
     }
   }
 

@@ -298,11 +298,13 @@ export async function apiRequestPatchMyRole(input: { role: string; message?: str
 
   // 1) presign 여러 개
   const metas = selected.map(f => ({
-    type: "role-doc" as const,
     filename: f.name,
     mimeType: f.type || "application/octet-stream",
     size: f.size,
+    type: "role-doc",
   }));
+  console.debug("presign metas", metas);
+
   const pre = await apiGetRoleDocPresignBatch(metas);
   if (!pre.ok || !pre.data?.ok) {
     return { ok:false, status: pre.status, statusText: pre.statusText, data: pre.data };
