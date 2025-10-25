@@ -310,7 +310,7 @@ export async function apiRequestPatchMyRole(input: { role: string; message?: str
     return { ok:false, status: pre.status, statusText: pre.statusText, data: pre.data };
   }
 
-  const list = pre.data.presigned;
+  const list = pre.data!.presigned;
   if (!Array.isArray(list) || list.length !== selected.length) {
     return { ok:false, status: 500, statusText: "Server Error", data: { ok:false, error:"SERVER-ERROR", message:"presign 개수 불일치" } };
   }
@@ -318,18 +318,22 @@ export async function apiRequestPatchMyRole(input: { role: string; message?: str
   // 2) 각 파일 S3 PUT
   const uploadedKeys: string[] = [];
   for (let i = 0; i < selected.length; i++) {
-    const f = selected[i];
-    const p = list[i];
-    await putToS3(p.url, f, p.headers);
-    uploadedKeys.push(p.key);
+    await putToS3(list[i].url, selected[i], list[i].headers);
+    uploadedKeys.push(list[i].key);
   }
 
   // 3) 메타 확정
+  const filesPayload = selected.map((f, i) => ({
+    key: uploadedKeys[i],
+    contentType: f.type || "application/octet-stream",
+    size: f.size,
+  }));
+
   return callJSON(`${DEV_API_GATEWAY}/${ENDPOINTS.myRole}`, {
     method: METHOD.patch,
     credentials: "omit",
     headers: { "Content-Type": "application/json", ...authHeaders() },
-    body: { role: input.role, message: input.message ?? "", fileKeys: uploadedKeys },
+    body: { role: input.role, message: input.message ?? "", files: filesPayload }, // ← 변경
   });
 }
 

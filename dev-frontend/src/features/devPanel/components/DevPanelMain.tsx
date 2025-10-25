@@ -52,7 +52,7 @@ export default function DevPanelMain({
                     onClose={() => setOpenMyInfoModal(false)}
                     onSuccess={(user: unknown) => console.log("업데이트 완료:", user)}
                 />
-                <ActionButton label="나의 권한 변경" onClick={() => setOpenRoleModal(true)} />
+                <ActionButton label="나의 권한 변경 요청" onClick={() => setOpenRoleModal(true)} />
                 <PatchMyRoleModal
                     open={openRoleModal}
                     onClose={() => setOpenRoleModal(false)}
