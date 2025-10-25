@@ -333,7 +333,7 @@ export async function apiRequestPatchMyRole(input: { role: string; message?: str
     method: METHOD.patch,
     credentials: "omit",
     headers: { "Content-Type": "application/json", ...authHeaders() },
-    body: { role: input.role, message: input.message ?? "", files: filesPayload }, // ← 변경
+    body: { role: input.role, message: input.message ?? "", fileMetas: filesPayload },
   });
 }
 
