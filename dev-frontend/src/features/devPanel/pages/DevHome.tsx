@@ -11,6 +11,7 @@ export default function DevHome() {
     onLogin,
     onLogout,
     onMyInfo,
+    onRequestPatchRole,
     onCreateProduct,
     onListMyProducts,
     onListProducts,
@@ -32,6 +33,7 @@ export default function DevHome() {
             loading={loading}
             output={output}
             onMyInfo={onMyInfo}
+            onRequestPatchRole={onRequestPatchRole}
             onCreateProduct={onCreateProduct}
             onListMyProducts={onListMyProducts}
             onListProducts={onListProducts}

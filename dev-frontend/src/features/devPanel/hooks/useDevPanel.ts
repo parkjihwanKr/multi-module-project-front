@@ -1,13 +1,7 @@
 // src/features/devPanel/hooks/useDevPanel.ts
 import {useCallback, useState} from "react";
 import {getRedirectUrl} from "../api/env";
-import {
-  apiLogout,
-  apiMyInfo,
-  apiOrderCreate,
-  apiPaymentsMe,
-  apiProductDetail,
-} from "../api/client";
+import {apiLogout, apiMyInfo, apiOrderCreate, apiPaymentsMe, apiProductDetail} from "../api/client";
 
 type StdResp<T = unknown> = {
   ok: boolean;
@@ -56,12 +50,17 @@ export function useDevPanel() {
     return await apiLogout();
   });
 
-  const onMyInfo = wrap("내 정보 조회", apiMyInfo);
-  // TODO: apiUpdateMyInfo로 교체
-  // const onUpdateMyInfo = wrap("내 정보 갱신 (stub)", apiUpdateMyInfo);
+  const onRequestPatchRole = async () => {
+    // 화면에서 모달을 직접 열지 않는다면: 라우팅/상태-setter를 호출
+    // ex) setOpenRoleModal(true) 를 여기서 관리한다면 lift-up 필요
+    // 만약 모달은 DevPanelMain에서 열면, 여기선 단순 no-op 또는 로그
+    console.log("request to open PatchRole modal");
+  };
 
+
+  const onMyInfo = wrap("내 정보 조회", apiMyInfo);
   // 상품
-  // TODO: 전용 API로 교체
+  // TODO: 해당 부분은 임시로 api 요청을 전달하는 거짓된 API이기에 추후 삭제 예정
   const onCreateProduct = wrap("상품 등록 (stub)", apiMyInfo);
   const onListProducts = wrap("상품 리스트 보기 (stub)", apiMyInfo);
   const onListMyProducts = wrap("나의 상품 리스트 보기 (stub)", apiMyInfo);
@@ -112,6 +111,7 @@ export function useDevPanel() {
     onLogin,
     onLogout,
     onMyInfo,
+    onRequestPatchRole,
     onCreateProduct,
     onListMyProducts,
     onListProducts,

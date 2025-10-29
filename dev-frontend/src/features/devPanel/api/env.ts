@@ -6,13 +6,20 @@ export const COGNITO_CLIENT_ID = "3cl5co374t00o6nuurgiu4qco0";
 export const ENDPOINTS = {
   home: "https://dev.baegobiseu.com/",
   myInfo: "v1/users/me",
+  proveRole: "v1/users/me/role/proof/presign",
+  myRole: "v1/users/me/role",
   logout: "v1/auth/logout",
   loginCallback: "/login/callback",
   refresh : "v1/auth/refresh",
+  products : `v1/products/one`,
   productDetails: (id: number) => `v1/products/${id}`,
   orders: "v1/orders",
   payments: "v1/payments",
   callback: "https://api.dev.baegobiseu.com/v1/auth/callback",
+};
+
+export const METHOD = {
+  get: "GET", post: "POST", patch: "PATCH", delete: "DELETE", update: "UPDATE", put: "PUT"
 };
 
 // URL 보정 유틸
