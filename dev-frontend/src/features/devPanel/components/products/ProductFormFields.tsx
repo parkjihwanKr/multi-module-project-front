@@ -1,6 +1,4 @@
 // src/features/devPanel/components/products/ProductFormFields.tsx
-import React from "react";
-
 type Props = {
   name: string;
   desc: string;
