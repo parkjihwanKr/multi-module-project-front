@@ -243,12 +243,6 @@ export async function apiPatchMyInfo(
   return { ok: res.ok && data?.ok !== false, status: res.status, data };
 }
 
-// TODO #1 success message : "추후, 권한 수정 요청 사항을 '알림'을 통해 알려드리겠습니다."
-// TODO #2 S3 버킷 : `meme-commerce-bucket/users/{userSub}/credentials/*`로 이동시킬 것
-// TODO #3 S3 버킷 업로드 방식은 presignedUrl을 사용해 해당 요청을 처리할 수 있게 할 것.
-// 버킷명 : meme-commerce-bucket, prefix : users/{userSub}/credentials
-// userId는 Cogntio의 Sub 또는 서버에 저장된 Sub를 이용할 것
-
 // presignResponseDto
 export type RoleDocPresignRespItem = {
   key: string;
@@ -279,7 +273,7 @@ export async function apiGetRoleDocPresignBatch(input: {
   });
 }
 
-async function putToS3(url: string, file: File, extraHeaders?: Record<string, string>) {
+export async function putToS3(url: string, file: File, extraHeaders?: Record<string, string>) {
   const headers = new Headers();
   if (extraHeaders) {
     for (const [k, v] of Object.entries(extraHeaders)) headers.set(k.toLowerCase(), v);
@@ -329,11 +323,41 @@ export async function apiRequestPatchMyRole(input: { role: string; message?: str
     size: f.size,
   }));
 
-  return callJSON(`${DEV_API_GATEWAY}/${ENDPOINTS.myRole}`, {
+  const resp = callJSON(`${DEV_API_GATEWAY}/${ENDPOINTS.myRole}`, {
     method: METHOD.patch,
     credentials: "omit",
     headers: { "Content-Type": "application/json", ...authHeaders() },
     body: { role: input.role, message: input.message ?? "", fileMetas: filesPayload },
+  });
+
+  return resp;
+}
+
+// 관리자 상품 만들기
+
+export type FileMetaInput = {
+  key: string;
+  contentType: string;
+  size: number; // Long ↔ number
+};
+
+// --- (추가) 상품 생성 입력 DTO: 서버 ProductRequestDto.CreateDto와 동일 구조 ---
+export type ProductCreateInput = {
+  name: string;
+  description: string;
+  quantity: number; // Long ↔ number
+  price: number;    // Long ↔ number (KRW)
+  images: FileMetaInput[];
+  certificates: FileMetaInput[];
+};
+
+// 관리자 상품 만들기
+export async function apiProduct(input: ProductCreateInput) {
+  return callJSON(`${ENDPOINTS.products}`, {
+    method: METHOD.post,
+    credentials: "omit",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: input,
   });
 }
 

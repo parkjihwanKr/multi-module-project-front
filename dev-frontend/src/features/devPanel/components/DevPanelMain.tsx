@@ -3,6 +3,7 @@ import styles from "./DevPanelMain.module.css";
 import {useState} from "react";
 import PatchMyInfoModal from "./users/PatchMyInfoModal.tsx";
 import PatchMyRoleModal from "./users/PatchMyRoleModal.tsx";
+import CreateProductModal from "@/features/devPanel/components/products/CreateProductModal.tsx";
 
 type Props = {
   loading: boolean;
@@ -34,6 +35,7 @@ export default function DevPanelMain({
                                      }: Props) {
   const [openMyInfoModal, setOpenMyInfoModal] = useState(false);
   const [openRoleModal, setOpenRoleModal] = useState(false);
+  const [openCreateProductModal, setOpenCreateProductModal] = useState(false);
 
   return (
       <div className="grid h-full grid-rows-[1fr_1fr]">
@@ -58,7 +60,12 @@ export default function DevPanelMain({
                     onClose={() => setOpenRoleModal(false)}
                     onSuccess={()=> {onMyInfo();}}
                 />
-                <ActionButton label="관리자 상품 생성" onClick={onCreateProduct} loading={loading}/>
+                <ActionButton label="관리자 상품 생성" onClick={() => setOpenMyInfoModal(true)}/>
+                <CreateProductModal
+                    open={openCreateProductModal}
+                    onClose={() => setOpenCreateProductModal(false)}
+                    onSuccess={() => {}}
+                />
                 <ActionButton label="나의 상품 리스트 보기" onClick={onListMyProducts} loading={loading}/>
                 <ActionButton label="상품 1개 상세보기" onClick={onProductDetail} loading={loading}/>
                 <ActionButton label="상품 주문" onClick={onCreateProduct} loading={loading}/>

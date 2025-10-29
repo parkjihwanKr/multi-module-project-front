@@ -1,13 +1,7 @@
 // src/features/devPanel/hooks/useDevPanel.ts
 import {useCallback, useState} from "react";
 import {getRedirectUrl} from "../api/env";
-import {
-  apiLogout,
-  apiMyInfo,
-  apiOrderCreate,
-  apiPaymentsMe,
-  apiProductDetail
-} from "../api/client";
+import {apiLogout, apiMyInfo, apiOrderCreate, apiPaymentsMe, apiProductDetail} from "../api/client";
 
 type StdResp<T = unknown> = {
   ok: boolean;
