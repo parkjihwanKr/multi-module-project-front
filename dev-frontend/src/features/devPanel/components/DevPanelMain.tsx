@@ -60,7 +60,7 @@ export default function DevPanelMain({
                     onClose={() => setOpenRoleModal(false)}
                     onSuccess={()=> {onMyInfo();}}
                 />
-                <ActionButton label="관리자 상품 생성" onClick={() => setOpenMyInfoModal(true)}/>
+                <ActionButton label="관리자 상품 생성" onClick={() => setOpenCreateProductModal(true)}/>
                 <CreateProductModal
                     open={openCreateProductModal}
                     onClose={() => setOpenCreateProductModal(false)}
