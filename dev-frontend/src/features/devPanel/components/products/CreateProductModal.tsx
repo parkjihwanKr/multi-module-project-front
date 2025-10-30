@@ -1,12 +1,12 @@
 // src/features/devPanel/components/products/CreateProductModal.tsx
-import React, { useMemo, useRef, useState } from "react";
+import React, {useMemo, useRef, useState} from "react";
 import ModalBase from "../../common/ModalBase";
-import { apiProduct } from "../../api/client";
-import { usePresignUpload } from "../../hooks/usePresignUpload";
+import {apiProduct} from "../../api/client";
+import {usePresignUpload} from "../../hooks/usePresignUpload";
 import ProductFormFields from "./ProductFormFields";
 import ProductFilePickers from "./ProductFilePickers";
-import { canSubmitProduct, resetFileInput, toNumber } from "./utils/productForm";
-import type { ProductCreateInput } from "./types/product";
+import {canSubmitProduct, resetFileInput, toNumber} from "./utils/productForm";
+import type {ProductCreateInput} from "./types/product";
 
 type Props = { open: boolean; onClose: () => void; onSuccess?: () => void };
 
@@ -61,8 +61,8 @@ export default function CreateProductModal({ open, onClose, onSuccess }: Props) 
 
     try {
       const [imageMetas, certMetas] = await Promise.all([
-        presignAndUpload(imageFiles, "product-image"),
-        presignAndUpload(certFiles, "product-cert"),
+        presignAndUpload(imageFiles, "product-image", { productName: name }),
+        presignAndUpload(certFiles,  "product-cert",  { productName: name }),
       ]);
 
       const payload: ProductCreateInput = {

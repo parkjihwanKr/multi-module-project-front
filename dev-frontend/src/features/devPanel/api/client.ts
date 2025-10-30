@@ -258,7 +258,7 @@ export type RoleDocPresignBatchResp = {
   presigned: RoleDocPresignRespItem[];
 };
 
-export async function apiGetRoleDocPresignBatch(input: {
+export async function apiPostPresignBatch(input: {
   filename: string;
   size: number;
   mimeType: string;
@@ -299,7 +299,7 @@ export async function apiRequestPatchMyRole(input: { role: string; message?: str
   }));
   console.debug("presign metas", metas);
 
-  const pre = await apiGetRoleDocPresignBatch(metas);
+  const pre = await apiPostPresignBatch(metas);
   if (!pre.ok || !pre.data?.ok) {
     return { ok:false, status: pre.status, statusText: pre.statusText, data: pre.data };
   }
