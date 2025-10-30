@@ -258,18 +258,26 @@ export type RoleDocPresignBatchResp = {
   presigned: RoleDocPresignRespItem[];
 };
 
-export async function apiPostPresignBatch(input: {
+export type UploadType = "role-doc" | "product-image" | "product-cert";
+
+export type PresignInputItem = {
   filename: string;
   size: number;
   mimeType: string;
-  type: string
-}[]) {
-  const url = `${DEV_API_GATEWAY}/${ENDPOINTS.proveRole}`; // 같은 엔드포인트를 다건으로 처리
-  return callJSON<RoleDocPresignBatchResp>(url, {
+  type: UploadType;
+  productName?: string; // ← 상품 관련 업로드에만 전달
+};
+
+export async function apiPostPresignBatch(input: PresignInputItem[]) {
+  const url = `${DEV_API_GATEWAY}/${ENDPOINTS.presign}`; // 서버가 다건/다타입 처리
+  return callJSON<{
+    ok: boolean;
+    presigned: { key: string; url: string; headers?: Record<string, string> }[];
+  }>(url, {
     method: METHOD.post,
     credentials: "omit",
     headers: { ...authHeaders(), "Content-Type": "application/json" },
-    body: { files: input },
+    body: { files: input }, // ← 여기에 type, productName 포함해서 보냄
   });
 }
 
@@ -291,11 +299,11 @@ export async function apiRequestPatchMyRole(input: { role: string; message?: str
   }
 
   // 1) presign 여러 개
-  const metas = selected.map(f => ({
+  const metas: PresignInputItem[] = selected.map(f => ({
     filename: f.name,
     mimeType: f.type || "application/octet-stream",
     size: f.size,
-    type: "role-doc",
+    type: "role-doc" as const,
   }));
   console.debug("presign metas", metas);
 
