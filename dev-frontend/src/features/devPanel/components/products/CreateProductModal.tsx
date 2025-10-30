@@ -11,7 +11,6 @@ import type {ProductCreateInput} from "./types/product";
 type Props = { open: boolean; onClose: () => void; onSuccess?: () => void };
 
 export default function CreateProductModal({ open, onClose, onSuccess }: Props) {
-  // 신규: presign에 필요한 라우팅 식별자 + 키 노출용 이름
   const [productName, setProductName] = useState<string>("");
 
   // 기본 상품 정보
@@ -35,9 +34,8 @@ export default function CreateProductModal({ open, onClose, onSuccess }: Props) 
   // 제출 가능 여부: 기존 조건 + productId/productName 필수
   const canSubmit = useMemo(
       () => canSubmitProduct(name, quantity, price, imageFiles)
-          && productId.trim().length > 0
           && productName.trim().length > 0,
-      [name, quantity, price, imageFiles, productId, productName]
+      [name, quantity, price, imageFiles, productName]
   );
 
   const onChangeImages = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -51,7 +49,6 @@ export default function CreateProductModal({ open, onClose, onSuccess }: Props) 
   };
 
   const resetAll = () => {
-    setProductId("");
     setProductName("");
     setName("");
     setDesc("");
@@ -90,7 +87,7 @@ export default function CreateProductModal({ open, onClose, onSuccess }: Props) 
       const resp = await apiProduct(payload);
       if (!resp.ok || !resp.data) {
         const msg = typeof resp.data === "string" ? resp.data : resp.statusText || "상품 생성 실패";
-        throw new Error(msg);
+        alert(msg);
       }
 
       onSuccess?.();
@@ -132,13 +129,6 @@ export default function CreateProductModal({ open, onClose, onSuccess }: Props) 
         <div className="grid gap-4">
           {/* 신규: productId / productName 입력 영역 */}
           <div className="grid grid-cols-1 gap-3 rounded-lg border p-3">
-            <label className="text-sm font-medium">Product ID (라우팅용)</label>
-            <input
-                className="rounded-md border px-3 py-2 text-sm outline-none focus:ring"
-                placeholder="예: p-12345 (기존 상품 ID)"
-                value={productId}
-                onChange={(e) => setProductId(e.target.value)}
-            />
             <label className="mt-2 text-sm font-medium">Product Name (S3 Key용)</label>
             <input
                 className="rounded-md border px-3 py-2 text-sm outline-none focus:ring"
