@@ -218,7 +218,7 @@ const productUploadPresignPath = (productName: string) => {
 export async function apiGetUploadPresignBatch(
     kind: UploadKind,
     files: PresignReqItem[],
-    opts?: { productId?: string | number; productName?: string }
+    opts?: { productName?: string }
 ) {
   const normalized: PresignReqItem[] = files.map(f => ({ ...f, type: kind }));
 
@@ -331,7 +331,7 @@ export async function apiProductDetail(id: number) {
       { method: METHOD.get, credentials: "omit", headers: { ...authHeaders() } });
 }
 
-export type OrderCreateInput = { productId: number; quantity: number };
+export type OrderCreateInput = { quantity: number };
 
 export async function apiOrderCreate(input: OrderCreateInput) {
   return callJSON(`${ENDPOINTS.orders}`,

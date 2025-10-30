@@ -16,7 +16,6 @@ export type PresignReqItemLite = {
 };
 
 export type PresignAndUploadParams = {
-  productId: string | number;        // 라우팅 식별자 (API path)
   productName: string;               // S3 Key 구성용 (노출 가능 명)
   files: File[];                     // 사용자가 올린 파일들
   kind: ProductUploadKind;           // 이미지/증명서 구분
