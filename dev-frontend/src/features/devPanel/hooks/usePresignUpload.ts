@@ -12,7 +12,7 @@ export type ProductUploadKind = "product-image" | "product-cert";
 export type PresignReqItemLite = {
   filename: string;
   size: number;
-  mimeType: string;
+  mimeType: string
 };
 
 export type PresignAndUploadParams = {
@@ -34,7 +34,7 @@ export type PresignAndUploadResult = {
 export function usePresignUpload() {
   const presignAndUpload = useCallback(
       async (params: PresignAndUploadParams): Promise<PresignAndUploadResult> => {
-        const { productId, productName, files, kind, onProgress } = params;
+        const { productName, files, kind, onProgress } = params;
 
         const selected = (files ?? []).filter((f) => f && f.size > 0);
         if (selected.length === 0) return { metas: [] };
