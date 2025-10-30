@@ -11,6 +11,7 @@ export const ENDPOINTS = {
   logout: "v1/auth/logout",
   loginCallback: "/login/callback",
   refresh : "v1/auth/refresh",
+  productUploadPresign: (productName: string) => `v1/products/${productName}/uploads/presign`,
   products : `v1/products/one`,
   productDetails: (id: number) => `v1/products/${id}`,
   orders: "v1/orders",

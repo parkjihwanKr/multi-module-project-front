@@ -28,7 +28,6 @@ export default function ProductFormFields({
               className="w-full rounded-lg border px-3 py-2 outline-none focus:ring"
               value={name}
               onChange={(e) => onChangeName(e.target.value)}
-              placeholder="예) 유기농 사과 세트"
           />
         </div>
 
