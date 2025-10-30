@@ -12,6 +12,12 @@ export function getAccessToken(): string | null {
 
 export function clearAuthMemory() { ACCESS_TOKEN_MEMORY = null; }
 
+// 메모리에 토큰이 존재하지 않을 때
+/*export async function ensureAccessToken(): Promise<string | null> {
+  if (getAccessToken()) return getAccessToken();
+  return await tryRefresh();
+}*/
+
 // Authorization 헤더 부착
 function authHeaders(): Record<string, string> {
   const t = getAccessToken(); // 또는 getIdToken()
@@ -19,6 +25,13 @@ function authHeaders(): Record<string, string> {
   if (t) h.Authorization = `Bearer ${t}`;
   return h;
 }
+
+/*function usersApiAuthHeaders(): Record<string, string> {
+  const t = getIdToken();
+  const h: Record<string, string> = {};
+  if (t) h.Authorization = `Bearer ${t}`;
+  return h;
+}*/
 
 // 리프레시 중복 호출 방지(동시 요청 큐)
 let refreshPromise: Promise<string | null> | null = null;
@@ -34,11 +47,12 @@ async function tryRefresh(): Promise<string | null> {
         const data = await fetchJSON<any>(url, {
           method: "POST",
           credentials: "include",
+          // 헤더 추가
           headers: { "Content-Type": "text/plain" },
-          body: "",
+          body : ''
         });
         const token = data?.accessToken ?? data?.access_token ?? null;
-        if (token) {
+        if  (token) {
           setAccessToken(token);
           console.timeEnd("auth tryRefresh");
           console.log("auth tryRefresh success (accessToken in memory)");
@@ -48,7 +62,7 @@ async function tryRefresh(): Promise<string | null> {
         console.timeEnd("auth tryRefresh");
         console.log("auth tryRefresh no-token");
         return null;
-      } catch (e) {
+      } catch (e){
         console.timeEnd("auth tryRefresh");
         console.log("auth tryRefresh fail", e);
         setAccessToken(null);
@@ -79,15 +93,21 @@ export function tryRefreshOnce(): Promise<string | null> {
       const res = await fetch(url, {
         method: "POST",
         credentials: "include",
-        headers: { "Content-Type": "text/plain" },
-        body: "",
+        headers: { "Content-Type": "text/plain" }, // simple request
+        body: "",                                   // 서버는 바디를 사용하지 않음
         signal: ctrl.signal,
       });
 
+      // JSON 파싱 (비정상 바디도 안전하게 처리)
       let data: any = null;
-      try { data = await res.json(); } catch { data = null; }
+      try {
+        data = await res.json();
+      } catch {
+        data = null;
+      }
 
-      const token: string | null = (data && (data.accessToken || data.access_token)) || null;
+      const token: string | null =
+          (data && (data.accessToken || data.access_token)) || null;
 
       if (res.ok && token) {
         setAccessToken(token);
@@ -96,6 +116,7 @@ export function tryRefreshOnce(): Promise<string | null> {
         return token;
       }
 
+      // 실패 케이스 (401/403/5xx/토큰 누락 등)
       setAccessToken(null);
       console.timeEnd("auth tryRefresh");
       console.log("auth tryRefresh no-token", res.status, data);
@@ -106,9 +127,16 @@ export function tryRefreshOnce(): Promise<string | null> {
   };
 
   refreshInflight = (async () => {
+    // 1차 시도
     const t1 = await run();
     if (t1) return t1;
-    try { return await run(); } finally { refreshInflight = null; }
+
+    // 2차 짧은 재시도
+    try {
+      return await run();
+    } finally {
+      refreshInflight = null;
+    }
   })();
 
   return refreshInflight;
@@ -126,7 +154,10 @@ async function callJSON<T>(
     triedRefresh = false
 ): Promise<{ ok: boolean; status: number; statusText: string; data: T | null }> {
   const url = pathOrUrl.startsWith("http") ? pathOrUrl : resolveUrl(pathOrUrl);
-  const merged = { ...opts, headers: { ...(opts.headers ?? {}), ...authHeaders() } };
+  const merged = {
+    ...opts,
+    headers: { ...(opts.headers ?? {}), ...authHeaders() }, // 항상 최신 토큰 부착
+  };
 
   try {
     console.time(`[api] ${merged.method ?? "GET"} ${url}`);
@@ -137,20 +168,33 @@ async function callJSON<T>(
     console.timeEnd(`[api] ${merged.method ?? "GET"} ${url}`);
     const status = e instanceof ApiError ? e.status : e?.status;
     const statusText = e instanceof ApiError ? e.statusText : e?.statusText;
-
+p
     if (status === 401 || status === 419) {
       if (triedRefresh) {
+        // apiError에 대한 반환 방식 변경
         return {
-          ok: false, status: status ?? 401,
-          statusText: statusText ?? "Unauthorized", data: (e?.body as T) ?? null
+          ok: false,
+          status: status ?? 401,
+          statusText: statusText ?? "Unauthorized",
+          data: (e?.body as T) ?? null,
         };
       }
+      // 액세스 토큰을 갱신 시도
       const newToken = await tryRefresh();
-      if (newToken) return callJSON<T>(url, opts, true);
+      if (newToken) {
+        // 새 토큰으로 재시도 (Authorization 헤더는 위에서 매번 조립되므로 그대로 call)
+        return callJSON<T>(url, opts, true);
+      }
+      // 리프레시 실패 → 인증 만료 처리
       return { ok: false, status: 401, statusText: "Unauthorized", data: null };
     }
     if (e instanceof ApiError) {
-      return { ok: false, status: e.status, statusText: e.statusText, data: (e.body as T) ?? null };
+      return {
+        ok: false,
+        status: e.status,
+        statusText: e.statusText,
+        data: (e.body as T) ?? null,
+      };
     }
     const msg = e instanceof Error ? e.message : String(e);
     return { ok: false, status: 0, statusText: "Network Error", data: msg as unknown as T };
@@ -158,8 +202,10 @@ async function callJSON<T>(
 }
 
 export async function apiLogout() {
-  const resp = await callJSON<null>(`${DEV_API_GATEWAY}/${ENDPOINTS.logout}`,
-      { method: "POST", credentials: "include" });
+  const resp = await callJSON<null>(
+      `${DEV_API_GATEWAY}/${ENDPOINTS.logout}`, // 절대 URL 사용도 OK
+      { method: "POST", credentials: "include" }
+  );
   if (resp.ok) clearAuthMemory();
   return resp;
 }
@@ -167,99 +213,64 @@ export async function apiLogout() {
 /** 이하의 API 처리는 AccessToken을 통한 API GATEWAY JWT Authorizer 인증 흐름만 처리 */
 // 내 정보 조회
 type Me = {
-  name: string; nickname: string; phoneNumber: string;
-  email: string; address: string; role: string; ver: number };
+  name: string; nickname:string; phoneNumber: string;
+  email: string; address:string; role: string; ver: number };
 
+// 단일형: apiMyInfo 안에서 직접 fetch + 401이면 tryRefresh 후 1회 재시도
 export async function apiMyInfo() {
   const url = `${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`;
   const ah = await authHeaders();
-  return callJSON<Me>(url, { method: METHOD.get, credentials: "omit", headers: { ...ah } });
+
+  return callJSON<Me>(url, {
+    method: METHOD.get,
+    credentials: "omit",
+    headers: {...ah,}
+  });
 }
 
-export async function apiPatchMyInfo(payload: {
-  nickname: string; name: string; address: string; phoneNumber: string; ver: number }) {
+export async function apiPatchMyInfo(
+    payload: { nickname: string; name:string; address: string; phoneNumber: string; ver:number }) {
   const url = `${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}`;
   const ah = await authHeaders();
-  const res = await fetch(url, { method: METHOD.patch, credentials: "omit", headers: { "Content-Type": "application/json", ...ah }, body: JSON.stringify(payload) });
+
+  const res = await fetch(url, {
+    method: METHOD.patch,
+    credentials: "omit",
+    headers: { "Content-Type": "application/json", ...ah },
+    body: JSON.stringify(payload),
+  });
   const data = await res.json().catch(() => ({}));
   return { ok: res.ok && data?.ok !== false, status: res.status, data };
 }
 
-// presignResponseDto (role-doc 기존 타입 유지)
-export type RoleDocPresignRespItem = { key: string; url: string; headers?: Record<string, string> };
+// presignResponseDto
+export type RoleDocPresignRespItem = {
+  key: string;
+  url: string;
+  headers?: Record<string, string>;
+};
+
+// ok : ture, sub : number.toString(), nickname : "아무개", { persigned : presignResponseDto }
 export type RoleDocPresignBatchResp = {
-  ok: boolean; sub?: string; nickname?: string; presigned: RoleDocPresignRespItem[] };
-
-// === 신규: 업로드 타입 공통화 ===
-export type UploadKind = "role-doc" | "product-image" | "product-cert";
-export type PresignReqItem = {
-  filename: string; size: number; mimeType: string; type: UploadKind
-};
-export type PresignRespItem = { key: string; url: string; headers?: Record<string, string> };
-export type PresignBatchResp = { ok: boolean; sub?: string; nickname?: string; presigned: PresignRespItem[] };
-
-// ENDPOINTS.productUploadPresign(productId) 가 없을 경우 대비한 fallback
-const productUploadPresignPath = (productName: string) => {
-  const anyEndpoints = ENDPOINTS as any;
-  return typeof anyEndpoints.productUploadPresign ===
-  "function" ? anyEndpoints.productUploadPresign(productName) : `v1/products/${productName}/uploads/presign`;
+  ok: boolean;
+  sub?: string;
+  nickname?: string;
+  presigned: RoleDocPresignRespItem[];
 };
 
-/**
- * 역할문서 / 상품이미지 / 상품증명서 presign 다건 요청 (공통)
- * - kind === 'role-doc'    → 기존 proveRole 엔드포인트로 POST
- * - kind === 'product-*'   → productId(라우팅) + productName(키결정) 사용, 바디에는 productName만 전송
- *
- * 서버 S3 경로 기대:
- * - role-doc       → users/{닉}/roles/credentials/{yyyy}/{MM}/...
- * - product-image  → users/{닉}/product/{productName}/images/{yyyy}/{MM}/...
- * - product-cert   → users/{닉}/product/{productName}/cert/{yyyy}/{MM}/...
- */
-export async function apiGetUploadPresignBatch(
-    kind: UploadKind,
-    files: PresignReqItem[],
-    opts?: { productName?: string }
-) {
-  const normalized: PresignReqItem[] = files.map(f => ({ ...f, type: kind }));
-
-  if (kind === "role-doc") {
-    const url = `${DEV_API_GATEWAY}/${ENDPOINTS.proveRole}`;
-    return callJSON<PresignBatchResp>(url, { method: METHOD.post, credentials: "omit", headers: { ...authHeaders(), "Content-Type": "application/json" }, body: { files: normalized } });
-  }
-
-  // product-image / product-cert
-  const productName = opts?.productName;
-  if (!productName) {
-    return { ok: false, status: 400, statusText: "Bad Request",
-      data: {
-        ok: false,
-        error: "VALIDATION-ERROR",
-        message: "productName이 필요합니다."
-    } as unknown as PresignBatchResp };
-  }
-
-  const url = `${DEV_API_GATEWAY}/${productUploadPresignPath(productName)}`;
-  return callJSON<PresignBatchResp>(url, { method: METHOD.post, credentials: "omit", headers: { ...authHeaders(), "Content-Type": "application/json" }, body: { productName, files: normalized } });
-}
-
-// === 하위 호환: 기존 role-doc 전용 함수는 그대로 유지(내부 위임) ===
 export async function apiGetRoleDocPresignBatch(input: {
-  filename: string; size: number; mimeType: string; type: string }[]) {
-  const asCommon: PresignReqItem[] = input.map(it => ({ filename: it.filename, size: it.size, mimeType: it.mimeType, type: "role-doc" }));
-  return apiGetUploadPresignBatch("role-doc", asCommon);
-}
-
-// 상품 이미지/증명서 편의 래퍼
-export async function apiGetProductImagePresignBatch(
-    productName: string, items: Omit<PresignReqItem, "type">[]) {
-  const files: PresignReqItem[] = items.map(i => ({ ...i, type: "product-image" }));
-  return apiGetUploadPresignBatch("product-image", files, { productName });
-}
-
-export async function apiGetProductCertPresignBatch(
-    productName: string, items: Omit<PresignReqItem, "type">[]) {
-  const files: PresignReqItem[] = items.map(i => ({ ...i, type: "product-cert" }));
-  return apiGetUploadPresignBatch("product-cert", files, { productName });
+  filename: string;
+  size: number;
+  mimeType: string;
+  type: string
+}[]) {
+  const url = `${DEV_API_GATEWAY}/${ENDPOINTS.proveRole}`; // 같은 엔드포인트를 다건으로 처리
+  return callJSON<RoleDocPresignBatchResp>(url, {
+    method: METHOD.post,
+    credentials: "omit",
+    headers: { ...authHeaders(), "Content-Type": "application/json" },
+    body: { files: input },
+  });
 }
 
 export async function putToS3(url: string, file: File, extraHeaders?: Record<string, string>) {
@@ -273,24 +284,29 @@ export async function putToS3(url: string, file: File, extraHeaders?: Record<str
   if (!res.ok) throw new Error(`S3 upload failed: ${res.status} ${res.statusText}`);
 }
 
-export async function apiRequestPatchMyRole(input: { role: string; message?: string; files: File[] }) {
+export async function apiRequestPatchMyRole(input: { role: string; message?: string; files: File[]; }) {
   const selected = (input.files ?? []).filter(f => f && f.size > 0).slice(0, 3);
   if (selected.length < 1) {
-    return { ok: false, status: 400, statusText: "Bad Request", data: { ok: false, error: "VALIDATION-ERROR", message: "파일은 최소 1개 필요합니다." } };
+    return { ok: false, status: 400, statusText: "Bad Request", data: { ok:false, error:"VALIDATION-ERROR", message:"파일은 최소 1개 필요합니다." } };
   }
 
-  // 1) presign 여러 개 (role-doc)
-  const metas: PresignReqItem[] = selected.map(f => ({ filename: f.name, mimeType: f.type || "application/octet-stream", size: f.size, type: "role-doc" }));
+  // 1) presign 여러 개
+  const metas = selected.map(f => ({
+    filename: f.name,
+    mimeType: f.type || "application/octet-stream",
+    size: f.size,
+    type: "role-doc",
+  }));
   console.debug("presign metas", metas);
 
-  const pre = await apiGetUploadPresignBatch("role-doc", metas);
+  const pre = await apiGetRoleDocPresignBatch(metas);
   if (!pre.ok || !pre.data?.ok) {
-    return { ok: false, status: pre.status, statusText: pre.statusText, data: pre.data };
+    return { ok:false, status: pre.status, statusText: pre.statusText, data: pre.data };
   }
 
   const list = pre.data!.presigned;
   if (!Array.isArray(list) || list.length !== selected.length) {
-    return { ok: false, status: 500, statusText: "Server Error", data: { ok: false, error: "SERVER-ERROR", message: "presign 개수 불일치" } };
+    return { ok:false, status: 500, statusText: "Server Error", data: { ok:false, error:"SERVER-ERROR", message:"presign 개수 불일치" } };
   }
 
   // 2) 각 파일 S3 PUT
@@ -301,7 +317,11 @@ export async function apiRequestPatchMyRole(input: { role: string; message?: str
   }
 
   // 3) 메타 확정
-  const filesPayload = selected.map((f, i) => ({ key: uploadedKeys[i], contentType: f.type || "application/octet-stream", size: f.size }));
+  const filesPayload = selected.map((f, i) => ({
+    key: uploadedKeys[i],
+    contentType: f.type || "application/octet-stream",
+    size: f.size,
+  }));
 
   const resp = callJSON(`${DEV_API_GATEWAY}/${ENDPOINTS.myRole}`, {
     method: METHOD.patch,
@@ -313,32 +333,60 @@ export async function apiRequestPatchMyRole(input: { role: string; message?: str
   return resp;
 }
 
-export type FileMetaInput =
-    { key: string; contentType: string; size: number };
+// 관리자 상품 만들기
 
-export type ProductCreateInput =
-    { name: string; description: string; quantity: number;
-      price: number; images: FileMetaInput[]; certificates: FileMetaInput[]
-    };
+export type FileMetaInput = {
+  key: string;
+  contentType: string;
+  size: number; // Long ↔ number
+};
 
+// --- (추가) 상품 생성 입력 DTO: 서버 ProductRequestDto.CreateDto와 동일 구조 ---
+export type ProductCreateInput = {
+  name: string;
+  description: string;
+  quantity: number; // Long ↔ number
+  price: number;    // Long ↔ number (KRW)
+  images: FileMetaInput[];
+  certificates: FileMetaInput[];
+};
+
+// 관리자 상품 만들기
 export async function apiProduct(input: ProductCreateInput) {
-  return callJSON(`${ENDPOINTS.products}`,
-      { method: METHOD.post, credentials: "omit", headers: { "Content-Type": "application/json", ...authHeaders() }, body: input });
+  return callJSON(`${ENDPOINTS.products}`, {
+    method: METHOD.post,
+    credentials: "omit",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: input,
+  });
 }
 
+// 상품 상세
 export async function apiProductDetail(id: number) {
-  return callJSON(`${ENDPOINTS.productDetails(id)}`,
-      { method: METHOD.get, credentials: "omit", headers: { ...authHeaders() } });
+  return callJSON(`${ENDPOINTS.productDetails(id)}`, {
+    method: METHOD.get,
+    credentials: "omit",
+    headers: { ...authHeaders() },
+  });
 }
 
-export type OrderCreateInput = { quantity: number };
+export type OrderCreateInput = { productId: number; quantity: number };
 
+// 주문 생성
 export async function apiOrderCreate(input: OrderCreateInput) {
-  return callJSON(`${ENDPOINTS.orders}`,
-      { method: METHOD.post, credentials: "omit", headers: { ...authHeaders() }, body: input });
+  return callJSON(`${ENDPOINTS.orders}`, {
+    method: METHOD.post,
+    credentials: "omit",
+    headers: { ...authHeaders() },
+    body: input,
+  });
 }
 
+// 내 결제 내역
 export async function apiPaymentsMe() {
-  return callJSON(`${ENDPOINTS.payments}`,
-      { method: METHOD.get, credentials: "omit", headers: { ...authHeaders() } });
+  return callJSON(`${ENDPOINTS.payments}`, {
+    method: METHOD.get,
+    credentials: "omit",
+    headers: { ...authHeaders() },
+  });
 }

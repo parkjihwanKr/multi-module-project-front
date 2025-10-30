@@ -1,7 +1,7 @@
 // src/features/devPanel/hooks/useDevPanel.ts
 import {useCallback, useState} from "react";
 import {getRedirectUrl} from "../api/env";
-import {apiLogout, apiMyInfo, apiPaymentsMe, apiProductDetail} from "../api/client";
+import {apiLogout, apiMyInfo, apiOrderCreate, apiPaymentsMe, apiProductDetail} from "../api/client";
 
 type StdResp<T = unknown> = {
   ok: boolean;
@@ -67,11 +67,43 @@ export function useDevPanel() {
   const onProductDetail = wrap("상품 1개 상세보기", () => apiProductDetail(1));
 
   // 주문
-  // const onOrderOne = wrap("상품 1개 주문", () => apiOrderCreate({ productId: 1, quantity: 1 }));
-  // const onListMyOrders = wrap("나의 주문 내역 조회 (stub)", () => apiOrderCreate({ productId: 1, quantity: 1 }));
+  const onOrderOne = wrap("상품 1개 주문", apiMyInfo);
+  const onListMyOrders = wrap("나의 주문 내역 조회 (stub)", apiMyInfo);
 
   // 결제
   const onListPayments = wrap("결제 내역 조회", apiPaymentsMe);
+
+  // 100회 주문 (동시성 제한) — 표준 API 사용으로 통일
+  const onOrderHundred = useCallback(async () => {
+    if (!confirm("정말 상품 1개를 100번 주문하시겠습니까? (개발 환경 전용)")) return;
+    setLoading(true);
+    try {
+      const N = 100;
+      const concurrency = 5;
+      let success = 0, fail = 0;
+
+      const worker = async (count: number) => {
+        for (let i = 0; i < count; i++) {
+          const { ok } = await apiOrderCreate({ productId: 1, quantity: 1 });
+          if (ok) success++; else fail++;
+        }
+      };
+
+      const per = Math.floor(N / concurrency);
+      const remainder = N % concurrency;
+      await Promise.all(
+          new Array(concurrency)
+          .fill(0)
+          .map((_, i) => worker(per + (i < remainder ? 1 : 0)))
+      );
+
+      show("상품 1개를 100번 주문 (요약)", { total: N, success, fail });
+    } catch (e: any) {
+      show("상품 1개를 100번 주문 — ERROR", String(e?.message || e));
+    } finally {
+      setLoading(false);
+    }
+  }, [show]);
 
   return {
     loading,
@@ -84,6 +116,9 @@ export function useDevPanel() {
     onListMyProducts,
     onListProducts,
     onProductDetail,
+    onOrderOne,
+    onOrderHundred,
+    onListMyOrders,
     onListPayments,
   };
 }
