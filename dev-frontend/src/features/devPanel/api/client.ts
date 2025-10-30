@@ -168,7 +168,7 @@ async function callJSON<T>(
     console.timeEnd(`[api] ${merged.method ?? "GET"} ${url}`);
     const status = e instanceof ApiError ? e.status : e?.status;
     const statusText = e instanceof ApiError ? e.statusText : e?.statusText;
-p
+
     if (status === 401 || status === 419) {
       if (triedRefresh) {
         // apiError에 대한 반환 방식 변경
