@@ -8,6 +8,7 @@ import {
   labelTextCls
 } from "../../common/formClasses.ts";
 import ModalBase from "../../common/ModalBase.tsx";
+import type { Me } from "../../store/meStore";
 
 export type PatchMyInfoModalProps = {
   open: boolean;
@@ -44,7 +45,8 @@ export default function PatchMyInfoModal({ open, onClose, onSuccess }: PatchMyIn
 
   const valid = useMemo(
       () => name.trim() && address.trim() && phoneNumber.trim(),
-      [name, nickname, address, phoneNumber]);
+      [name, nickname, address, phoneNumber]
+  );
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -71,8 +73,9 @@ export default function PatchMyInfoModal({ open, onClose, onSuccess }: PatchMyIn
         return;
       }
 
-      const updated = res.data;
+      const updated = (res.data ?? null) as Me | null;
       setMe(updated);
+
       onSuccess?.(updated);
       onClose();
     } finally {
@@ -85,34 +88,61 @@ export default function PatchMyInfoModal({ open, onClose, onSuccess }: PatchMyIn
   return (
       <ModalBase open={open} onClose={onClose} title="개인정보 수정">
         {!me ? (
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">내 정보를 불러오는 중입니다…</p>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              내 정보를 불러오는 중입니다…
+            </p>
         ) : (
             <form onSubmit={onSubmit}>
               <label className="mb-3 block">
                 <span className={labelTextCls}>실명 name</span>
-                <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} />
+                <input
+                    className={inputCls}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                />
               </label>
 
               <label className="mb-3 block">
                 <span className={labelTextCls}>닉네임 nickname</span>
-                <input className={inputCls} value={nickname} onChange={(e) => setNickname(e.target.value)} />
+                <input
+                    className={inputCls}
+                    value={nickname}
+                    onChange={(e) => setNickname(e.target.value)}
+                />
               </label>
 
               <label className="mb-3 block">
                 <span className={labelTextCls}>주소</span>
-                <input className={inputCls} value={address} onChange={(e) => setAddress(e.target.value)} />
+                <input
+                    className={inputCls}
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                />
               </label>
 
               <label className="mb-4 block">
                 <span className={labelTextCls}>전화번호</span>
-                <input className={inputCls} value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
+                <input
+                    className={inputCls}
+                    value={phoneNumber}
+                    onChange={(e) => setPhoneNumber(e.target.value)}
+                />
               </label>
 
               <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={onClose} className={buttonGhostCls} disabled={submitting}>
+                <button
+                    type="button"
+                    onClick={onClose}
+                    className={buttonGhostCls}
+                    disabled={submitting}
+                >
                   취소
                 </button>
-                <button type="submit" disabled={!valid || submitting} className={buttonPrimaryCls}>
+                <button
+                    type="submit"
+                    disabled={!valid || submitting}
+                    className={buttonPrimaryCls}
+                >
                   {submitting ? "저장 중…" : "저장"}
                 </button>
               </div>
