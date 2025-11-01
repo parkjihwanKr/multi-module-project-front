@@ -7,7 +7,7 @@ export type Me = {
 
 type MeState = {
   me: Me | null;
-  setMe: (m: unknown) => void;
+  setMe: (m: Me | null) => void;
   refreshMe: () => Promise<void>;
 };
 
@@ -16,7 +16,7 @@ export const useMeStore = create<MeState>((set) => ({
   setMe: (m) => set({ me: m }),
   refreshMe: async () => {
     const res = await apiMyInfo();
-    if (res.ok) set({ me: res.data as Me });
+    if (res.ok) set({ me: (res.data as Me) ?? null });
     else set({ me: null });
   },
 }));

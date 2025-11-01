@@ -30,7 +30,6 @@ export async function callJSON<T>(
   } catch (e: any) {
     console.timeEnd(`[api] ${merged.method ?? "GET"} ${url}`);
     const status = e instanceof ApiError ? e.status : e?.status;
-    const statusText = e instanceof ApiError ? e.statusText : e?.statusText;
 
     // 인증 만료 → 1회 refresh 후 재시도
     if ((status === 401 || status === 419) && !triedRefresh) {

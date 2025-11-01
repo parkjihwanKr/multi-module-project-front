@@ -8,7 +8,7 @@ import type { Me } from "./type/resp";
 
 // GET /v1/users/me
 export async function apiMyInfo() {
-  const url = `${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}` ?? PATHS.myInfo;
+  const url = DEV_API_GATEWAY ? `${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}` : PATHS.myInfo;
   return callJSON<Me>(url, {
     method: METHOD.get,
     credentials: "omit",
@@ -18,7 +18,7 @@ export async function apiMyInfo() {
 
 // PATCH /v1/users/me
 export async function apiPatchMyInfo(payload: PatchMyInfoReq) {
-  const url = `${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}` ?? PATHS.myInfo;
+  const url = DEV_API_GATEWAY ? `${DEV_API_GATEWAY}/${ENDPOINTS.myInfo}` : PATHS.myInfo;
   return callJSON(url, {
     method: METHOD.patch,
     credentials: "omit",
@@ -29,7 +29,7 @@ export async function apiPatchMyInfo(payload: PatchMyInfoReq) {
 
 // PATCH /v1/users/me/role  (파일 메타가 이미 준비된 경우)
 export async function apiPatchMyRole(payload: PatchMyRoleReq) {
-  const url = `${DEV_API_GATEWAY}/${ENDPOINTS.myRole}` ?? PATHS.myRole;
+  const url = DEV_API_GATEWAY ? `${DEV_API_GATEWAY}/${ENDPOINTS.myRole}` : PATHS.myRole;
   return callJSON(url, {
     method: METHOD.patch,
     credentials: "omit",

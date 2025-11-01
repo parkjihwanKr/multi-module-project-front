@@ -65,7 +65,8 @@ export default function PatchMyInfoModal({ open, onClose, onSuccess }: PatchMyIn
           await refreshMe();
           alert("다른 곳에서 먼저 수정되었습니다. 화면을 새로고침 후 다시 시도해 주세요.");
         } else {
-          alert(res.data?.message ?? `업데이트 실패 (HTTP ${res.status})`);
+          const msg = (res.data as any)?.message;
+          alert(msg ?? `업데이트 실패 (HTTP ${res.status})`);
         }
         return;
       }
