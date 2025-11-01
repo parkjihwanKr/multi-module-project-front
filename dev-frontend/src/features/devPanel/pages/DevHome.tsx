@@ -37,6 +37,8 @@ export default function DevHome() {
             onCreateProduct={onCreateProduct}
             onListMyProducts={() => navigate("/my-products")}
             onListProducts={() => navigate("/products")}
+            /** 임시 추가 */
+            onListMyOrders={() => navigate("/my-products")}
             onProductDetail={onProductDetail}
             onOrderOne={onOrderOne}
             onOrderHundred={onOrderHundred}
