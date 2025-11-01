@@ -1,5 +1,7 @@
 import {DEV_API_GATEWAY, ENDPOINTS, METHOD, resolveUrl} from "./env";
 import {ApiError, fetchJSON} from "./http";
+import {ProductCreateInput} from "./types/products/req.ts";
+import {SummarizedProductsResp} from "@/features/devPanel/api/types/products/resp.ts";
 
 let ACCESS_TOKEN_MEMORY: string | null = null;
 export function setAccessToken(token: string | null) {
@@ -12,12 +14,6 @@ export function getAccessToken(): string | null {
 
 export function clearAuthMemory() { ACCESS_TOKEN_MEMORY = null; }
 
-// 메모리에 토큰이 존재하지 않을 때
-/*export async function ensureAccessToken(): Promise<string | null> {
-  if (getAccessToken()) return getAccessToken();
-  return await tryRefresh();
-}*/
-
 // Authorization 헤더 부착
 function authHeaders(): Record<string, string> {
   const t = getAccessToken(); // 또는 getIdToken()
@@ -25,13 +21,6 @@ function authHeaders(): Record<string, string> {
   if (t) h.Authorization = `Bearer ${t}`;
   return h;
 }
-
-/*function usersApiAuthHeaders(): Record<string, string> {
-  const t = getIdToken();
-  const h: Record<string, string> = {};
-  if (t) h.Authorization = `Bearer ${t}`;
-  return h;
-}*/
 
 // 리프레시 중복 호출 방지(동시 요청 큐)
 let refreshPromise: Promise<string | null> | null = null;
@@ -250,14 +239,6 @@ export type RoleDocPresignRespItem = {
   headers?: Record<string, string>;
 };
 
-// ok : ture, sub : number.toString(), nickname : "아무개", { persigned : presignResponseDto }
-export type RoleDocPresignBatchResp = {
-  ok: boolean;
-  sub?: string;
-  nickname?: string;
-  presigned: RoleDocPresignRespItem[];
-};
-
 export type UploadType = "role-doc" | "product-image" | "product-cert";
 
 export type PresignInputItem = {
@@ -342,24 +323,6 @@ export async function apiRequestPatchMyRole(input: { role: string; message?: str
 }
 
 // 관리자 상품 만들기
-
-export type FileMetaInput = {
-  key: string;
-  contentType: string;
-  size: number; // Long ↔ number
-};
-
-// --- (추가) 상품 생성 입력 DTO: 서버 ProductRequestDto.CreateDto와 동일 구조 ---
-export type ProductCreateInput = {
-  name: string;
-  description: string;
-  quantity: number; // Long ↔ number
-  price: number;    // Long ↔ number (KRW)
-  images: FileMetaInput[];
-  certificates: FileMetaInput[];
-};
-
-// 관리자 상품 만들기
 export async function apiProduct(input: ProductCreateInput) {
   return callJSON(`${ENDPOINTS.products}`, {
     method: METHOD.post,
@@ -397,4 +360,31 @@ export async function apiPaymentsMe() {
     credentials: "omit",
     headers: { ...authHeaders() },
   });
+}
+
+type GetParams = {
+  page: number;   // 1-base
+  size: number;   // page size (20)
+  mine?: boolean; // 내 상품만 보기
+};
+
+export async function GetSummarizedProducts(
+    params: GetParams
+): Promise<SummarizedProductsResp> {
+  const query = new URLSearchParams({
+    page: String(params.page),
+    size: String(params.size),
+    ...(params.mine ? { mine: "true" } : {}),
+  });
+  const url = `/v1/products/summarized?${query.toString()}`;
+
+  const res = await fetch(url, {
+    method: "GET",
+    credentials: "omit",
+  });
+
+  if (!res.ok) {
+    return { ok: false, items: [] };
+  }
+  return res.json();
 }

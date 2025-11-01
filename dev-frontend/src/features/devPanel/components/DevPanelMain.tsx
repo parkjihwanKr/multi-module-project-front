@@ -36,7 +36,8 @@ export default function DevPanelMain({
   const [openMyInfoModal, setOpenMyInfoModal] = useState(false);
   const [openRoleModal, setOpenRoleModal] = useState(false);
   const [openCreateProductModal, setOpenCreateProductModal] = useState(false);
-
+  const goProductsPage = "/products";
+  const goMyProductPage = "/my-products";
   return (
       <div className="grid h-full grid-rows-[1fr_1fr]">
         {/* 상단 40% */}
@@ -66,11 +67,11 @@ export default function DevPanelMain({
                     onClose={() => setOpenCreateProductModal(false)}
                     onSuccess={() => {}}
                 />
+                <ActionButton label="모든 상품 페이지 보기" onClick={onListProducts} loading={loading}/>
                 <ActionButton label="나의 상품 리스트 보기" onClick={onListMyProducts} loading={loading}/>
                 <ActionButton label="상품 1개 상세보기" onClick={onProductDetail} loading={loading}/>
                 <ActionButton label="상품 주문" onClick={onCreateProduct} loading={loading}/>
                 <ActionButton label="내가 주문한 상품 페이지 보기" onClick={onListProducts} loading={loading}/>
-                <ActionButton label="모든 상품 페이지 보기" onClick={onListMyOrders} loading={loading}/>
                 <ActionButton label="상품 1개 주문" onClick={onOrderOne} loading={loading}/>
                 <ActionButton
                     label="상품 1개를 100번 주문"

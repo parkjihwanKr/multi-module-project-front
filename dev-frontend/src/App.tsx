@@ -11,6 +11,8 @@ export default function App({ children }: AppProps) {
         <AuthBootstrap>
           <Routes>
             <Route path="/" element={<DevHome />} />
+            <Route path="/my-products" element={<MyProductsPage />} />
+            <Route path="/products" element={<ProductsPage />} />
           </Routes>
         </AuthBootstrap>
         {children ?? null}
