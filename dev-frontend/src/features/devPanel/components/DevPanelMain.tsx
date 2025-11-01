@@ -3,7 +3,7 @@ import styles from "./DevPanelMain.module.css";
 import {useState} from "react";
 import PatchMyInfoModal from "./users/PatchMyInfoModal.tsx";
 import PatchMyRoleModal from "./users/PatchMyRoleModal.tsx";
-import CreateProductModal from "@/features/devPanel/components/products/CreateProductModal.tsx";
+import CreateProductModal from "../components/products/CreateProductModal.tsx";
 
 type Props = {
   loading: boolean;
@@ -30,14 +30,12 @@ export default function DevPanelMain({
                                        onProductDetail,
                                        onOrderOne,
                                        onOrderHundred,
-                                       onListMyOrders,
                                        onListPayments
                                      }: Props) {
   const [openMyInfoModal, setOpenMyInfoModal] = useState(false);
   const [openRoleModal, setOpenRoleModal] = useState(false);
   const [openCreateProductModal, setOpenCreateProductModal] = useState(false);
-  const goProductsPage = "/products";
-  const goMyProductPage = "/my-products";
+
   return (
       <div className="grid h-full grid-rows-[1fr_1fr]">
         {/* 상단 40% */}

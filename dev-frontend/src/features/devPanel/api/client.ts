@@ -362,14 +362,8 @@ export async function apiPaymentsMe() {
   });
 }
 
-type GetParams = {
-  page: number;   // 1-base
-  size: number;   // page size (20)
-  mine?: boolean; // 내 상품만 보기
-};
-
 export async function GetSummarizedProducts(
-    params: GetParams
+    params: { mine: undefined | boolean; size: number | undefined; page: number }
 ): Promise<SummarizedProductsResp> {
   const query = new URLSearchParams({
     page: String(params.page),
@@ -380,7 +374,7 @@ export async function GetSummarizedProducts(
 
   const res = await fetch(url, {
     method: "GET",
-    credentials: "omit",
+    credentials: "include", // ← 쿠키 인증 시 include
   });
 
   if (!res.ok) {

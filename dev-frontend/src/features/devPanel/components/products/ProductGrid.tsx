@@ -1,7 +1,7 @@
 // src/features/devPanel/components/products/ProductGrid.tsx
 import {useEffect, useMemo, useState} from "react";
-import type {SummarizedProduct} from "../../api/products";
-import {GetSummarizedProducts} from "../../api/products";
+import type { SummarizedProduct } from "../../api/types/products/resp";
+import { GetSummarizedProducts } from "../../api/client.ts";
 
 type Props = {
   mine?: boolean;           // 내 상품 페이지 여부
@@ -34,7 +34,8 @@ export default function ProductGrid({ mine, pageSize = 20, onItemClick }: Props)
     (async () => {
       setLoading(true);
       try {
-        const resp = await GetSummarizedProducts({ page, size: pageSize, mine });
+        const resp
+            = await GetSummarizedProducts({ page, size: pageSize, mine });
         if (!mounted) return;
         setItems(resp.items ?? []);
         setTotal(resp.total);
@@ -47,23 +48,24 @@ export default function ProductGrid({ mine, pageSize = 20, onItemClick }: Props)
     };
   }, [page, pageSize, mine]);
 
+  const size = pageSize ?? 20;
   // 4행×5열 = 20개를 강제로 채우기 위해 placeholder 삽입
   const padded = useMemo(() => {
     const arr = [...items];
-    while (arr.length < pageSize) {
+
+    while (arr.length < size) {
       arr.push({ ...PLACEHOLDER_CARD, id: `${PLACEHOLDER_CARD.id}-${arr.length}` });
     }
-    return arr.slice(0, pageSize);
+    return arr.slice(0, size);
   }, [items, pageSize]);
 
   const canPrev = page > 1;
   const canNext = useMemo(() => {
-    // 서버가 total을 리턴하면 total 기반으로, 아니면 item 개수로 추정
     if (total != null) {
-      return page < Math.ceil(total / pageSize);
+      return page < Math.ceil(total / size);
     }
-    return items.length === pageSize; // total 없으면 pageSize 꽉 찼을 때 다음이 있다고 가정
-  }, [page, pageSize, total, items.length]);
+    return items.length === size; // total이 없을 때는 꽉 찼으면 다음이 있다고 가정
+  }, [page, size, total, items.length]);
 
   return (
       <div className="flex flex-col gap-4">

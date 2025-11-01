@@ -3,6 +3,7 @@ import Header from "../common/Header";
 import Footer from "../common/Footer";
 import DevPanelMain from "../components/DevPanelMain";
 import {useDevPanel} from "../hooks/useDevPanel";
+import {useNavigate} from "react-router-dom";
 
 export default function DevHome() {
   const {
@@ -13,14 +14,13 @@ export default function DevHome() {
     onMyInfo,
     onRequestPatchRole,
     onCreateProduct,
-    onListMyProducts,
-    onListProducts,
     onProductDetail,
     onOrderOne,
     onOrderHundred,
-    onListMyOrders,
     onListPayments
   } = useDevPanel();
+
+  const navigate = useNavigate();
 
   /** 코드 자체의 설정에는 문제가 없는데, AppLayout.tsx에서
    * IDE 자체에서 해당 부분을 JSX 라이브러리 문법에 어긋난다는
@@ -35,12 +35,11 @@ export default function DevHome() {
             onMyInfo={onMyInfo}
             onRequestPatchRole={onRequestPatchRole}
             onCreateProduct={onCreateProduct}
-            onListMyProducts={onListMyProducts}
-            onListProducts={onListProducts}
+            onListMyProducts={() => navigate("/my-products")}
+            onListProducts={() => navigate("/products")}
             onProductDetail={onProductDetail}
             onOrderOne={onOrderOne}
             onOrderHundred={onOrderHundred}
-            onListMyOrders={onListMyOrders}
             onListPayments={onListPayments}
         />
       </AppLayout>

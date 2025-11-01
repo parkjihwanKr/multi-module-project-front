@@ -6,7 +6,7 @@ import {usePresignUpload} from "../../hooks/usePresignUpload";
 import ProductFormFields from "./ProductFormFields";
 import ProductFilePickers from "./ProductFilePickers";
 import {canSubmitProduct, resetFileInput, toNumber} from "./utils/productForm";
-import type {ProductCreateInput} from "./types/product";
+import type {ProductCreateInput} from "../../api/types/products/req.ts";
 
 type Props = { open: boolean; onClose: () => void; onSuccess?: () => void };
 
