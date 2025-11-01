@@ -1,5 +1,4 @@
 // src/features/devPanel/pages/ProductsPage.tsx
-import {useNavigate} from "react-router-dom";
 import AppLayout from "../layouts/AppLayout";
 import Header from "../common/Header";
 import Footer from "../common/Footer";
@@ -9,7 +8,6 @@ import ProductGrid from "../components/products/ProductGrid";
 type Props = { mine?: boolean }; // 기본 false = 전체, true = 내 상품
 
 export default function ProductsPage({ mine = false }: Props) {
-  const navigate = useNavigate();
   const { onLogin, onLogout } = useDevPanel();
 
   return (
