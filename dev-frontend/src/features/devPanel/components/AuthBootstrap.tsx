@@ -1,6 +1,6 @@
 import {JSX, useEffect} from "react";
 import {useLocation} from "react-router-dom";
-import {tryRefreshOnce} from "../api/client.ts";
+import {tryRefreshOnce} from "../api/auth/auth.ts";
 import {useMeStore} from "../store/meStore.ts";
 
 /**

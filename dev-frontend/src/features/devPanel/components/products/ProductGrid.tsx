@@ -1,7 +1,7 @@
 // src/features/devPanel/components/products/ProductGrid.tsx
 import {useEffect, useMemo, useState} from "react";
-import type { SummarizedProduct } from "../../api/types/products/resp";
-import { GetSummarizedProducts } from "../../api/client.ts";
+import type { SummarizedProduct } from "../../api/products/types/resp.ts";
+import { GetSummarizedProducts } from "../../api/products/products.ts";
 
 type Props = {
   mine?: boolean;           // 내 상품 페이지 여부

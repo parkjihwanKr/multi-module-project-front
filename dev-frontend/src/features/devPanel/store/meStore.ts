@@ -1,5 +1,5 @@
 import {create} from "zustand";
-import {apiMyInfo} from "../api/client";
+import {apiMyInfo} from "../api/users/users.ts";
 
 export type Me = {
   id?: string; nickname?:string; name?:string;
@@ -7,7 +7,7 @@ export type Me = {
 
 type MeState = {
   me: Me | null;
-  setMe: (m: Me | null) => void;
+  setMe: (m: unknown) => void;
   refreshMe: () => Promise<void>;
 };
 

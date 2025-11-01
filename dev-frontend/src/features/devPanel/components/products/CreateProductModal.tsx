@@ -1,12 +1,12 @@
 // src/features/devPanel/components/products/CreateProductModal.tsx
 import React, {useMemo, useRef, useState} from "react";
 import ModalBase from "../../common/ModalBase";
-import {apiProduct} from "../../api/client";
+import {apiProduct} from "../../api/products/products.ts";
 import {usePresignUpload} from "../../hooks/usePresignUpload";
 import ProductFormFields from "./ProductFormFields";
 import ProductFilePickers from "./ProductFilePickers";
 import {canSubmitProduct, resetFileInput, toNumber} from "./utils/productForm";
-import type {ProductCreateInput} from "../../api/types/products/req.ts";
+import type {ProductCreateInput} from "../../api/products/types/req.ts";
 
 type Props = { open: boolean; onClose: () => void; onSuccess?: () => void };
 

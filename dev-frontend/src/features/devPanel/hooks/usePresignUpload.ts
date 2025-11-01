@@ -1,7 +1,7 @@
 // src/features/devPanel/hooks/usePresignUpload.ts
 import {useCallback} from "react";
-import {apiPostPresignBatch, putToS3} from "../api/client";
-import type {FileMetaInput} from "../api/types/products/common.ts";
+import {apiPostPresignBatch, putToS3} from "../api/files/uploads.ts";
+import type {FileMetaInput} from "../api/products/types/common.ts";
 
 type PresignItem = { key: string; url: string; headers?: Record<string, string> };
 type PresignBatchResp = { ok: boolean; presigned: PresignItem[]; nickname?: string; sub?: string };

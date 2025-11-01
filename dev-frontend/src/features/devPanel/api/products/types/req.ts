@@ -1,4 +1,4 @@
-import {FileMetaInput} from "./common";
+import {FileMetaInput} from "./common.ts";
 
 export type ProductCreateInput = {
   name: string;

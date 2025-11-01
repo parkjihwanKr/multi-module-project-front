@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo, useRef, useState} from "react";
-import {apiPatchMyInfo} from "../../api/client.ts";
+import {apiPatchMyInfo} from "../../api/users/users.ts";
 import {useMeStore} from "../../store/meStore.ts";
 import {
   buttonGhostCls,
