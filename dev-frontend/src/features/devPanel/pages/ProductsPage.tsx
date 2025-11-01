@@ -23,11 +23,6 @@ export default function ProductsPage({ mine = false }: Props) {
             <h1 className="text-xl font-bold">
               {mine ? "나의 상품 리스트" : "모든 상품"}
             </h1>
-            <ActionButton
-                label={mine ? "모든 상품 페이지 보기" : "나의 상품 리스트 보기"}
-                onClick={mine ? goAll : goMine}
-                loading={false}
-            />
           </div>
 
           {/* 공통 그리드: mine 플래그만 다르게 전달 */}

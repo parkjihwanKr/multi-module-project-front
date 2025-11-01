@@ -1,7 +1,8 @@
 // src/features/devPanel/components/products/ProductGrid.tsx
-import {useEffect, useMemo, useState} from "react";
-import type { SummarizedProduct } from "../../api/products/types/resp.ts";
+import { useEffect, useMemo, useState } from "react";
+import type { SummarizedProduct } from "../../api/products/types/resp";
 import { GetSummarizedProducts } from "../../api/products/products.ts";
+import ProductSummaryCard from "./ProductSummaryCard";
 
 type Props = {
   mine?: boolean;           // 내 상품 페이지 여부
@@ -15,7 +16,7 @@ const PLACEHOLDER_CARD = {
   description: "아직 상품 준비 중입니다.",
   price: 0,
   quantity: 0,
-  image: null,
+  image: null as string | null,
 };
 
 export default function ProductGrid({ mine, pageSize = 20, onItemClick }: Props) {
@@ -24,18 +25,19 @@ export default function ProductGrid({ mine, pageSize = 20, onItemClick }: Props)
   const [total, setTotal] = useState<number | undefined>(undefined);
   const [loading, setLoading] = useState(false);
 
+  const size = pageSize ?? 20;
+
   const totalPages = useMemo(() => {
     if (total == null) return undefined;
-    return Math.max(1, Math.ceil(total / pageSize));
-  }, [total, pageSize]);
+    return Math.max(1, Math.ceil(total / size));
+  }, [total, size]);
 
   useEffect(() => {
     let mounted = true;
     (async () => {
       setLoading(true);
       try {
-        const resp
-            = await GetSummarizedProducts({ page, size: pageSize, mine });
+        const resp = await GetSummarizedProducts({ page, size, mine });
         if (!mounted) return;
         setItems(resp.items ?? []);
         setTotal(resp.total);
@@ -46,31 +48,48 @@ export default function ProductGrid({ mine, pageSize = 20, onItemClick }: Props)
     return () => {
       mounted = false;
     };
-  }, [page, pageSize, mine]);
+  }, [page, size, mine]);
 
-  const size = pageSize ?? 20;
   // 4행×5열 = 20개를 강제로 채우기 위해 placeholder 삽입
   const padded = useMemo(() => {
     const arr = [...items];
-
     while (arr.length < size) {
-      arr.push({ ...PLACEHOLDER_CARD, id: `${PLACEHOLDER_CARD.id}-${arr.length}` });
+      arr.push({ ...PLACEHOLDER_CARD, id: `${PLACEHOLDER_CARD.id}-${arr.length}` } as any);
     }
     return arr.slice(0, size);
-  }, [items, pageSize]);
+  }, [items, size]);
 
   const canPrev = page > 1;
   const canNext = useMemo(() => {
-    if (total != null) {
-      return page < Math.ceil(total / size);
-    }
-    return items.length === size; // total이 없을 때는 꽉 찼으면 다음이 있다고 가정
+    if (total != null) return page < Math.ceil(total / size);
+    return items.length === size; // total 없으면 pageSize 꽉 찼을 때 다음이 있다고 가정
   }, [page, size, total, items.length]);
 
   return (
       <div className="flex flex-col gap-4">
-        {/* 상단: 페이지네이션 */}
-        <div className="flex items-center gap-2">
+        {/* 본문: 4행×5열 그리드 (고정 높이/overflow 제거 → 페이지 전체 스크롤 가능) */}
+        <div
+            className="
+          grid
+          grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5
+          gap-4
+        "
+        >
+          {padded.map((p) => {
+            const isPlaceholder = typeof p.id === "string" && p.id.startsWith("__placeholder__");
+            return (
+                <ProductSummaryCard
+                    key={p.id}
+                    product={p}
+                    isPlaceholder={isPlaceholder}
+                    onClick={onItemClick}
+                />
+            );
+          })}
+        </div>
+
+        {/* 하단: 페이지네이션(하단만 표시) */}
+        <div className="flex items-center gap-2 justify-center">
           <button
               className="px-3 py-1 border rounded disabled:opacity-50"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
@@ -79,8 +98,7 @@ export default function ProductGrid({ mine, pageSize = 20, onItemClick }: Props)
             이전
           </button>
           <div className="text-sm">
-            페이지{" "}
-            <strong>{page}</strong>
+            페이지 <strong>{page}</strong>
             {totalPages ? <> / {totalPages}</> : null}
           </div>
           <button
@@ -91,94 +109,6 @@ export default function ProductGrid({ mine, pageSize = 20, onItemClick }: Props)
             다음
           </button>
           {loading && <span className="text-sm opacity-70">불러오는 중…</span>}
-        </div>
-
-        {/* 본문: 4행×5열 그리드 */}
-        <div
-            className="
-          grid
-          grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5
-          gap-4
-        "
-        >
-          {padded.map((p) => {
-            const isPlaceholder = p.id.startsWith("__placeholder__");
-            return (
-                <div
-                    key={p.id}
-                    className="border rounded-xl p-3 flex flex-col gap-2 hover:shadow transition cursor-default"
-                    onClick={() => {
-                      if (!isPlaceholder && onItemClick) onItemClick(p.id);
-                    }}
-                >
-                  {/* 이미지 영역 */}
-                  {p.image ? (
-                      <img
-                          src={p.image}
-                          alt={p.name}
-                          className="w-full h-32 object-cover rounded-md"
-                      />
-                  ) : (
-                      <div className="w-full h-32 rounded-md border flex items-center justify-center text-xs text-gray-500">
-                        아직 상품 준비 중입니다.
-                      </div>
-                  )}
-
-                  {/* 텍스트 영역 */}
-                  <div className="flex-1">
-                    <div className="font-semibold truncate">{p.name}</div>
-                    <div className="text-xs text-gray-500 line-clamp-2">
-                      {p.description}
-                    </div>
-                  </div>
-
-                  {/* 가격/재고 */}
-                  <div className="text-sm">
-                    <div className="flex justify-between">
-                      <span>가격</span>
-                      <strong>
-                        {p.price?.toLocaleString?.() ?? p.price} 원
-                      </strong>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>수량</span>
-                      <strong>{p.quantity}</strong>
-                    </div>
-                  </div>
-
-                  {/* 상세 버튼 (placeholder는 비활성화) */}
-                  <button
-                      className="mt-1 px-2 py-1 border rounded disabled:opacity-50"
-                      disabled={isPlaceholder}
-                  >
-                    {isPlaceholder ? "준비 중" : "상세보기"}
-                  </button>
-                </div>
-            );
-          })}
-        </div>
-
-        {/* 하단: 페이지네이션(복제) */}
-        <div className="flex items-center gap-2">
-          <button
-              className="px-3 py-1 border rounded disabled:opacity-50"
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={!canPrev || loading}
-          >
-            이전
-          </button>
-          <div className="text-sm">
-            페이지{" "}
-            <strong>{page}</strong>
-            {totalPages ? <> / {totalPages}</> : null}
-          </div>
-          <button
-              className="px-3 py-1 border rounded disabled:opacity-50"
-              onClick={() => setPage((p) => p + 1)}
-              disabled={!canNext || loading}
-          >
-            다음
-          </button>
         </div>
       </div>
   );
