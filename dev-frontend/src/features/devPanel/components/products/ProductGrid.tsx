@@ -68,20 +68,21 @@ export default function ProductGrid({ mine, pageSize = 20, onItemClick }: Props)
   return (
       <div className="flex flex-col gap-4">
         {/* 본문: 4행×5열 그리드 (고정 높이/overflow 제거 → 페이지 전체 스크롤 가능) */}
-        <div
-            className="
-          grid
-          grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5
-          gap-4
-        "
-        >
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
           {padded.map((p) => {
             const isPlaceholder = typeof p.id === "string" && p.id.startsWith("__placeholder__");
+            if (isPlaceholder) {
+              return (
+                  <div key={p.id} className="text-center">
+                    <ProductSummaryCard product={p} isPlaceholder onClick={onItemClick}/>
+                  </div>
+              );
+            }
             return (
                 <ProductSummaryCard
                     key={p.id}
                     product={p}
-                    isPlaceholder={isPlaceholder}
+                    isPlaceholder={false}
                     onClick={onItemClick}
                 />
             );

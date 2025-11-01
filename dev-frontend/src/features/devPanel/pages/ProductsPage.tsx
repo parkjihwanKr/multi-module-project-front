@@ -13,8 +13,8 @@ export default function ProductsPage({ mine = false }: Props) {
   return (
       <AppLayout header={<Header onLogin={onLogin} onLogout={onLogout} />} footer={<Footer />}>
         <div className="p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h1 className="text-xl font-bold">
+          <div className="flex items-center justify-between mb-6">
+            <h1 className="text-3xl md:text-4xl font-extrabold text-center">
               {mine ? "나의 상품 리스트" : "모든 상품"}
             </h1>
           </div>
