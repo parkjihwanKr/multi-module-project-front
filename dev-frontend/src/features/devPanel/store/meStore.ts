@@ -7,7 +7,7 @@ export type Me = {
 
 type MeState = {
   me: Me | null;
-  setMe: (m: unknown) => void;
+  setMe: (m: Me | null) => void;
   refreshMe: () => Promise<void>;
 };
 
