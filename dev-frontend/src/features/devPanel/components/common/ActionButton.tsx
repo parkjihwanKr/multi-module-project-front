@@ -1,11 +1,6 @@
 import styles from "./ActionButton.module.css";
 
-export default function ActionButton({
-                                       label,
-                                       onClick,
-                                       loading,
-                                       emphasis,
-                                     }: {
+export default function ActionButton({label, onClick, loading, emphasis,}: {
   label: string;
   onClick: () => void;
   loading?: boolean;

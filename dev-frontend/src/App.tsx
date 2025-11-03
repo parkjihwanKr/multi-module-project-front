@@ -1,6 +1,6 @@
 // src/App.tsx
 import {BrowserRouter, Route, Routes} from "react-router-dom";
-import AuthBootstrap from "./features/devPanel/components/AuthBootstrap.tsx";
+import AuthBootstrap from "./features/devPanel/components/common/AuthBootstrap.tsx";
 import DevHome from "./features/devPanel/pages/DevHome";
 import ProductsPage from "./features/devPanel/pages/ProductsPage.tsx";
 

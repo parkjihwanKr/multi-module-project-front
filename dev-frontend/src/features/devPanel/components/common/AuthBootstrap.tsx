@@ -1,7 +1,7 @@
 import {JSX, useEffect} from "react";
 import {useLocation} from "react-router-dom";
-import {tryRefreshOnce} from "../api/auth/auth.ts";
-import {useMeStore} from "../store/meStore.ts";
+import {tryRefreshOnce} from "../../api/auth/auth.ts";
+import {useMeStore} from "../../store/meStore.ts";
 
 /**
  * 초기 화면 렌더를 막지 않고, refresh는 백그라운드에서 단 한 번만 수행합니다.

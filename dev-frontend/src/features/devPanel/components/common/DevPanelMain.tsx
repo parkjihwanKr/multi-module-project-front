@@ -1,9 +1,9 @@
-import ActionButton from "./ActionButton";
+import ActionButton from "./ActionButton.tsx";
 import styles from "./DevPanelMain.module.css";
 import {useState} from "react";
-import PatchMyInfoModal from "./users/PatchMyInfoModal.tsx";
-import PatchMyRoleModal from "./users/PatchMyRoleModal.tsx";
-import CreateProductModal from "../components/products/CreateProductModal.tsx";
+import PatchMyInfoModal from "../users/PatchMyInfoModal.tsx";
+import PatchMyRoleModal from "../users/PatchMyRoleModal.tsx";
+import CreateProductModal from "../products/CreateProductModal.tsx";
 
 type Props = {
   loading: boolean;
