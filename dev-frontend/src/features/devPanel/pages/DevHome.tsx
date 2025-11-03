@@ -6,7 +6,7 @@ import DevPanelMain from "../components/common/DevPanelMain.tsx";
 import {useDevPanel} from "../hooks/useDevPanel";
 import {useNavigate} from "react-router-dom";
 import ScrollToTopButton from "../components/common/ScrollToTopButton";
-import LoginModal from "@/features/devPanel/components/auth/LoginModal.tsx";
+import LoginModal from "../components/auth/LoginModal.tsx";
 
 export default function DevHome() {
   const {
