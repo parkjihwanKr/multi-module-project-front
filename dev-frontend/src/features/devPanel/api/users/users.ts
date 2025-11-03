@@ -1,10 +1,10 @@
 // src/features/devPanel/api/users/api.ts
-import { DEV_API_GATEWAY, ENDPOINTS, METHOD } from "../env";
-import { callJSON } from "../core/callJson";
-import { authHeaders } from "../core/authMemory";
-import { PATHS } from "./type/constants";
-import type { PatchMyInfoReq, PatchMyRoleReq } from "./type/req";
-import type { Me } from "./type/resp";
+import {DEV_API_GATEWAY, ENDPOINTS, METHOD} from "../env";
+import {callJSON} from "../core/callJson";
+import {authHeaders} from "../core/authMemory";
+import {PATHS} from "./type/constants";
+import type {PatchMyInfoReq, PatchMyRoleReq} from "./type/req";
+import type {Me} from "./type/resp";
 
 // GET /v1/users/me
 export async function apiMyInfo() {

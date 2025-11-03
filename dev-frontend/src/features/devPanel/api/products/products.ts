@@ -1,10 +1,10 @@
 // src/features/devPanel/api/products.ts
-import { ENDPOINTS, METHOD } from "../env";
-import { callJSON } from "../core/callJson";
-import { authHeaders } from "../core/authMemory";
+import {ENDPOINTS, METHOD} from "../env";
+import {callJSON} from "../core/callJson";
+import {authHeaders} from "../core/authMemory";
 import {
-  ProductCreateInput,
   GetSummarizedProductsParams,
+  ProductCreateInput,
   SummarizedProductsResp,
 } from "./types/index.ts";
 

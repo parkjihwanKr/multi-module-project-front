@@ -1,7 +1,7 @@
 // src/features/devPanel/components/products/ProductGrid.tsx
-import { useEffect, useMemo, useState } from "react";
-import type { SummarizedProduct } from "../../api/products/types/resp";
-import { GetSummarizedProducts } from "../../api/products/products.ts";
+import {useEffect, useMemo, useState} from "react";
+import type {SummarizedProduct} from "../../api/products/types/resp";
+import {GetSummarizedProducts} from "../../api/products/products.ts";
 import ProductSummaryCard from "./ProductSummaryCard";
 
 type Props = {

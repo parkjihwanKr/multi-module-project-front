@@ -1,5 +1,5 @@
 import React from "react";
-import { useScrollTop } from "../../hooks/useScrollTop";
+import {useScrollTop} from "../../hooks/useScrollTop";
 import styles from "./ScrollToTopButton.module.css";
 
 type Props = {

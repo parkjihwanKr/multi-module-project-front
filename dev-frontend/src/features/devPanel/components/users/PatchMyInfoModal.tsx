@@ -8,7 +8,7 @@ import {
   labelTextCls
 } from "../../common/formClasses.ts";
 import ModalBase from "../../common/ModalBase.tsx";
-import type { Me } from "../../store/meStore";
+import type {Me} from "../../store/meStore";
 
 export type PatchMyInfoModalProps = {
   open: boolean;

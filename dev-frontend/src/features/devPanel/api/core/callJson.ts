@@ -1,8 +1,8 @@
 // src/features/devPanel/api/core/callJson.ts
-import { resolveUrl } from "./../env";
-import { ApiError, fetchJSON } from "./../http";
-import { authHeaders } from "./authMemory";
-import { tryRefresh } from "../auth/auth.ts";
+import {resolveUrl} from "./../env";
+import {ApiError, fetchJSON} from "./../http";
+import {authHeaders} from "./authMemory";
+import {tryRefresh} from "../auth/auth.ts";
 
 type CallOpts = {
   method?: string;

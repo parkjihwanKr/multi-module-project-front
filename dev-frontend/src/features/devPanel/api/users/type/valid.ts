@@ -1,5 +1,5 @@
 // src/features/devPanel/api/users/valid.ts
-import { z } from "zod";
+import {z} from "zod";
 
 export const PatchMyInfoReqSchema = z.object({
   nickname: z.string().min(1),

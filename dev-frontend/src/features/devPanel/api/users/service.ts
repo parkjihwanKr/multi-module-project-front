@@ -1,9 +1,9 @@
 // src/features/devPanel/api/users/service.ts
-import { DEFAULT_MIME, MAX_ROLE_DOCS } from "./type/constants";
-import type { RequestPatchMyRoleWithFilesReq } from "./type/req";
-import { apiPatchMyRole } from "./users.ts";
-import { apiPostPresignBatch, putToS3 } from "../files/uploads"; // presign/S3 유틸
-import type { PresignInputItem } from "../files/uploads";        // 동일 타입 import
+import {DEFAULT_MIME, MAX_ROLE_DOCS} from "./type/constants";
+import type {RequestPatchMyRoleWithFilesReq} from "./type/req";
+import {apiPatchMyRole} from "./users.ts";
+import type {PresignInputItem} from "../files/uploads"; // 동일 타입 import
+import {apiPostPresignBatch, putToS3} from "../files/uploads"; // presign/S3 유틸
 
 export async function apiRequestPatchMyRole(input: RequestPatchMyRoleWithFilesReq) {
   const selected = (input.files ?? []).filter(f => f && f.size > 0).slice(0, MAX_ROLE_DOCS);

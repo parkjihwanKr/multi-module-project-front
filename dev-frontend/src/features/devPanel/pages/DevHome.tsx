@@ -3,8 +3,8 @@ import AppLayout from "../layouts/AppLayout";
 import Header from "../common/Header";
 import Footer from "../common/Footer";
 import DevPanelMain from "../components/common/DevPanelMain.tsx";
-import { useDevPanel } from "../hooks/useDevPanel";
-import { useNavigate } from "react-router-dom";
+import {useDevPanel} from "../hooks/useDevPanel";
+import {useNavigate} from "react-router-dom";
 import ScrollToTopButton from "../components/common/ScrollToTopButton";
 
 export default function DevHome() {

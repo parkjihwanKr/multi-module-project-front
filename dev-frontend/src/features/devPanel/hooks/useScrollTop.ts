@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {useCallback, useEffect, useMemo, useState} from "react";
 
 /**
  * 스크롤 위치 임계치(threshold)를 넘으면 visible=true.
