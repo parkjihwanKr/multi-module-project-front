@@ -4,7 +4,7 @@ import AuthBootstrap from "./features/devPanel/components/AuthBootstrap.tsx";
 import DevHome from "./features/devPanel/pages/DevHome";
 import ProductsPage from "./features/devPanel/pages/ProductsPage.tsx";
 
-type AppProps = { children?: React.ReactNode }; // ← 선택으로 변경
+type AppProps = { children?: React.ReactNode };
 
 export default function App({ children }: AppProps) {
   return (
