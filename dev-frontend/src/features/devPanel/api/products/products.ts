@@ -8,7 +8,7 @@ import {
   SummarizedProductsResp,
 } from "./types/index.ts";
 
-export async function apiProduct(input: ProductCreateInput) {
+export async function apiCreateProduct(input: ProductCreateInput) {
   return callJSON(`${ENDPOINTS.products}`, {
     method: METHOD.post,
     credentials: "omit",

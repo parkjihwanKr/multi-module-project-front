@@ -1,7 +1,7 @@
 // src/features/devPanel/components/products/CreateProductModal.tsx
 import React, {useMemo, useRef, useState} from "react";
 import ModalBase from "../../common/ModalBase";
-import {apiProduct} from "../../api/products/products.ts";
+import {apiCreateProduct} from "../../api/products/products.ts";
 import {usePresignUpload} from "../../hooks/usePresignUpload";
 import ProductFormFields from "./ProductFormFields";
 import ProductFilePickers from "./ProductFilePickers";
@@ -74,7 +74,7 @@ export default function CreateProductModal({ open, onClose, onSuccess }: Props) 
         certificates: certMetas,
       };
 
-      const resp = await apiProduct(payload);
+      const resp = await apiCreateProduct(payload);
       if (!resp.ok || !resp.data) {
         const msg =
             typeof resp.data === "string" ? resp.data : resp.statusText || "상품 생성 실패";
