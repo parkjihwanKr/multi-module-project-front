@@ -6,11 +6,17 @@ import DevPanelMain from "../components/common/DevPanelMain.tsx";
 import {useDevPanel} from "../hooks/useDevPanel";
 import {useNavigate} from "react-router-dom";
 import ScrollToTopButton from "../components/common/ScrollToTopButton";
+import LoginModal from "@/features/devPanel/components/auth/LoginModal.tsx";
 
 export default function DevHome() {
   const {
-    loading, output, onLogin, onLogout, onMyInfo, onRequestPatchRole,
-    onCreateProduct, onProductDetail, onOrderOne, onOrderHundred, onListPayments
+    // 공통
+    loading, output,
+    // 로그인, 로그아웃
+    onLogin, onLogout, loginOpen, closeLoginModal, onProviderLogin,
+    // API
+    onMyInfo, onRequestPatchRole, onCreateProduct, onProductDetail, onOrderOne,
+    onOrderHundred, onListPayments
   } = useDevPanel();
   const navigate = useNavigate();
 
@@ -33,6 +39,12 @@ export default function DevHome() {
               onListPayments={onListPayments}
           />
         </div>
+
+        <LoginModal
+            open={loginOpen}
+            onClose={closeLoginModal}
+            onProviderLogin={onProviderLogin}
+        />
 
         {/* 바디(window) 스크롤 기준 */}
         <ScrollToTopButton threshold={200} />

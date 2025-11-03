@@ -17,9 +17,17 @@ type StdResp<T = unknown> = {
 };
 
 export function useDevPanel() {
-  const loginRedirectUrl = getRedirectUrl();
+  const kakaoRedirectUrl = getRedirectUrl(); // 기존 로직 사용 (카카오)
+  // const naverRedirectUrl = "";  // TODO: 준비되면 채우기
+  // const googleRedirectUrl = ""; // TODO: 준비되면 채우기
+
   const [loading, setLoading] = useState(false);
   const [output, setOutput] = useState("Ready.");
+
+  const [loginOpen, setLoginOpen] = useState(false);
+
+  const openLoginModal = useCallback(() => setLoginOpen(true), []);
+  const closeLoginModal = useCallback(() => setLoginOpen(false), []);
 
   const show = useCallback((label: string, data: unknown) => {
     const body = typeof data === "string" ? data : JSON.stringify(data, null, 2);
@@ -46,15 +54,33 @@ export function useDevPanel() {
   );
 
   // 액션들
-  const onLogin = wrap("Login", async () => {
-    const to = loginRedirectUrl;
-    window.location.replace(to);
-    return { ok: true, status: 302, statusText: "Redirect", data: { to } };
-  });
+  const onLogin = useCallback(() => {
+    setLoginOpen(true);
+    // 표준 출력 패널에도 기록
+    show("Login — Open Modal", { providers: ["kakao(enabled)", "naver(disabled)", "google(disabled)"] });
+  }, [show]);
 
   const onLogout = wrap("Logout", async () => {
     return await apiLogout();
   });
+
+  const onProviderLogin = useCallback((provider: "kakao" | "naver" | "google") => {
+    // 1) 이미 해당 계정으로 로그인되어 있으면 곧바로 컨티뉴(SSO/세션 여부 판단)
+    // 2) 아니면 해당 프로바이더 OAuth 페이지로 이동
+    // 여기선 간단히 redirect만 처리 (네이버/구글은 비활성 처리)
+    switch (provider) {
+      case "kakao":
+        if (kakaoRedirectUrl) {
+          window.location.replace(kakaoRedirectUrl);
+        }
+        break;
+      case "naver":
+      case "google":
+        // 준비 전이므로 클릭 무시
+        alert("아직 준비되지 않은 로그인입니다.");
+        break;
+    }
+  }, [kakaoRedirectUrl]);
 
   const onRequestPatchRole = async () => {
     // 화면에서 모달을 직접 열지 않는다면: 라우팅/상태-setter를 호출
@@ -112,10 +138,19 @@ export function useDevPanel() {
   }, [show]);
 
   return {
+    // 공통
     loading,
     output,
+
+    // 로그인
+    loginOpen,
+    openLoginModal,
+    closeLoginModal,
     onLogin,
     onLogout,
+    onProviderLogin,
+
+    // API
     onMyInfo,
     onRequestPatchRole,
     onCreateProduct,

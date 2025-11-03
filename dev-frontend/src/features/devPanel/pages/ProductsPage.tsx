@@ -21,6 +21,7 @@ export default function ProductsPage({ mine = false }: Props) {
     if (!me) {
       refreshMe().catch(() => void 0);
     }
+    console.log("me store : ", me);
   }, [me, refreshMe]);
 
   const role = me?.role ?? "ROLE_USER";

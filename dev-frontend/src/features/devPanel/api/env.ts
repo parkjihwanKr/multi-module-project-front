@@ -18,6 +18,8 @@ export const ENDPOINTS = {
   callback: "https://api.dev.baegobiseu.com/v1/auth/callback",
 };
 
+export const COOKIE_DOMAIN = ".baegobiseu.com";
+
 export const METHOD = {
   get: "GET", post: "POST", patch: "PATCH", delete: "DELETE", update: "UPDATE", put: "PUT"
 };
@@ -32,19 +34,43 @@ export function resolveUrl(path: string): string {
   return `${DEV_API_GATEWAY}/${path.replace(/^\/+/, "")}`;
 }
 
-export function getRedirectUrl(): string {
+// src/features/devPanel/api/env.ts (요점만)
+export function getRedirectUrl(
+    provider: "kakao" | "naver" | "google" = "kakao"
+): string {
   // CSRF 방지 state
   const state = crypto.getRandomValues(new Uint32Array(1))[0].toString(16);
-  sessionStorage.setItem("oauth_state", state);
 
-  const scope = "openid email phone offline_access";
-  const u = new URL("/oauth2/authorize", COGNITO_DOMAIN);
-  u.search = new URLSearchParams({
-    response_type: "code",
-    client_id: COGNITO_CLIENT_ID,
-    redirect_uri: new URL("/login/callback", location.origin).toString(),
-    scope,
-    state,
-  }).toString();
-  return u.toString();
+  // ★ 서버 검증용으로 state를 쿠키에도 저장 (SameSite=Lax + Secure(https))
+  //    - COOKIE_DOMAIN이 세팅되면 Domain=.example.com 과 같이 포함
+  const cookieParts = [
+    `oauth_state=${state}`,
+    "Path=/",
+    "SameSite=Lax",
+  ];
+  if (location.protocol === "https:") cookieParts.push("Secure");
+  if (COOKIE_DOMAIN) cookieParts.push(`Domain=${COOKIE_DOMAIN}`);
+  document.cookie = cookieParts.join("; ");
+
+  if (provider === "kakao") {
+    // Cognito Hosted UI (예시): scope에 offline_access 포함 시 refresh_token 발급
+    const scope = "openid email phone offline_access";
+    const u = new URL("/oauth2/authorize", COGNITO_DOMAIN);
+    u.search = new URLSearchParams({
+      response_type: "code",
+      client_id: COGNITO_CLIENT_ID,
+      redirect_uri: ENDPOINTS.callback, // ★ 서버 콜백
+      scope,
+      state,
+    }).toString();
+    return u.toString();
+  }
+
+  // TODO: naver/google 준비 시 각 프로바이더별 authorize URL 구성
+  return "";
+}
+
+/** (호환용 별칭) kakao 전용 */
+export function getKakaoRedirectUrl(): string {
+  return getRedirectUrl("kakao");
 }
