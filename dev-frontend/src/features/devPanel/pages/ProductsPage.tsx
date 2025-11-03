@@ -24,7 +24,8 @@ export default function ProductsPage({ mine = false }: Props) {
     console.log("me store : ", me);
   }, [me, refreshMe]);
 
-  const role = me?.role ?? "ROLE_USER";
+  // 'ROLE_ADMIN' | 'ROLE_SELLER' | 'ROLE_USER' | undefined
+  const role = me?.role;
   const canManage = role === "ROLE_ADMIN" || role === "ROLE_SELLER";
 
   return (
@@ -37,6 +38,12 @@ export default function ProductsPage({ mine = false }: Props) {
             <div className="absolute right-0 top-1/2 -translate-y-1/2">
               <RoleActionMenu
                   enabled={canManage}
+                  names={{
+                    create: "새 상품 만들기",
+                    listMine: "내 상품 보기",
+                    editMine: "내 상품 편집",
+                    deleteMine: "내 상품 삭제",
+                  }}
                   label="상품 관리"
                   onCreate={() => navigate("/products/create")}
                   onListMine={() => navigate("/my-products")}
