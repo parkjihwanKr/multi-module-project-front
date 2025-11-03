@@ -67,12 +67,12 @@ export default function DevPanelMain({
                 />
                 <ActionButton label="모든 상품 페이지 보기" onClick={onListProducts} loading={loading}/>
                 <ActionButton label="나의 상품 리스트 보기" onClick={onListMyProducts} loading={loading}/>
-                <ActionButton label="상품 1개 상세보기" onClick={onProductDetail} loading={loading}/>
-                <ActionButton label="상품 주문" onClick={onCreateProduct} loading={loading}/>
+                <ActionButton label="상품 1개 상세보기(상품 페이지 통합)" onClick={onProductDetail} loading={loading}/>
+                <ActionButton label="상품 주문(상품 페이지 통합)" onClick={onCreateProduct} loading={loading}/>
                 <ActionButton label="내가 주문한 상품 페이지 보기" onClick={onListProducts} loading={loading}/>
-                <ActionButton label="상품 1개 주문" onClick={onOrderOne} loading={loading}/>
+                <ActionButton label="상품 1개 주문(상품 페이지 통합)" onClick={onOrderOne} loading={loading}/>
                 <ActionButton
-                    label="상품 1개를 100번 주문"
+                    label="상품 1개를 100번 주문(상품 페이지 통합)"
                     onClick={onOrderHundred}
                     loading={loading}
                 />
