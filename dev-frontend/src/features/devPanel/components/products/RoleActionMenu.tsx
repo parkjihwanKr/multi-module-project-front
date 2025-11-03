@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 type Props = {
   enabled: boolean;
@@ -17,15 +17,6 @@ type Props = {
   };
 };
 
-/** MouseEventHandler로 래핑해 주는 유틸 */
-function asClick(fn?: () => void): React.MouseEventHandler<HTMLButtonElement> | undefined {
-  if (!fn) return undefined;
-  return (e) => {
-    e.preventDefault();
-    fn();
-  };
-}
-
 export default function RoleActionMenu({
                                          enabled,
                                          label = "상품 관리",
@@ -36,24 +27,44 @@ export default function RoleActionMenu({
                                          names,
                                        }: Props) {
   const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement | null>(null);
 
   const baseBtn =
       "p-2 rounded-xl border border-zinc-700 bg-zinc-800 text-zinc-100 shadow-sm hover:bg-zinc-700 transition active:scale-[0.99]";
+  const menuWrap =
+      "absolute left-0 top-full mt-2 min-w-52 rounded-xl border border-zinc-700 bg-zinc-800/95 backdrop-blur shadow-lg overflow-hidden";
   const itemBtn =
-      "px-3 py-2 rounded-xl border border-zinc-700 bg-zinc-800 text-zinc-100 shadow-sm hover:bg-zinc-700 transition whitespace-nowrap";
+      "w-full text-left px-4 py-2 text-sm hover:bg-zinc-700/60 focus:bg-zinc-700/60 transition";
 
-  // default label name
   const labelCreate = names?.create ?? "상품 생성";
-  const labelList   = names?.listMine ?? "나의 상품 확인하기";
-  const labelEdit   = names?.editMine ?? "나의 상품 수정하기";
+  const labelList = names?.listMine ?? "나의 상품 확인하기";
+  const labelEdit = names?.editMine ?? "나의 상품 수정하기";
   const labelDelete = names?.deleteMine ?? "나의 상품 삭제";
 
+  // 외부 클릭 / ESC 로 닫기
+  useEffect(() => {
+    if (!open) return;
+    const onClick = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current?.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("click", onClick);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("click", onClick);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   return (
-      <div className="relative inline-flex items-center">
-        {/* 트리거 버튼: H1 우측에 표시 */}
+      <div ref={rootRef} className="relative inline-flex items-center">
         <button
             type="button"
-            aria-haspopup="true"
+            aria-haspopup="menu"
             aria-expanded={open}
             aria-disabled={!enabled}
             onClick={() => enabled && setOpen((v) => !v)}
@@ -63,15 +74,11 @@ export default function RoleActionMenu({
           {label}
         </button>
 
-        {/* 왼쪽으로 펼쳐지는 메뉴 */}
         {open && enabled && (
-            <div
-                className="absolute top-1/2 -translate-y-1/2 right-[calc(100%+8px)] flex gap-2"
-                role="menu"
-            >
+            <div role="menu" className={menuWrap}>
               <button
                   type="button"
-                  onClick={asClick(onCreate)}
+                  onClick={(e) => { e.preventDefault(); setOpen(false); onCreate?.(); }}
                   className={itemBtn}
                   role="menuitem"
                   aria-label={labelCreate}
@@ -81,7 +88,7 @@ export default function RoleActionMenu({
 
               <button
                   type="button"
-                  onClick={asClick(onListMine)}
+                  onClick={(e) => { e.preventDefault(); setOpen(false); onListMine?.(); }}
                   className={itemBtn}
                   role="menuitem"
                   aria-label={labelList}
@@ -91,7 +98,7 @@ export default function RoleActionMenu({
 
               <button
                   type="button"
-                  onClick={asClick(onEditMine)}
+                  onClick={(e) => { e.preventDefault(); setOpen(false); onEditMine?.(); }}
                   className={itemBtn}
                   role="menuitem"
                   aria-label={labelEdit}
@@ -101,7 +108,7 @@ export default function RoleActionMenu({
 
               <button
                   type="button"
-                  onClick={asClick(onDeleteMine)}
+                  onClick={(e) => { e.preventDefault(); setOpen(false); onDeleteMine?.(); }}
                   className={itemBtn}
                   role="menuitem"
                   aria-label={labelDelete}

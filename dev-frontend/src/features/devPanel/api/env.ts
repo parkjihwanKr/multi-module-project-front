@@ -42,17 +42,6 @@ export function getRedirectUrl(
   // CSRF 방지 state
   const state = crypto.getRandomValues(new Uint32Array(1))[0].toString(16);
 
-  // ★ 서버 검증용으로 state를 쿠키에도 저장 (SameSite=Lax + Secure(https))
-  //    - COOKIE_DOMAIN이 세팅되면 Domain=.example.com 과 같이 포함
-  const cookieParts = [
-    `oauth_state=${state}`,
-    "Path=/",
-    "SameSite=Lax",
-  ];
-  if (location.protocol === "https:") cookieParts.push("Secure");
-  if (COOKIE_DOMAIN) cookieParts.push(`Domain=${COOKIE_DOMAIN}`);
-  document.cookie = cookieParts.join("; ");
-
   if (provider === "kakao") {
     // Cognito Hosted UI (예시): scope에 offline_access 포함 시 refresh_token 발급
     const scope = "openid email phone offline_access";

@@ -16,7 +16,6 @@ export default function ProductsPage({ mine = false }: Props) {
   const { me, refreshMe } = useMeStore();
   const navigate = useNavigate();
 
-  // 역할 동기화
   useEffect(() => {
     if (!me) refreshMe().catch(() => void 0);
   }, [me, refreshMe]);
@@ -32,30 +31,29 @@ export default function ProductsPage({ mine = false }: Props) {
 
   return (
       <AppLayout header={<Header onLogin={onLogin} onLogout={onLogout} />} footer={<Footer />}>
-        <div className="px-6 pt-16 pb-14">
-          {/* 제목 + 우측 권한 메뉴 */}
-          <div className="mb-6 relative">
-            <div className="absolute right-0 top-1/2 -translate-y-1/2">
-              <RoleActionMenu
-                  enabled={!!canManage}
-                  label="상품 관리"
-                  onCreate={() => navigate("/products/create")}
-                  onListMine={() => navigate("/my-products")}
-                  onEditMine={() => navigate("/my-products/edit")}
-                  onDeleteMine={() => navigate("/my-products/delete")}
-                  names={{
-                    create: "상품 생성",
-                    listMine: "나의 상품 확인",
-                    editMine: "나의 상품 수정",
-                    deleteMine: "나의 상품 삭제",
-                  }}
-              />
-            </div>
-
-            <h1 className="text-3xl md:text-4xl font-extrabold text-center">
-              {mine ? "나의 상품 리스트" : "모든 상품"}
-            </h1>
+        <div className="px-6 pt-20 pb-14">
+          {/* 상단 툴바: 오른쪽에 드롭다운 메뉴 */}
+          <div className="flex justify-end">
+            <RoleActionMenu
+                enabled={!!canManage}
+                label="상품 관리"
+                onCreate={() => navigate("/products/create")}
+                onListMine={() => navigate("/my-products")}
+                onEditMine={() => navigate("/my-products/edit")}
+                onDeleteMine={() => navigate("/my-products/delete")}
+                names={{
+                  create: "상품 생성",
+                  listMine: "나의 상품 확인",
+                  editMine: "나의 상품 수정",
+                  deleteMine: "나의 상품 삭제",
+                }}
+            />
           </div>
+
+          {/* 제목: Header보다 충분히 아래로 내림 */}
+          <h1 className="mt-6 mb-6 text-3xl md:text-4xl font-extrabold text-center">
+            {mine ? "나의 상품 리스트" : "모든 상품"}
+          </h1>
 
           {/* 에러/로딩 */}
           {err && (
@@ -68,7 +66,7 @@ export default function ProductsPage({ mine = false }: Props) {
               <div className="mb-3 text-sm opacity-70">불러오는 중...</div>
           )}
 
-          {/* 간단 카드 그리드 (요약 응답 스펙 최소 가정: name/price/thumbnail 유무에 관계없이 안전 렌더) */}
+          {/* 카드 그리드 */}
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((p: any) => {
               const id = p.id ?? p.productId ?? crypto.randomUUID();
@@ -86,7 +84,9 @@ export default function ProductsPage({ mine = false }: Props) {
                         />
                     )}
                     <div className="text-lg font-semibold mb-1">{title}</div>
-                    <div className="text-sm opacity-80">{price != null ? `${price.toLocaleString()}원` : "가격 정보 없음"}</div>
+                    <div className="text-sm opacity-80">
+                      {price != null ? `${price.toLocaleString()}원` : "가격 정보 없음"}
+                    </div>
                   </li>
               );
             })}
