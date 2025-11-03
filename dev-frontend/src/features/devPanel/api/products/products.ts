@@ -1,5 +1,5 @@
 // src/features/devPanel/api/products.ts
-import {ENDPOINTS, METHOD} from "../env";
+import {DEV_API_GATEWAY, ENDPOINTS, METHOD} from "../env";
 import {callJSON} from "../core/callJson";
 import {authHeaders} from "../core/authMemory";
 import {
@@ -26,19 +26,34 @@ export async function apiProductDetail(id: number) {
 }
 
 // 요약 상품 목록 (서버에서 대표 이미지 1개만 내려주는 스펙)
-export async function GetSummarizedProducts(
-    params: GetSummarizedProductsParams
-): Promise<SummarizedProductsResp> {
+export async function GetSummarizedProducts(params: { page: number; size: number; mine?: boolean }) {
   const query = new URLSearchParams({
     page: String(params.page),
     size: String(params.size),
     ...(params.mine ? { mine: "true" } : {}),
   });
-  const url = `/v1/products/summarized?${query.toString()}`;
+
+  const url = `${DEV_API_GATEWAY}/${ENDPOINTS.summarizedProducts}?${query.toString()}`;
+
   const res = await fetch(url, {
     method: "GET",
-    credentials: "include",
+    credentials: "omit",
+    headers: { Accept: "application/json" },
+    mode: "cors",
   });
-  if (!res.ok) return { ok: false, items: [] };
-  return res.json();
+
+  const ctype = res.headers.get("content-type") || "";
+  if (!ctype.includes("application/json")) {
+    // HTML(에러 페이지) 등이 온 경우 안전 처리
+    const html = await res.text();
+    return { ok: false, items: [], error: "NON_JSON_RESPONSE", html };
+  }
+
+  const json = await res.json();
+  if (!res.ok || json?.ok === false) {
+    return { ok: false, items: [], error: json?.message || `HTTP_${res.status}` };
+  }
+
+  const items = json?.items ?? json?.data?.items ?? json?.content ?? [];
+  return { ok: true, items };
 }

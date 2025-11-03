@@ -12,6 +12,7 @@ export const ENDPOINTS = {
   loginCallback: "/login/callback",
   refresh : "v1/auth/refresh",
   products : `v1/products/one`,
+  summarizedProducts : `v1/products/summarized`,
   productDetails: (id: number) => `v1/products/${id}`,
   orders: "v1/orders",
   payments: "v1/payments",
