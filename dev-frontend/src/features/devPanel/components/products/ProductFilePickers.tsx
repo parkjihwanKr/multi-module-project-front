@@ -11,13 +11,13 @@ type Props = {
 };
 
 export default function ProductFilePickers({
-                                             imageInputRef,
-                                             certInputRef,
-                                             imageCount,
-                                             certCount,
-                                             onChangeImages,
-                                             onChangeCerts,
-                                           }: Props) {
+  imageInputRef,
+  certInputRef,
+  imageCount,
+  certCount,
+  onChangeImages,
+  onChangeCerts,
+}: Props) {
   return (
       <>
         <div>

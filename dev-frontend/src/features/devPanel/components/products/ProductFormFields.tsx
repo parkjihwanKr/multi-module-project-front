@@ -11,15 +11,15 @@ type Props = {
 };
 
 export default function ProductFormFields({
-                                            name,
-                                            desc,
-                                            quantity,
-                                            price,
-                                            onChangeName,
-                                            onChangeDesc,
-                                            onChangeQuantity,
-                                            onChangePrice,
-                                          }: Props) {
+  name,
+  desc,
+  quantity,
+  price,
+  onChangeName,
+  onChangeDesc,
+  onChangeQuantity,
+  onChangePrice,
+}: Props) {
   return (
       <>
         <div>
