@@ -41,7 +41,7 @@ export async function apiGetSummarizedProducts(
   const res = await fetch(url, {
     method: METHOD.get,
     credentials: "omit",
-    headers: { Accept: "application/json" },
+    headers: { Accept: "application/json", ...authHeaders() },
     mode: "cors",
   });
   const ctype = res.headers.get("content-type") || "";
