@@ -30,24 +30,32 @@ export async function apiProductDetail(id: number) {
 export async function apiGetSummarizedProducts(
     params: GetSummarizedProductsParams
 ): Promise<SummarizedProductsResp> {
-  // index 기본값을 STATUS_CREATED_AT로 보장
+  const effectiveIndex = params.mine ? "USER_SUB" : "STATUS_CREATED_AT";
+
+  // mine=true일 땐 status 관련 파라미터를 억지로 붙이지 않도록 정리
+  const cleaned = params.mine
+      ? { ...params, status: undefined, statusPrefix: undefined }
+      : params;
+
   const qs = buildSummarizedProductsQuery({
-    ...params,
-    index: params.index ?? "STATUS_CREATED_AT",
+    ...cleaned,
+    index: effectiveIndex,
+    // 필요 시 최신순 고정
+    asc: cleaned.asc ?? false,
   });
 
   const url = `${DEV_API_GATEWAY}/${ENDPOINTS.summarizedProducts}?${qs.toString()}`;
-  // 이하 동일
+
   const res = await fetch(url, {
     method: METHOD.get,
     credentials: "omit",
     headers: { Accept: "application/json", ...authHeaders() },
     mode: "cors",
   });
+
   const ctype = res.headers.get("content-type") || "";
-  if (!ctype.includes("application/json")) {
-    return { ok: false, items: [], total: 0 };
-  }
+  if (!ctype.includes("application/json")) return { ok: false, items: [], total: 0 };
+
   const json = await res.json();
   if (!res.ok || json?.ok === false) {
     const items = json?.items ?? json?.data?.items ?? [];
