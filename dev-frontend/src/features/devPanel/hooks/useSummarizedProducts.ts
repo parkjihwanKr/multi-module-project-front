@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { GetSummarizedProducts } from "../api/products/products";
+import { apiGetSummarizedProducts } from "../api/products/products";
 import type {
   GetSummarizedProductsParams,
   SummarizedProductsResp
@@ -27,7 +27,7 @@ export function useSummarizedProducts(opts: { mine?: boolean; size?: number; aut
     setErr(null);
     try {
       const params: GetSummarizedProductsParams = { page: nextPage, size, mine };
-      const resp = await GetSummarizedProducts(params);
+      const resp = await apiGetSummarizedProducts(params);
 
       if (!resp.ok) {
         // 실패여도 스펙을 따르므로 items/total는 안전

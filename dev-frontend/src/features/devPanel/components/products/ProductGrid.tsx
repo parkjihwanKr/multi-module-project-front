@@ -1,7 +1,7 @@
 // src/features/devPanel/components/products/ProductGrid.tsx
 import {useEffect, useMemo, useState} from "react";
 import type {SummarizedProduct} from "../../api/products/types/resp";
-import {GetSummarizedProducts} from "../../api/products/products.ts";
+import {apiGetSummarizedProducts} from "../../api/products/products.ts";
 import ProductSummaryCard from "./ProductSummaryCard";
 
 type Props = {
@@ -37,7 +37,7 @@ export default function ProductGrid({ mine, pageSize = 20, onItemClick }: Props)
     (async () => {
       setLoading(true);
       try {
-        const resp = await GetSummarizedProducts({ page, size, mine });
+        const resp = await apiGetSummarizedProducts({ page, size, mine });
         if (!mounted) return;
         setItems(resp.items ?? []);
         setTotal(resp.total);

@@ -7,6 +7,7 @@ import {
   ProductCreateInput,
   SummarizedProductsResp,
 } from "./types/index.ts";
+import { buildSummarizedProductsQuery } from "./types/index.ts";
 
 export async function apiCreateProduct(input: ProductCreateInput) {
   return callJSON(`${ENDPOINTS.products}`, {
@@ -26,41 +27,34 @@ export async function apiProductDetail(id: number) {
 }
 
 // 요약 상품 목록 (서버에서 대표 이미지 1개만 내려주는 스펙)
-export async function GetSummarizedProducts(
+export async function apiGetSummarizedProducts(
     params: GetSummarizedProductsParams
 ): Promise<SummarizedProductsResp> {
-  const qs = new URLSearchParams({
-    page: String(params.page),     // 1-base
-    size: String(params.size),
-    ...(params.mine ? { mine: "true" } : {}),
+  // index 기본값을 STATUS_CREATED_AT로 보장
+  const qs = buildSummarizedProductsQuery({
+    ...params,
+    index: params.index ?? "STATUS_CREATED_AT",
   });
-  const url = `${DEV_API_GATEWAY}/v1/products/summarized?${qs.toString()}`;
 
+  const url = `${DEV_API_GATEWAY}/${ENDPOINTS.summarizedProducts}?${qs.toString()}`;
+  // 이하 동일
   const res = await fetch(url, {
     method: METHOD.get,
-    credentials: "include",              // 세션 쿠키 사용 시
+    credentials: "omit",
     headers: { Accept: "application/json" },
     mode: "cors",
   });
-
   const ctype = res.headers.get("content-type") || "";
   if (!ctype.includes("application/json")) {
-    // HTML 등 비정상 응답 → 스펙 유지한 실패 객체
     return { ok: false, items: [], total: 0 };
   }
-
   const json = await res.json();
-
   if (!res.ok || json?.ok === false) {
-    // 서버가 ok=false를 줄 수도 있으니 동일 스펙으로 패스스루/정규화
     const items = json?.items ?? json?.data?.items ?? [];
     const total = json?.total ?? json?.data?.total ?? 0;
     return { ok: false, items, total };
   }
-
-  // 성공 정규화 (서버 키가 다르면 안전하게 매핑)
   const items = json?.items ?? json?.data?.items ?? json?.content ?? [];
   const total = json?.total ?? json?.data?.total ?? json?.totalElements ?? undefined;
-
   return { ok: true, items, ...(total != null ? { total } : {}) };
 }
