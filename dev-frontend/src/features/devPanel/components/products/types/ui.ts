@@ -12,11 +12,6 @@ export type ProductGridParams = {
   pageSize?: number; // 기본 20
 };
 
-export type ProductGridItem = {
-  item: SummarizedProduct;
-  isPlaceholder: boolean;
-};
-
 export type ProductPageState = {
   page: number;
   setPage: (p: number | ((prev: number) => number)) => void;
@@ -29,4 +24,19 @@ export type ProductPageState = {
   canNext: boolean;
 };
 
-export type PlaceholderFactory = (index: number, page: number) => SummarizedProduct;
+export type ProductSummaryLike =
+    | SummarizedProduct
+    | {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  quantity: number;
+  image?: string | null;
+};
+
+export type ProductSummaryCardProps = {
+  product: ProductSummaryLike;
+  isPlaceholder?: boolean;
+  onClick?: (id: string) => void;
+};

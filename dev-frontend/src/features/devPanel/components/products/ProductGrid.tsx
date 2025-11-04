@@ -16,11 +16,10 @@ export default function ProductGrid({ mine, pageSize = 20, onItemClick }: Props)
 
   return (
       <div className="flex flex-col gap-4">
-        {/* 본문: 반응형 그리드, 항상 20칸 보장 */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        {/* 본문: 5x4(=20) 고정 그리드 */}
+        <div className="grid grid-cols-5 gap-4">
           {padded.map((p) => {
-            const isPlaceholder
-                = typeof p.id === "string" && p.id.startsWith("__placeholder__");
+            const isPlaceholder = typeof p.id === "string" && p.id.startsWith("__placeholder__");
             return (
                 <ProductSummaryCard
                     key={p.id}
@@ -32,7 +31,7 @@ export default function ProductGrid({ mine, pageSize = 20, onItemClick }: Props)
           })}
         </div>
 
-        {/* 하단: 페이지네이션 */}
+        {/* 하단: 페이지네이션 (상단은 제거) */}
         <Pagination
             page={page}
             totalPages={totalPages}
@@ -42,7 +41,8 @@ export default function ProductGrid({ mine, pageSize = 20, onItemClick }: Props)
             onPrev={() => setPage((p) => Math.max(1, p - 1))}
             onNext={() => setPage((p) => p + 1)}
             onChangePage={(to) =>
-                setPage(() => Math.max(1, totalPages ? Math.min(totalPages, to) : to))}
+                setPage(() => Math.max(1, totalPages ? Math.min(totalPages, to) : to))
+            }
         />
       </div>
   );

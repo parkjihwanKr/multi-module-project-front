@@ -1,5 +1,5 @@
 // src/features/devPanel/components/products/ProductSummaryCard.tsx
-import type {ProductSummaryCardProps} from "./ProductSummaryCard.types";
+import type {ProductSummaryCardProps} from "./types/ui.ts";
 
 export default function ProductSummaryCard({
   product,
