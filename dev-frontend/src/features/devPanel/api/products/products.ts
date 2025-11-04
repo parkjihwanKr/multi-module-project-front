@@ -3,11 +3,11 @@ import {DEV_API_GATEWAY, ENDPOINTS, METHOD} from "../env";
 import {callJSON} from "../core/callJson";
 import {authHeaders} from "../core/authMemory";
 import {
+  buildSummarizedProductsQuery,
   GetSummarizedProductsParams,
   ProductCreateInput,
   SummarizedProductsResp,
 } from "./types/index.ts";
-import { buildSummarizedProductsQuery } from "./types/index.ts";
 
 export async function apiCreateProduct(input: ProductCreateInput) {
   return callJSON(`${ENDPOINTS.products}`, {

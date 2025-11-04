@@ -13,5 +13,3 @@ export type SummarizedProductsResp = {
   items: SummarizedProduct[];
   total?: number;
 };
-
-const API_BASE = import.meta.env.VITE_API_BASE ?? "";
