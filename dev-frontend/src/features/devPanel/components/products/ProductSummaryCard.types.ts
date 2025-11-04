@@ -1,5 +1,5 @@
 // src/features/devPanel/components/products/ProductSummaryCard.types.ts
-import type {SummarizedProduct} from "../../api/products/types/resp";
+import type {SummarizedProduct} from "./types/ui";
 
 export type ProductSummaryLike =
     | SummarizedProduct

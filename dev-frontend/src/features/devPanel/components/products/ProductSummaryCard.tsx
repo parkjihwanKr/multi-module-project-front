@@ -6,18 +6,27 @@ export default function ProductSummaryCard({
   isPlaceholder = false,
   onClick,
 }: ProductSummaryCardProps) {
-  const p = product as any;
+  const p: any = product ?? {};
   const ph = !!isPlaceholder;
+
+  const priceText =
+      p?.price != null && typeof p.price === "number"
+          ? `${p.price?.toLocaleString?.() ?? p.price} 원`
+          : "—";
+  const qtyText = p?.quantity != null ? String(p.quantity) : "—";
+  const altText = p?.name ? String(p.name) : "상품 이미지";
 
   return (
       <div
-          className="border rounded-xl p-3 flex flex-col gap-2 hover:shadow transition cursor-default"
-          onClick={() => {
-            if (!ph && onClick) onClick(p.id);
-          }}
+          className={[
+            "border rounded-xl p-3 flex flex-col gap-2 hover:shadow transition",
+            ph ? "cursor-default" : "cursor-pointer",
+          ].join(" ")}
+          onClick={() => {if (!ph && onClick) onClick(p.id);}}
+          aria-disabled={ph}
       >
-        {p.image ? (
-            <img src={p.image} alt={p.name} className="w-full h-32 object-cover rounded-md" />
+        {p?.image ? (
+            <img src={p.image} alt={altText} className="w-full h-32 object-cover rounded-md" />
         ) : (
             <div className="w-full h-32 rounded-md border flex items-center justify-center text-xs text-gray-500">
               아직 상품 준비 중입니다.
@@ -25,18 +34,18 @@ export default function ProductSummaryCard({
         )}
 
         <div className="flex-1">
-          <div className="font-semibold truncate">{p.name}</div>
-          <div className="text-xs text-gray-500 line-clamp-2">{p.description}</div>
+          <div className="font-semibold truncate">{p?.name ?? ""}</div>
+          <div className="text-xs text-gray-500 line-clamp-2">{p?.description ?? ""}</div>
         </div>
 
         <div className="text-sm">
           <div className="flex justify-between">
             <span>가격</span>
-            <strong>{p.price?.toLocaleString?.() ?? p.price} 원</strong>
+            <strong>{priceText}</strong>
           </div>
           <div className="flex justify-between">
             <span>수량</span>
-            <strong>{p.quantity}</strong>
+            <strong>{qtyText}</strong>
           </div>
         </div>
 
