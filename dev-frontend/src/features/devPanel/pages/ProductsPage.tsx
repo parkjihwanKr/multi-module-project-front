@@ -3,7 +3,7 @@ import AppLayout from "../layouts/AppLayout";
 import Header from "../common/Header";
 import Footer from "../common/Footer";
 import { useDevPanel } from "../hooks/useDevPanel";
-import React, {useEffect, useCallback, useState} from "react";
+import {useEffect, useCallback, useState} from "react";
 import { useMeStore } from "../store/meStore";
 import { useNavigate, useLocation } from "react-router-dom";
 import RoleActionMenu from "../components/products/RoleActionMenu";
