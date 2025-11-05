@@ -74,6 +74,10 @@ export default function CreateProductModal({ open, onClose, onSuccess }: Props) 
 
       const coverImageKey = imageKeyList[0];
 
+      console.log(coverImageKey);
+      console.log(imageKeyList);
+      console.log(certificateKeyList);
+
       const payload: ProductCreateInput = {
         name,
         description: desc,
