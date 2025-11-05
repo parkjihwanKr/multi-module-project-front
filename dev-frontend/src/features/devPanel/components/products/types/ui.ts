@@ -34,9 +34,3 @@ export type ProductSummaryLike =
   quantity: number;
   image?: string | null;
 };
-
-export type ProductSummaryCardProps = {
-  product: ProductSummaryLike;
-  isPlaceholder?: boolean;
-  onClick?: (id: string) => void;
-};

@@ -62,7 +62,35 @@ export async function apiGetSummarizedProducts(
     const total = json?.total ?? json?.data?.total ?? 0;
     return { ok: false, items, total };
   }
-  const items = json?.items ?? json?.data?.items ?? json?.content ?? [];
+
+  function toPublicUrl(key?: string | null): string | null {
+    if (!key) return null;
+    if (!key.startsWith("public/")) return null;
+    const origin = (import.meta as any).env?.VITE_PUBLIC_ASSET_ORIGIN ?? window.location.origin;
+    return `${origin}/${key}`;
+  }
+
+  const rawItems = json?.items ?? json?.data?.items ?? json?.content ?? [];
   const total = json?.total ?? json?.data?.total ?? json?.totalElements ?? undefined;
-  return { ok: true, items, ...(total != null ? { total } : {}) };
+  const hasMore = json?.hasMore ?? json?.data?.hasMore ?? undefined;
+  const nextCursor = json?.nextCursor ?? json?.data?.nextCursor ?? undefined;
+
+  const items = rawItems.map((it: any) => ({
+    id: it.id,
+    name: it.name,
+    description: it.description,
+    price: it.price,
+    quantity: it.quantity,
+    status: it.status,
+    coverImageKey: it.coverImageKey ?? null,
+    image: toPublicUrl(it.coverImageKey),
+  }));
+
+  return {
+    ok: true,
+    items,
+    ...(total != null ? { total } : {}),
+    ...(hasMore !== undefined ? { hasMore } : {}),
+    ...(nextCursor ? { nextCursor } : {}),
+  };
 }
