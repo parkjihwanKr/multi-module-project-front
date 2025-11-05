@@ -65,13 +65,25 @@ export default function CreateProductModal({ open, onClose, onSuccess }: Props) 
         presignAndUpload(certFiles,  "product-cert",  { productName: name }),
       ]);
 
+      const imageKeyList = (imageMetas ?? [])
+      .map(m => m?.key)
+      .filter((k): k is string => !!k);
+      const certificateKeyList = (certMetas ?? [])
+      .map(m => m?.key)
+      .filter((k): k is string => !!k);
+
+      const coverImageKey = imageKeyList[0];
+
       const payload: ProductCreateInput = {
         name,
         description: desc,
         quantity: toNumber(quantity),
         price: toNumber(price),
         images: imageMetas,
-        certificates: certMetas,
+        certificates : certMetas,
+        coverImageKey,
+        imageKeyList: imageKeyList,
+        certificateKeyList: certificateKeyList,
       };
 
       const resp = await apiCreateProduct(payload);
@@ -80,6 +92,8 @@ export default function CreateProductModal({ open, onClose, onSuccess }: Props) 
             typeof resp.data === "string" ? resp.data : resp.statusText || "상품 생성 실패";
         throw new Error(msg);
       }
+
+      console.log(resp);
 
       onSuccess?.();
       resetAll();

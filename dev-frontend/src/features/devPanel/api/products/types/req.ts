@@ -7,6 +7,10 @@ export type ProductCreateInput = {
   price: number;
   images: FileMetaInput[];
   certificates: FileMetaInput[];
+
+  coverImageKey?: string;
+  imageKeyList: string[];
+  certificateKeyList: string[];
 };
 
 export type ProductIndexHint =
