@@ -5,11 +5,14 @@ type Props = {
     description?: string;
     price?: number;
     quantity?: number;
-    image?: string | null }>;
+    image?: string | null;
+    status?: string;
+  }>;
   onItemClick?: (id: string) => void;
+  canManage?: boolean;
 };
 
-export default function ProductCards({ items, onItemClick }: Props) {
+export default function ProductCards({ items, onItemClick, canManage }: Props) {
   return (
       <div className="grid grid-cols-5 gap-4">
         {items.map((p) => {
@@ -43,6 +46,11 @@ export default function ProductCards({ items, onItemClick }: Props) {
                   <div className="text-xs text-gray-500 line-clamp-2">{p.description ?? ""}</div>
                 </div>
                 <div className="text-sm">
+                  {canManage && p.status && (
+                      <div className="flex justify-between">
+                        <span>상태:</span> <strong>{p.status}</strong>
+                      </div>
+                  )}
                   <div className="flex justify-between">
                     <span>가격</span><strong>{priceText}</strong>
                   </div>

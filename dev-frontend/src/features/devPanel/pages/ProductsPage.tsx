@@ -3,7 +3,7 @@ import AppLayout from "../layouts/AppLayout";
 import Header from "../common/Header";
 import Footer from "../common/Footer";
 import { useDevPanel } from "../hooks/useDevPanel";
-import { useEffect, useCallback } from "react";
+import React, {useEffect, useCallback, useState} from "react";
 import { useMeStore } from "../store/meStore";
 import { useNavigate, useLocation } from "react-router-dom";
 import RoleActionMenu from "../components/products/RoleActionMenu";
@@ -11,7 +11,8 @@ import ScrollToTopButton from "../components/common/ScrollToTopButton";
 
 import { useProductGrid } from "../components/products/hooks/useProductGrid";
 import Pagination from "../components/common/Pagination";
-import ProductCards from "../components/products/ProductCards"; // 프리젠테이션(그리드 렌더 전용)
+import ProductCards from "../components/products/ProductCards";
+import CreateProductModal from "@/features/devPanel/components/products/CreateProductModal.tsx"; // 프리젠테이션(그리드 렌더 전용)
 
 type Props = { mine?: boolean };
 
@@ -47,6 +48,8 @@ export default function ProductsPage(props: Props) {
       [navigate]
   );
 
+  const [openCreate, setOpenCreate] = useState(false);
+
   return (
       <AppLayout header={<Header onLogin={onLogin} onLogout={onLogout} />} footer={<Footer />}>
         <div className="px-6 pt-16 pb-14">
@@ -56,7 +59,7 @@ export default function ProductsPage(props: Props) {
               <RoleActionMenu
                   enabled={canManage}
                   label="상품 관리"
-                  onCreate={() => navigate("/products/create")}
+                  onCreate={() => setOpenCreate(true)}
                   onListMine={() => navigate("/my-products")}
                   onEditMine={() => navigate("/my-products/edit")}
                   onDeleteMine={() => navigate("/my-products/delete")}
@@ -75,7 +78,7 @@ export default function ProductsPage(props: Props) {
           </div>
 
           {/* 본문: 5×4 고정 그리드 (항상 20칸) */}
-          <ProductCards items={padded} onItemClick={handleItemClick} />
+          <ProductCards items={padded} onItemClick={handleItemClick} canManage={canManage}/>
 
           {/* 하단: 페이지네이션 (상단 제거) */}
           <div className="mt-6">
@@ -93,7 +96,16 @@ export default function ProductsPage(props: Props) {
             />
           </div>
         </div>
-
+        {canManage && (
+            <CreateProductModal
+                open={openCreate}
+                onClose={() => setOpenCreate(false)}
+                onSuccess={() => {
+                  setOpenCreate(false);
+                  setPage(1);
+                }}
+            />
+        )}
         <ScrollToTopButton threshold={200} />
       </AppLayout>
   );
