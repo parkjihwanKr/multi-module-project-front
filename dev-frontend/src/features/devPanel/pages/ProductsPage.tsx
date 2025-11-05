@@ -96,7 +96,8 @@ export default function ProductsPage(props: Props) {
             />
           </div>
         </div>
-        {(
+        {/* not error */}
+        {canManage && (
             <CreateProductModal
                 open={openCreate}
                 onClose={() => setOpenCreate(false)}
@@ -105,7 +106,7 @@ export default function ProductsPage(props: Props) {
                   setPage(1);
                 }}
             />
-        ) && canManage}
+        )}
         <ScrollToTopButton threshold={200} />
       </AppLayout>
   );
