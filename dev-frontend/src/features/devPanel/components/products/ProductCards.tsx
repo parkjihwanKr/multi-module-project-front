@@ -19,21 +19,22 @@ export default function ProductCards({ items, onItemClick, canManage }: Props) {
           const isPlaceholder
               = typeof p.id === "string" && p.id.startsWith("__placeholder__");
           const priceText
-              = typeof p.price === "number" ? `${p.price?.toLocaleString?.() ?? p.price} 원` : "—";
-          const qtyText = p?.quantity != null ? String(p.quantity) : "—";
+              = typeof p.price === "number" ? `${p.price?.toLocaleString?.() ?? p.price} 원` : "알 수 없음";
+          const qtyText = p?.quantity != null ? String(p.quantity) : "알 수 없음";
           const altText = p?.name ? String(p.name) : "상품 이미지";
           return (
               <div
                   key={p.id}
-                  className={["border rounded-xl p-3 flex flex-col gap-2 hover:shadow transition",
-                    isPlaceholder ? "cursor-default" : "cursor-pointer"].join(" ")}
+                  className={[
+                    "border rounded-xl p-3 flex flex-col gap-2 hover:shadow transition",
+                    "cursor-default"].join(" ")}
                   onClick={() => !isPlaceholder && onItemClick?.(p.id)}
                   aria-disabled={isPlaceholder}
               >
                 {p.image ? (
                     <img src={p.image}
                          alt={altText}
-                         className="w-full h-32 object-cover rounded-md" />
+                         className="w-full h-32 object-cover rounded-md"/>
                 ) : (
                     <div className
                              ="w-full h-32 rounded-md border flex
@@ -60,7 +61,11 @@ export default function ProductCards({ items, onItemClick, canManage }: Props) {
                 </div>
                 <button
                     className="mt-1 px-2 py-1 border rounded disabled:opacity-50"
-                    disabled={isPlaceholder}>
+                    disabled={isPlaceholder}
+                    onClick={() => {
+                      if (!isPlaceholder) onItemClick?.(p.id);
+                    }}
+                >
                   {isPlaceholder ? "준비 중" : "상세보기"}
                 </button>
               </div>
