@@ -19,14 +19,6 @@ export async function apiCreateProduct(input: ProductCreateInput) {
   });
 }
 
-export async function apiProductDetail(id: number) {
-  return callJSON(`${ENDPOINTS.productDetails(id)}`, {
-    method: METHOD.get,
-    credentials: "omit",
-    headers: { ...authHeaders() },
-  });
-}
-
 // 요약 상품 목록 (서버에서 대표 이미지 1개만 내려주는 스펙)
 export async function apiGetSummarizedProducts(
     params: GetSummarizedProductsParams

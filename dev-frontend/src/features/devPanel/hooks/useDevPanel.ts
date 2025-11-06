@@ -5,8 +5,7 @@ import {
   apiLogout,
   apiMyInfo,
   apiOrderCreate,
-  apiPaymentsMe,
-  apiProductDetail
+  apiPaymentsMe
 } from "../api/index.ts";
 
 type StdResp<T = unknown> = {
@@ -96,7 +95,6 @@ export function useDevPanel() {
   const onCreateProduct = wrap("상품 등록 (stub)", apiMyInfo);
   const onListProducts = wrap("상품 리스트 보기 (stub)", apiMyInfo);
   const onListMyProducts = wrap("나의 상품 리스트 보기 (stub)", apiMyInfo);
-  const onProductDetail = wrap("상품 1개 상세보기", () => apiProductDetail(1));
 
   // 주문
   const onOrderOne = wrap("상품 1개 주문", apiMyInfo);
@@ -156,7 +154,6 @@ export function useDevPanel() {
     onCreateProduct,
     onListMyProducts,
     onListProducts,
-    onProductDetail,
     onOrderOne,
     onOrderHundred,
     onListMyOrders,
