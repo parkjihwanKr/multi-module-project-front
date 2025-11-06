@@ -1,11 +1,7 @@
 // src/features/devPanel/components/products/hooks/useProductGrid.ts
-import { useEffect, useMemo, useState } from "react";
-import { apiGetSummarizedProducts } from "../../../api/products/products.ts";
-import type {
-  ProductGridParams,
-  ProductPageState,
-  SummarizedProduct,
-} from "../types/ui";
+import {useEffect, useMemo, useState} from "react";
+import {apiGetSummarizedProducts} from "../../../api/products/products.ts";
+import type {ProductGridParams, ProductPageState, SummarizedProduct,} from "../types/ui";
 
 const DEFAULT_PAGE_SIZE = 20;
 

@@ -1,6 +1,6 @@
 // File: src/features/product/components/ProductDetails.tsx
 import React, {useMemo} from "react";
-import {Link, useNavigate, useParams} from "react-router-dom";
+import {Link} from "react-router-dom";
 import {useProductDetails} from "./hooks/useProductDetails";
 import {useImagePager} from "./hooks/useImagePager";
 
@@ -13,7 +13,7 @@ function LabeledRow({ label, children }: { label: string; children: React.ReactN
   );
 }
 
-export function ProductDetails({ id, onBack }: { id?: string; onBack?: () => void }) {
+export function ProductDetails({ id }: { id?: string; onBack?: () => void }) {
   const { data, loading, error, reload } = useProductDetails(id);
   const { allImages, index, prev, next, indicator } = useImagePager(
       data?.coverImageUrl,
@@ -155,10 +155,4 @@ export function ProductDetails({ id, onBack }: { id?: string; onBack?: () => voi
         )}
       </div>
   );
-}
-
-export default function ProductDetailsPage() {
-  const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
-  return <ProductDetails id={id} onBack={() => navigate(-1)} />;
 }

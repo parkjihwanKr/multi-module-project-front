@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import {useEffect, useMemo, useState} from "react";
 
 export function useImagePager(coverUrl?: string | null, list?: string[]) {
   const allImages = useMemo(() => {

@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import type { ProductDetailsData } from "../../../api/products/types/common";
-import { apiGetProductDetails } from "../../../api/products/products";
+import {useEffect, useState} from "react";
+import type {ProductDetailsData} from "../../../api/products/types/common";
+import {apiGetProductDetails} from "../../../api/products/products";
 
 export function useProductDetails(id?: string) {
   const [data, setData] = useState<ProductDetailsData | null>(null);
