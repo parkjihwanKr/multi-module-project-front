@@ -13,7 +13,7 @@ export const ENDPOINTS = {
   refresh : "v1/auth/refresh",
   products : `v1/products/one`,
   summarizedProducts : `v1/products/summarized`,
-  productDetails: (id: number) => `v1/products/${id}`,
+  productDetails: (id: string) => `v1/products/${id}`,
   orders: "v1/orders",
   payments: "v1/payments",
   callback: "https://api.dev.baegobiseu.com/v1/auth/callback",

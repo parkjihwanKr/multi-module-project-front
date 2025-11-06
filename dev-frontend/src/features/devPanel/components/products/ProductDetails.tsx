@@ -14,7 +14,8 @@ function LabeledRow({ label, children }: { label: string; children: React.ReactN
 }
 
 export default function ProductDetails({ id }: { id?: string; }) {
-  const { data, loading, error, reload } = useProductDetails(id);
+  const { data, loading, error, reload }
+      = useProductDetails(id);
   const { allImages, index, prev, next, indicator } = useImagePager(
       data?.coverImageUrl,
       data?.imageUrls

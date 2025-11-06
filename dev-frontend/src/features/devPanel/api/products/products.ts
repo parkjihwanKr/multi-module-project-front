@@ -5,7 +5,8 @@ import {authHeaders} from "../core/authMemory";
 import {
   buildSummarizedProductsQuery,
   GetSummarizedProductsParams,
-  ProductCreateInput, ProductDetailsData,
+  ProductCreateInput,
+  ProductDetailsData,
   SummarizedProductsResp,
 } from "./types/index.ts";
 
@@ -99,12 +100,17 @@ export async function apiGetProductDetails(
     id: string
 ): Promise<{ ok: boolean; data?: ProductDetailsData; error?: string }> {
   try {
-    const resp = await fetch("/v1/products/one", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({ id }),
+    const url = `${DEV_API_GATEWAY}/${ENDPOINTS.productDetails(id)}`;
+
+    const resp = await fetch(url, {
+      method: METHOD.get,
+      credentials: "omit",
+      headers: {
+        Accept: "application/json",
+        ...authHeaders() },
+      mode: "cors",
     });
+
     if (!resp.ok) {
       const msg = await resp.text().catch(() => resp.statusText);
       return { ok: false, error: msg || `HTTP ${resp.status}` };
