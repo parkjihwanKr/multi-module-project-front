@@ -5,7 +5,7 @@ import {authHeaders} from "../core/authMemory";
 import {
   buildSummarizedProductsQuery,
   GetSummarizedProductsParams,
-  ProductCreateInput,
+  ProductCreateInput, ProductDetailsData,
   SummarizedProductsResp,
 } from "./types/index.ts";
 
@@ -93,4 +93,51 @@ export async function apiGetSummarizedProducts(
     ...(hasMore !== undefined ? { hasMore } : {}),
     ...(nextCursor ? { nextCursor } : {}),
   };
+}
+
+export async function apiGetProductDetails(
+    id: string
+): Promise<{ ok: boolean; data?: ProductDetailsData; error?: string }> {
+  try {
+    const resp = await fetch("/v1/products/one", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ id }),
+    });
+    if (!resp.ok) {
+      const msg = await resp.text().catch(() => resp.statusText);
+      return { ok: false, error: msg || `HTTP ${resp.status}` };
+    }
+    const json = await resp.json();
+
+    const toPublicUrl = (key?: string | null) =>
+        key ? `https://dev.baegobiseu.com/${key}` : null;
+
+    const it = json?.item ?? json;
+    const data: ProductDetailsData = {
+      id: it.id,
+      name: it.name,
+      description: it.description ?? null,
+      price: it.price ?? null,
+      quantity: it.quantity ?? null,
+      status: it.status ?? null,
+      coverImageKey: it.coverImageKey ?? null,
+      imageKeyList: it.imageKeyList ?? [],
+      certificateKeyList: it.certificateKeyList ?? [],
+      coverImageUrl: toPublicUrl(it.coverImageKey ?? null),
+      imageUrls: (it.imageKeyList ?? [])
+      .map((k: string) => toPublicUrl(k)!)
+      .filter(Boolean),
+      certificateUrls: (it.certificateKeyList ?? [])
+      .map((k: string) => toPublicUrl(k)!)
+      .filter(Boolean),
+      createdAt: it.createdAt,
+      updatedAt: it.updatedAt,
+    };
+
+    return { ok: true, data };
+  } catch (e: any) {
+    return { ok: false, error: e?.message || String(e) };
+  }
 }
