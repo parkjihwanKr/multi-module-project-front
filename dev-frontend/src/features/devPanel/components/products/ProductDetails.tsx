@@ -1,9 +1,13 @@
 // src/features/product/components/ProductDetails.tsx
-import React, {useMemo} from "react";
-import {Link, useParams} from "react-router-dom";
-import {useProductDetails} from "./hooks/useProductDetails";
-import {useImagePager} from "./hooks/useImagePager";
-import {toPublicUrl} from "./lib/toPublicUrl";
+import React, { useMemo } from "react";
+import { Link, useParams } from "react-router-dom";
+import { useProductDetails } from "./hooks/useProductDetails";
+import { useImagePager } from "./hooks/useImagePager";
+import { toPublicUrl } from "./lib/toPublicUrl";
+import { statusToLabel } from "./constants/status";
+import Header from "@/features/devPanel/common/Header.tsx";
+import Footer from "@/features/devPanel/common/Footer.tsx";
+import {useDevPanel} from "@/features/devPanel/hooks/useDevPanel.ts";
 
 function LabeledRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -15,28 +19,24 @@ function LabeledRow({ label, children }: { label: string; children: React.ReactN
 }
 
 export default function ProductDetails({ id }: { id?: string }) {
-  // props.id가 없으면 라우트 파라미터(:id) 사용
   const params = useParams();
   const effectiveId = id ?? params.id;
+  const { onLogin, onLogout } = useDevPanel();
+  const { data, loading, error, reload }
+      = useProductDetails(effectiveId);
 
-  const { data, loading, error, reload } = useProductDetails(effectiveId);
-
-  // 1) 서버가 imageUrls를 주면 우선 사용, 없으면 imageKeyList를 URL로 변환하여 사용
   const imagesArg = useMemo(() => {
     if ((data?.imageUrls?.length ?? 0) > 0) return data!.imageUrls!;
     if ((data?.imageKeyList?.length ?? 0) > 0) {
-      return (data!.imageKeyList!).map((k) => toPublicUrl(k)).filter(Boolean) as string[];
+      return data!.imageKeyList!.map((k) => toPublicUrl(k)).filter(Boolean) as string[];
     }
     return [];
   }, [data?.imageUrls, data?.imageKeyList]);
 
-  // 2) 커버는 coverImageUrl 우선, 없으면 coverImageKey를 변환
   const coverArg = data?.coverImageUrl ?? toPublicUrl(data?.coverImageKey);
+  const { allImages, index, prev, next, indicator }
+      = useImagePager(coverArg, imagesArg);
 
-  // 3) 커버 + 리스트 → 중복 제거하여 캐러셀에 공급
-  const { allImages, index, prev, next, indicator } = useImagePager(coverArg, imagesArg);
-
-  // 4) 가격 포맷팅
   const priceText = useMemo(
       () =>
           typeof data?.price === "number" && !Number.isNaN(data.price)
@@ -45,20 +45,21 @@ export default function ProductDetails({ id }: { id?: string }) {
       [data?.price]
   );
 
-  // 5) 증명서 URL 목록(없으면 key→URL 변환)
   const certificateUrls = useMemo(() => {
     if ((data?.certificateUrls?.length ?? 0) > 0) return data!.certificateUrls!;
     if ((data?.certificateKeyList?.length ?? 0) > 0) {
-      return (data!.certificateKeyList!).map((k) => toPublicUrl(k)).filter(Boolean) as string[];
+      return data!.certificateKeyList!.map((k) => toPublicUrl(k)).filter(Boolean) as string[];
     }
     return [];
   }, [data?.certificateUrls, data?.certificateKeyList]);
 
+  const statusText = useMemo(() => statusToLabel(data?.status), [data?.status]);
+
   const PANEL_HEIGHT = 356;
 
   return (
+    <AppLayout header={<Header onLogin={onLogin} onLogout={onLogout} />} footer={<Footer />}>
       <div className="max-w-6xl mx-auto p-4">
-        {/* 제목/업데이트 시각 */}
         <div className="mb-4">
           <h1 className="text-2xl font-bold text-center">
             {data?.name ?? (loading ? "로딩 중..." : error ? "상품을 찾을 수 없음" : "상품")}
@@ -69,7 +70,6 @@ export default function ProductDetails({ id }: { id?: string }) {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-          {/* Left: Image Carousel */}
           <div className="md:col-span-7">
             <div
                 className="relative w-full border rounded-lg overflow-hidden bg-black/5"
@@ -110,19 +110,24 @@ export default function ProductDetails({ id }: { id?: string }) {
             </div>
           </div>
 
-          {/* Right: Info Panel */}
           <div className="md:col-span-5">
             <div className="border rounded-xl p-3 flex flex-col gap-2" style={{ height: PANEL_HEIGHT }}>
-              <div className="flex items-center justify-between">
-                <LabeledRow label="상태">{data?.status ?? "—"}</LabeledRow>
-              </div>
+              <LabeledRow label="상태">{statusText}</LabeledRow>
               <LabeledRow label="가격">{priceText}</LabeledRow>
               <LabeledRow label="수량">{data?.quantity ?? "—"}</LabeledRow>
+
+              <div className="mt-auto flex gap-2">
+                <button className="flex-1 px-3 py-2 border rounded hover:shadow" onClick={reload}>
+                  새로고침
+                </button>
+                <Link to="/products" className="flex-1">
+                  <div className="w-full px-3 py-2 border rounded text-center hover:shadow">목록</div>
+                </Link>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Description */}
         <div className="mt-6">
           <h2 className="text-lg font-semibold mb-2">설명</h2>
           <div className="border rounded-xl p-3 min-h-24 whitespace-pre-wrap text-sm">
@@ -130,7 +135,6 @@ export default function ProductDetails({ id }: { id?: string }) {
           </div>
         </div>
 
-        {/* Certificates */}
         {certificateUrls.length > 0 && (
             <div className="mt-6">
               <h2 className="text-lg font-semibold mb-2">증명서</h2>
@@ -146,13 +150,6 @@ export default function ProductDetails({ id }: { id?: string }) {
             </div>
         )}
 
-        {/* Comments (placeholder) */}
-        <div className="mt-6">
-          <h2 className="text-lg font-semibold mb-2">댓글</h2>
-          <div className="border rounded-xl p-3">{/* 향후 댓글 컴포넌트 삽입 */}</div>
-        </div>
-
-        {/* 에러 배너 */}
         {!loading && error && (
             <div className="mt-6 border border-red-300 bg-red-50 text-red-700 rounded-xl p-3 text-sm">
               상세 정보를 불러오지 못했습니다.
@@ -167,5 +164,6 @@ export default function ProductDetails({ id }: { id?: string }) {
             </div>
         )}
       </div>
+    </AppLayout>
   );
 }
