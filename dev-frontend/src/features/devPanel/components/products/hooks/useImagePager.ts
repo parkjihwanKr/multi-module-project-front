@@ -1,6 +1,6 @@
 // src/features/product/components/hooks/useImagePager.ts
-import { useMemo, useState, useCallback } from "react";
-import { toPublicUrl } from "../lib/toPublicUrl";
+import {useCallback, useMemo, useState} from "react";
+import {toPublicUrl} from "../lib/toPublicUrl";
 
 function normalizeUrlList(list?: (string | null | undefined)[]) {
   const urls = (list ?? [])

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import {useEffect, useState} from "react";
 import type {ProductDetailsData} from "../../../api/products/types/common";
 import {apiGetProductDetails} from "../../../api/products/products";
 

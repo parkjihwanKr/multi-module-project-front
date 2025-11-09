@@ -1,9 +1,9 @@
 // src/features/product/components/ProductDetails.tsx
-import React, { useMemo } from "react";
-import { Link, useParams } from "react-router-dom";
-import { useProductDetails } from "./hooks/useProductDetails";
-import { useImagePager } from "./hooks/useImagePager";
-import { toPublicUrl } from "./lib/toPublicUrl";
+import React, {useMemo} from "react";
+import {Link, useParams} from "react-router-dom";
+import {useProductDetails} from "./hooks/useProductDetails";
+import {useImagePager} from "./hooks/useImagePager";
+import {toPublicUrl} from "./lib/toPublicUrl";
 
 function LabeledRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
