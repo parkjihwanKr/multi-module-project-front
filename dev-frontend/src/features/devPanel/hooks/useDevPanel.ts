@@ -6,7 +6,7 @@ import {
   apiMyInfo,
   apiOrderCreate,
   apiPaymentsMe
-} from "../api/index.ts";
+} from "../api/index";
 
 type StdResp<T = unknown> = {
   ok: boolean;

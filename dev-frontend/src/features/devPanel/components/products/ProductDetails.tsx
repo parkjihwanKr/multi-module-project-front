@@ -1,8 +1,9 @@
 // src/features/product/components/ProductDetails.tsx
-import React, {useEffect, useMemo} from "react";
+import React, { useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useProductDetails } from "./hooks/useProductDetails";
 import { useImagePager } from "./hooks/useImagePager";
+import { toPublicUrl } from "./lib/toPublicUrl";
 
 function LabeledRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -19,15 +20,23 @@ export default function ProductDetails({ id }: { id?: string }) {
   const effectiveId = id ?? params.id;
 
   const { data, loading, error, reload } = useProductDetails(effectiveId);
-  const { allImages, index, prev, next, indicator } = useImagePager(
-      data?.coverImageKey,
-      data?.imageUrls
-  );
 
-  useEffect(() => {
-    console.log("data : ", data);
-  });
+  // 1) 서버가 imageUrls를 주면 우선 사용, 없으면 imageKeyList를 URL로 변환하여 사용
+  const imagesArg = useMemo(() => {
+    if ((data?.imageUrls?.length ?? 0) > 0) return data!.imageUrls!;
+    if ((data?.imageKeyList?.length ?? 0) > 0) {
+      return (data!.imageKeyList!).map((k) => toPublicUrl(k)).filter(Boolean) as string[];
+    }
+    return [];
+  }, [data?.imageUrls, data?.imageKeyList]);
 
+  // 2) 커버는 coverImageUrl 우선, 없으면 coverImageKey를 변환
+  const coverArg = data?.coverImageUrl ?? toPublicUrl(data?.coverImageKey);
+
+  // 3) 커버 + 리스트 → 중복 제거하여 캐러셀에 공급
+  const { allImages, index, prev, next, indicator } = useImagePager(coverArg, imagesArg);
+
+  // 4) 가격 포맷팅
   const priceText = useMemo(
       () =>
           typeof data?.price === "number" && !Number.isNaN(data.price)
@@ -36,10 +45,20 @@ export default function ProductDetails({ id }: { id?: string }) {
       [data?.price]
   );
 
+  // 5) 증명서 URL 목록(없으면 key→URL 변환)
+  const certificateUrls = useMemo(() => {
+    if ((data?.certificateUrls?.length ?? 0) > 0) return data!.certificateUrls!;
+    if ((data?.certificateKeyList?.length ?? 0) > 0) {
+      return (data!.certificateKeyList!).map((k) => toPublicUrl(k)).filter(Boolean) as string[];
+    }
+    return [];
+  }, [data?.certificateUrls, data?.certificateKeyList]);
+
   const PANEL_HEIGHT = 356;
 
   return (
       <div className="max-w-6xl mx-auto p-4">
+        {/* 제목/업데이트 시각 */}
         <div className="mb-4">
           <h1 className="text-2xl font-bold text-center">
             {data?.name ?? (loading ? "로딩 중..." : error ? "상품을 찾을 수 없음" : "상품")}
@@ -99,21 +118,6 @@ export default function ProductDetails({ id }: { id?: string }) {
               </div>
               <LabeledRow label="가격">{priceText}</LabeledRow>
               <LabeledRow label="수량">{data?.quantity ?? "—"}</LabeledRow>
-
-              {/* 추후 반응/댓글 API 연동 시 사용
-            <div className="flex gap-2 pt-2">
-              ...
-            </div>
-            */}
-
-              <div className="mt-auto flex gap-2">
-                <button className="flex-1 px-3 py-2 border rounded hover:shadow" onClick={reload}>
-                  새로고침
-                </button>
-                <Link to="/products" className="flex-1">
-                  <div className="w-full px-3 py-2 border rounded text-center hover:shadow">목록</div>
-                </Link>
-              </div>
             </div>
           </div>
         </div>
@@ -126,12 +130,26 @@ export default function ProductDetails({ id }: { id?: string }) {
           </div>
         </div>
 
+        {/* Certificates */}
+        {certificateUrls.length > 0 && (
+            <div className="mt-6">
+              <h2 className="text-lg font-semibold mb-2">증명서</h2>
+              <ul className="list-disc pl-6 space-y-1 text-sm">
+                {certificateUrls.map((u, i) => (
+                    <li key={i}>
+                      <a className="underline hover:opacity-80" href={u} target="_blank" rel="noreferrer">
+                        증명서 {i + 1}
+                      </a>
+                    </li>
+                ))}
+              </ul>
+            </div>
+        )}
+
         {/* Comments (placeholder) */}
         <div className="mt-6">
           <h2 className="text-lg font-semibold mb-2">댓글</h2>
-          <div className="border rounded-xl p-3">
-            {/* 향후 댓글 컴포넌트 삽입 */}
-          </div>
+          <div className="border rounded-xl p-3">{/* 향후 댓글 컴포넌트 삽입 */}</div>
         </div>
 
         {/* 에러 배너 */}

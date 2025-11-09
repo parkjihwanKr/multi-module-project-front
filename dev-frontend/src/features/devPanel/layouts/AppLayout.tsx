@@ -1,7 +1,7 @@
 // src/layouts/AppLayout.tsx
 import type {ReactNode} from "react";
-import {useDevPanel} from "../hooks/useDevPanel.ts";
-import LoginModal from "@/features/devPanel/components/auth/LoginModal.tsx";
+import {useDevPanel} from "../hooks/useDevPanel";
+import LoginModal from "../../devPanel/components/auth/LoginModal.tsx";
 
 type Props = { header?: ReactNode; footer?: ReactNode; children: ReactNode };
 
