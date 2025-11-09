@@ -1,5 +1,5 @@
 // src/features/product/components/ProductDetails.tsx
-import React, { useMemo } from "react";
+import React, {useEffect, useMemo} from "react";
 import { Link, useParams } from "react-router-dom";
 import { useProductDetails } from "./hooks/useProductDetails";
 import { useImagePager } from "./hooks/useImagePager";
@@ -20,9 +20,13 @@ export default function ProductDetails({ id }: { id?: string }) {
 
   const { data, loading, error, reload } = useProductDetails(effectiveId);
   const { allImages, index, prev, next, indicator } = useImagePager(
-      data?.coverImageUrl,
+      data?.coverImageKey,
       data?.imageUrls
   );
+
+  useEffect(() => {
+    console.log("data : ", data);
+  });
 
   const priceText = useMemo(
       () =>
