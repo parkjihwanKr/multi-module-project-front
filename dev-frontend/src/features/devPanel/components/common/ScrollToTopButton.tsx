@@ -14,15 +14,15 @@ type Props = {
 };
 
 export default function ScrollToTopButton({
-                                            threshold = 200,
-                                            targetId,
-                                            label = "맨 위로",
-                                            className = "",
-                                            right = 24,
-                                            bottom = 24,
-                                            children,
-                                            variant = "default",
-                                          }: Props) {
+  threshold = 200,
+  targetId,
+  label = "맨 위로",
+  className = "",
+  right = 24,
+  bottom = 24,
+  children,
+  variant = "default",
+}: Props) {
   const { visible, scrollToTop } = useScrollTop({ threshold, targetId });
   if (!visible) return null;
 

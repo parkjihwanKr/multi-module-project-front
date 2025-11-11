@@ -21,17 +21,17 @@ type Props = {
 };
 
 export default function DevPanelMain({
-                                       loading,
-                                       output,
-                                       onMyInfo,
-                                       onCreateProduct,
-                                       onListMyProducts,
-                                       onListProducts,
-                                       onProductDetail,
-                                       onOrderOne,
-                                       onOrderHundred,
-                                       onListPayments
-                                     }: Props) {
+   loading,
+   output,
+   onMyInfo,
+   onCreateProduct,
+   onListMyProducts,
+   onListProducts,
+   onProductDetail,
+   onOrderOne,
+   onOrderHundred,
+   onListPayments
+}: Props) {
   const [openMyInfoModal, setOpenMyInfoModal] = useState(false);
   const [openRoleModal, setOpenRoleModal] = useState(false);
   const [openCreateProductModal, setOpenCreateProductModal] = useState(false);

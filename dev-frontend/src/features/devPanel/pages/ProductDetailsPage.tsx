@@ -1,9 +1,10 @@
 import {useParams} from "react-router-dom";
-import ProductDetails from "../../devPanel/components/products/ProductDetails.tsx";
-import Header from "../../devPanel/common/Header.tsx";
-import Footer from "../../devPanel/common/Footer.tsx";
-import AppLayout from "../../devPanel/layouts/AppLayout.tsx";
-import {useDevPanel} from "@/features/devPanel/hooks/useDevPanel.ts";
+import ProductDetails from "../../devPanel/components/products/ProductDetails";
+import Header from "../../devPanel/common/Header";
+import Footer from "../../devPanel/common/Footer";
+import AppLayout from "../../devPanel/layouts/AppLayout";
+import {useDevPanel} from "../../devPanel/hooks/useDevPanel";
+import ScrollToTopButton from "../../devPanel/components/common/ScrollToTopButton";
 
 export default function ProductDetailsPage() {
   const { onLogin, onLogout } = useDevPanel();
@@ -14,6 +15,7 @@ export default function ProductDetailsPage() {
         <ProductDetails
             id={id}
         />
+        <ScrollToTopButton threshold={200} />
       </AppLayout>
   );
 }

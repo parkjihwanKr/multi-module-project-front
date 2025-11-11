@@ -1,15 +1,45 @@
 // src/features/product/components/ProductDetails.tsx
 import React, {useEffect, useMemo} from "react";
-import { Link, useParams } from "react-router-dom";
-import { useProductDetails } from "./hooks/useProductDetails";
-import { useImagePager } from "./hooks/useImagePager";
-import { toPublicUrl } from "./lib/toPublicUrl";
-import { statusToLabel } from "./constants/status";
-import Header from "../../../devPanel/common/Header";
-import Footer from "../../../devPanel/common/Footer";
-import {useDevPanel} from "../../../devPanel/hooks/useDevPanel";
-import AppLayout from "../../../devPanel/layouts/AppLayout";
+import {Link, useParams} from "react-router-dom";
+import {useProductDetails} from "./hooks/useProductDetails";
+import {useImagePager} from "./hooks/useImagePager";
+import {statusToLabel} from "./constants/status";
 import {useMeStore} from "../../store/meStore.ts";
+
+// === 이미지 URL 정규화 유틸 (이 파일 내부에서 보강) =======================
+// - 절대 URL 이더라도 dev.baegobiseu.com / *.cloudfront.net / cdn.* 면 /public/ 제거
+// - 키(public/...)면 base 붙여서 /users/... 로 전환
+function normalizeCdnUrl(input?: string | null): string | null {
+  if (!input) return null;
+
+  const base =
+      (import.meta as any)?.env?.VITE_PUBLIC_ASSET_BASE?.trim() ||
+      "https://dev.baegobiseu.com";
+
+  const isCdnHost = (h: string) =>
+      /(^|\.)baegobiseu\.com$/i.test(h) ||
+      /cloudfront\.net$/i.test(h) ||
+      /^cdn\./i.test(h);
+
+  // 절대 URL인 경우
+  if (/^https?:\/\//i.test(input)) {
+    try {
+      const url = new URL(input);
+      if (isCdnHost(url.hostname)) {
+        url.pathname = url.pathname.replace(/^\/+public\//, "/");
+      }
+      return url.toString();
+    } catch {
+      // URL 파싱 실패 시 그대로 반환
+      return input;
+    }
+  }
+
+  // 키 문자열인 경우 (앞 슬래시 제거 → public/ 제거 → base 부착)
+  let key = String(input).replace(/^\/+/, "");
+  if (key.startsWith("public/")) key = key.replace(/^public\//, "");
+  return `${base}/${key}`;
+}
 
 function LabeledRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -23,36 +53,50 @@ function LabeledRow({ label, children }: { label: string; children: React.ReactN
 export default function ProductDetails({ id }: { id?: string }) {
   const params = useParams();
   const effectiveId = id ?? params.id;
-  const { onLogin, onLogout } = useDevPanel();
   const { data, loading, error, reload } = useProductDetails(effectiveId);
 
   // me 로드 (비어 있을 때만 1회)
   const { me, refreshMe } = useMeStore();
   useEffect(() => {
     if (!me) refreshMe().catch(() => void 0);
+    // 로깅 테스트
+    console.log("me", me);
+    console.log("product", data);
   }, [me, refreshMe]);
 
-  // 소유자/표시가능 여부 계산 (렌더 단계에서!)
-  const isOwner = !!(me?.sub && data?.ownerSub && me.sub === data.ownerSub);
+  // 소유자/표시가능 여부 계산 (렌더 단계에서)
+  const ownerNickname
+      = (data as any)?.ownerNickname ?? (data as any)?.ownerNickname;
+  const isOwner = (me?.nickname === ownerNickname);
   const canSeeCertificates = isOwner || !!data?.certVisibility;
 
   // cover 이미지
   const coverArg = useMemo(() => {
-    return toPublicUrl(data?.coverImageUrl ?? data?.coverImageKey ?? null);
+    return normalizeCdnUrl(data?.coverImageUrl ?? data?.coverImageKey ?? null);
   }, [data?.coverImageUrl, data?.coverImageKey]);
 
   // 상세 이미지들
   const imagesArg = useMemo(() => {
-    const urls = (data?.imageUrls ?? []).map((u) => toPublicUrl(u)).filter(Boolean) as string[];
+    const urls = (data?.imageUrls ?? [])
+    .map((u) => normalizeCdnUrl(u))
+    .filter(Boolean) as string[];
     if (urls.length > 0) return urls;
-    return (data?.imageKeyList ?? []).map((k) => toPublicUrl(k)).filter(Boolean) as string[];
+
+    return (data?.imageKeyList ?? [])
+    .map((k) => normalizeCdnUrl(k))
+    .filter(Boolean) as string[];
   }, [data?.imageUrls, data?.imageKeyList]);
 
   // 증명서
   const certificateUrls = useMemo(() => {
-    const urls = (data?.certificateUrls ?? []).map((u) => toPublicUrl(u)).filter(Boolean) as string[];
+    const urls = (data?.certificateUrls ?? [])
+    .map((u) => normalizeCdnUrl(u))
+    .filter(Boolean) as string[];
     if (urls.length > 0) return urls;
-    return (data?.certificateKeyList ?? []).map((k) => toPublicUrl(k)).filter(Boolean) as string[];
+
+    return (data?.certificateKeyList ?? [])
+    .map((k) => normalizeCdnUrl(k))
+    .filter(Boolean) as string[];
   }, [data?.certificateUrls, data?.certificateKeyList]);
 
   const { allImages, index, prev, next, indicator } = useImagePager(coverArg, imagesArg);
@@ -69,8 +113,8 @@ export default function ProductDetails({ id }: { id?: string }) {
   const PANEL_HEIGHT = 356;
 
   return (
-      <AppLayout header={<Header onLogin={onLogin} onLogout={onLogout} />} footer={<Footer />}>
-        <div className="max-w-6xl mx-auto p-4">
+      <>
+        <div className="relative min-h-screen overflow-y-auto">
           <div className="mb-4">
             <h1 className="text-2xl font-bold text-center">
               {data?.name ?? (loading ? "로딩 중..." : error ? "상품을 찾을 수 없음" : "상품")}
@@ -84,10 +128,10 @@ export default function ProductDetails({ id }: { id?: string }) {
             <div className="md:col-span-7">
               <div
                   className="relative w-full border rounded-lg overflow-hidden bg-black/5"
-                  style={{ height: PANEL_HEIGHT }}
+                  style={{height: PANEL_HEIGHT}}
               >
                 {loading ? (
-                    <div className="w-full h-full animate-pulse" />
+                    <div className="w-full h-full animate-pulse"/>
                 ) : allImages.length > 0 ? (
                     <>
                       <img
@@ -109,7 +153,8 @@ export default function ProductDetails({ id }: { id?: string }) {
                       >
                         {">"}
                       </button>
-                      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 text-xs bg-black/50 text-white px-2 py-1 rounded">
+                      <div
+                          className="absolute bottom-2 left-1/2 -translate-x-1/2 text-xs bg-black/50 text-white px-2 py-1 rounded">
                         {indicator}
                       </div>
                     </>
@@ -122,7 +167,8 @@ export default function ProductDetails({ id }: { id?: string }) {
             </div>
 
             <div className="md:col-span-5">
-              <div className="border rounded-xl p-3 flex flex-col gap-2" style={{ height: PANEL_HEIGHT }}>
+              <div className="border rounded-xl p-3 flex flex-col gap-2"
+                   style={{height: PANEL_HEIGHT}}>
                 <LabeledRow label="상태">{statusText}</LabeledRow>
                 <LabeledRow label="가격">{priceText}</LabeledRow>
                 <LabeledRow label="수량">{data?.quantity ?? "—"}</LabeledRow>
@@ -132,7 +178,8 @@ export default function ProductDetails({ id }: { id?: string }) {
                     새로고침
                   </button>
                   <Link to="/products" className="flex-1">
-                    <div className="w-full px-3 py-2 border rounded text-center hover:shadow">목록</div>
+                    <div className="w-full px-3 py-2 border rounded text-center hover:shadow">목록
+                    </div>
                   </Link>
                 </div>
               </div>
@@ -159,7 +206,8 @@ export default function ProductDetails({ id }: { id?: string }) {
                 <ul className="list-disc pl-6 space-y-1 text-sm">
                   {certificateUrls.map((u, i) => (
                       <li key={i}>
-                        <a className="underline hover:opacity-80" href={u} target="_blank" rel="noreferrer">
+                        <a className="underline hover:opacity-80" href={u} target="_blank"
+                           rel="noreferrer">
                           증명서 {i + 1}
                         </a>
                       </li>
@@ -169,7 +217,8 @@ export default function ProductDetails({ id }: { id?: string }) {
           )}
 
           {!loading && error && (
-              <div className="mt-6 border border-red-300 bg-red-50 text-red-700 rounded-xl p-3 text-sm">
+              <div
+                  className="mt-6 border border-red-300 bg-red-50 text-red-700 rounded-xl p-3 text-sm">
                 상세 정보를 불러오지 못했습니다.
                 <div className="mt-2 flex gap-2">
                   <button className="px-3 py-1 border rounded" onClick={reload}>
@@ -182,6 +231,6 @@ export default function ProductDetails({ id }: { id?: string }) {
               </div>
           )}
         </div>
-      </AppLayout>
+      </>
   );
 }

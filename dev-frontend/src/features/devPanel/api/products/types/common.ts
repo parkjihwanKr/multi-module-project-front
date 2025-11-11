@@ -21,5 +21,5 @@ export type ProductDetailsData = {
   createdAt?: number;
   updatedAt?: number;
   certVisibility?: boolean;
-  ownerSub?: string;
+  ownerNickname?: string;
 };
