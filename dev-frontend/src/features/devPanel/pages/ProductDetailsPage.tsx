@@ -11,11 +11,11 @@ export default function ProductDetailsPage() {
   const { id } = useParams<{ id: string }>();
   return (
       <AppLayout header={
-        <Header onLogin={onLogin} onLogout={onLogout} />} footer={<Footer />}>
-        <ProductDetails
-            id={id}
-        />
-        <ScrollToTopButton threshold={200} />
+        <Header onLogin={onLogin} onLogout={onLogout}/>} footer={<Footer/>}>
+        <div className="max-w-6xl mx-auto px-6 pt-24 md:pt-28 pb-16">
+          <ProductDetails id={id}/>
+        </div>
+        <ScrollToTopButton threshold={200}/>
       </AppLayout>
   );
 }

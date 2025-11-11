@@ -12,7 +12,9 @@ export default function AppLayout({ header, footer, children }: Props) {
   return (
       <div className="min-h-screen grid grid-rows-[auto_1fr_auto] bg-[#222222] text-white">
         <header className="relative min-h-0">{header}</header>
-        <main>{children}</main>
+        <main className="flex flex-col overflow-y-auto">
+          {children}
+        </main>
         <footer className="min-h-0">{footer}</footer>
         <LoginModal
             open={loginOpen}

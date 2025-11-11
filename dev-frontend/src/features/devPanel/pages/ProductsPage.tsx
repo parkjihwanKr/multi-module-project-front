@@ -52,9 +52,9 @@ export default function ProductsPage(props: Props) {
 
   return (
       <AppLayout header={<Header onLogin={onLogin} onLogout={onLogout} />} footer={<Footer />}>
-        <div className="px-6 pt-24 md:pt-28 pb-16">
+        <div className="px-6 pt-12 md:pt-28 pb-16">
           {/* 제목 + 우측 권한 메뉴 (유지) */}
-          <div className="mb-8 relative">
+          <div className="mb-6 relative">
             <div className="absolute right-0 top-1/2 -translate-y-1/2">
               <RoleActionMenu
                   enabled={canManage}

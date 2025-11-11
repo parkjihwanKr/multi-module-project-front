@@ -53,7 +53,8 @@ function LabeledRow({ label, children }: { label: string; children: React.ReactN
 export default function ProductDetails({ id }: { id?: string }) {
   const params = useParams();
   const effectiveId = id ?? params.id;
-  const { data, loading, error, reload } = useProductDetails(effectiveId);
+  const { data, loading, error, reload }
+      = useProductDetails(effectiveId);
 
   // me 로드 (비어 있을 때만 1회)
   const { me, refreshMe } = useMeStore();

@@ -97,9 +97,7 @@ export async function apiGetProductDetails(
     const resp = await fetch(url, {
       method: METHOD.get,
       credentials: "omit",
-      headers: {
-        Accept: "application/json",
-        ...authHeaders() },
+      headers: { Accept: "application/json", ...authHeaders() },
       mode: "cors",
     });
 
@@ -107,12 +105,43 @@ export async function apiGetProductDetails(
       const msg = await resp.text().catch(() => resp.statusText);
       return { ok: false, error: msg || `HTTP ${resp.status}` };
     }
+
     const json = await resp.json();
 
-    const toPublicUrl = (key?: string | null) =>
-        key ? `https://dev.baegobiseu.com/${key}` : null;
+    // 1) json.ok가 거짓이면 에러로 반환
+    if (typeof json?.ok === "boolean" && json.ok === false) {
+      return { ok: false, error: json?.message || "Server returned ok: false" };
+    }
 
-    const it = json?.item ?? json;
+    // 2) 어떤 형태든 안전하게 아이템 본문 추출: item → data → 루트
+    const it = json?.item ?? json?.data ?? json;
+
+    // 3) CDN URL 생성 시 /public/ 접두어 제거 (CF가 Origin Path=public/인 케이스 대응)
+    const cdnBase =
+        (import.meta as any)?.env?.VITE_PUBLIC_ASSET_BASE?.trim() ||
+        "https://dev.baegobiseu.com";
+
+    const toPublicUrl = (key?: string | null) => {
+      if (!key) return null;
+      if (/^https?:\/\//i.test(key)) {
+        try {
+          const u = new URL(key);
+          // CDN/앱 도메인이면 /public/ 제거
+          const isCdn =
+              /(^|\.)baegobiseu\.com$/i.test(u.hostname) ||
+              /cloudfront\.net$/i.test(u.hostname) ||
+              /^cdn\./i.test(u.hostname);
+          if (isCdn) u.pathname = u.pathname.replace(/^\/+public\//, "/");
+          return u.toString();
+        } catch {
+          return key;
+        }
+      }
+      // 키 문자열이면 /public/ 제거 후 CDN base 부착
+      const norm = String(key).replace(/^\/+/, "").replace(/^public\//, "");
+      return `${cdnBase}/${norm}`;
+    };
+
     const data: ProductDetailsData = {
       id: it.id,
       name: it.name,
@@ -120,19 +149,27 @@ export async function apiGetProductDetails(
       price: it.price ?? null,
       quantity: it.quantity ?? null,
       status: it.status ?? null,
+
       coverImageKey: it.coverImageKey ?? null,
       imageKeyList: it.imageKeyList ?? [],
       certificateKeyList: it.certificateKeyList ?? [],
+
       coverImageUrl: toPublicUrl(it.coverImageKey ?? null),
-      imageUrls: (it.imageKeyList ?? [])
-      .map((k: string) => toPublicUrl(k)!)
-      .filter(Boolean),
-      certificateUrls: (it.certificateKeyList ?? [])
-      .map((k: string) => toPublicUrl(k)!)
-      .filter(Boolean),
+      imageUrls: (it.imageKeyList ?? []).map((k: string) => toPublicUrl(k)!).filter(Boolean),
+      certificateUrls: (it.certificateKeyList ?? []).map((k: string) => toPublicUrl(k)!).filter(Boolean),
+
       createdAt: it.createdAt,
       updatedAt: it.updatedAt,
+
+      // 응답에 있으면 받아 두기 (UI 분기 안정화)
+      certVisibility: it.certVisibility ?? json?.certVisibility ?? undefined,
+      ownerNickname: it.ownerNickname ?? json?.ownerNickname ?? undefined,
     };
+
+    // 4) 필수키 검증(선택): id 없으면 실패로 간주
+    if (!data.id) {
+      return { ok: false, error: "Invalid response: missing product id" };
+    }
 
     return { ok: true, data };
   } catch (e: any) {
