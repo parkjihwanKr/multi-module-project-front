@@ -33,7 +33,7 @@ export default function ProductDetails({ id }: { id?: string }) {
   }, [me, refreshMe]);
 
   // 소유자/표시가능 여부 계산 (렌더 단계에서!)
-  const isOwner = !!(me?.sub && data?.userSub && me.sub === data.userSub);
+  const isOwner = !!(me?.sub && data?.ownerSub && me.sub === data.ownerSub);
   const canSeeCertificates = isOwner || !!data?.certVisibility;
 
   // cover 이미지
