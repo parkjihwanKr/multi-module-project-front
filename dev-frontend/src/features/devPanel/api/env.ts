@@ -17,6 +17,7 @@ export const ENDPOINTS = {
   orders: "v1/orders",
   payments: "v1/payments",
   callback: "https://api.dev.baegobiseu.com/v1/auth/callback",
+  cdn: "https://cdn.dev.baegobiseu.com",
 };
 
 export const COOKIE_DOMAIN = ".baegobiseu.com";

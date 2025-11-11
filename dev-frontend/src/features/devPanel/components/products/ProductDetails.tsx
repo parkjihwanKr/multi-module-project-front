@@ -5,9 +5,10 @@ import { useProductDetails } from "./hooks/useProductDetails";
 import { useImagePager } from "./hooks/useImagePager";
 import { toPublicUrl } from "./lib/toPublicUrl";
 import { statusToLabel } from "./constants/status";
-import Header from "@/features/devPanel/common/Header.tsx";
-import Footer from "@/features/devPanel/common/Footer.tsx";
-import {useDevPanel} from "@/features/devPanel/hooks/useDevPanel.ts";
+import Header from "../../../devPanel/common/Header";
+import Footer from "../../../devPanel/common/Footer";
+import {useDevPanel} from "../../../devPanel/hooks/useDevPanel";
+import AppLayout from "../../../devPanel/layouts/AppLayout";
 
 function LabeledRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -25,15 +26,28 @@ export default function ProductDetails({ id }: { id?: string }) {
   const { data, loading, error, reload }
       = useProductDetails(effectiveId);
 
+  // cover 이미지
+  const coverArg = useMemo(() => {
+    // 서버가 절대 URL을 주면 그대로, 키면 toPublicUrl
+    return toPublicUrl(data?.coverImageUrl ?? data?.coverImageKey ?? null);
+  }, [data?.coverImageUrl, data?.coverImageKey]);
+
+  // 상세 이미지들
   const imagesArg = useMemo(() => {
-    if ((data?.imageUrls?.length ?? 0) > 0) return data!.imageUrls!;
-    if ((data?.imageKeyList?.length ?? 0) > 0) {
-      return data!.imageKeyList!.map((k) => toPublicUrl(k)).filter(Boolean) as string[];
-    }
-    return [];
+    const urls = (data?.imageUrls ?? []).map((u) => toPublicUrl(u)).filter(Boolean) as string[];
+    if (urls.length > 0) return urls;
+
+    return (data?.imageKeyList ?? []).map((k) => toPublicUrl(k)).filter(Boolean) as string[];
   }, [data?.imageUrls, data?.imageKeyList]);
 
-  const coverArg = data?.coverImageUrl ?? toPublicUrl(data?.coverImageKey);
+  // 증명서
+  const certificateUrls = useMemo(() => {
+    const urls = (data?.certificateUrls ?? []).map((u) => toPublicUrl(u)).filter(Boolean) as string[];
+    if (urls.length > 0) return urls;
+
+    return (data?.certificateKeyList ?? []).map((k) => toPublicUrl(k)).filter(Boolean) as string[];
+  }, [data?.certificateUrls, data?.certificateKeyList]);
+
   const { allImages, index, prev, next, indicator }
       = useImagePager(coverArg, imagesArg);
 
@@ -44,14 +58,6 @@ export default function ProductDetails({ id }: { id?: string }) {
               : "—",
       [data?.price]
   );
-
-  const certificateUrls = useMemo(() => {
-    if ((data?.certificateUrls?.length ?? 0) > 0) return data!.certificateUrls!;
-    if ((data?.certificateKeyList?.length ?? 0) > 0) {
-      return data!.certificateKeyList!.map((k) => toPublicUrl(k)).filter(Boolean) as string[];
-    }
-    return [];
-  }, [data?.certificateUrls, data?.certificateKeyList]);
 
   const statusText = useMemo(() => statusToLabel(data?.status), [data?.status]);
 

@@ -1,6 +1,5 @@
-// src/features/product/components/ProductCards.tsx
-import React from "react";
-import {statusBadgeClass, statusToLabel} from "./constants/status";
+import { statusBadgeClass, statusToLabel } from "./constants/status";
+import { toPublicUrl } from "./lib/toPublicUrl";
 
 type Props = {
   items: Array<{
@@ -22,6 +21,7 @@ export default function ProductCards({ items, onItemClick, canManage }: Props) {
         {items.map((p) => {
           const isPlaceholder =
               typeof p.id === "string" && p.id.startsWith("__placeholder__");
+
           const priceText =
               typeof p.price === "number"
                   ? `${p.price?.toLocaleString?.() ?? p.price} 원`
@@ -29,8 +29,9 @@ export default function ProductCards({ items, onItemClick, canManage }: Props) {
           const qtyText = p?.quantity != null ? String(p.quantity) : "알 수 없음";
           const altText = p?.name ? String(p.name) : "상품 이미지";
 
-          // 상태 라벨 변환
           const statusText = statusToLabel(p.status);
+
+          const imageUrl = toPublicUrl(p.image ?? null);
 
           return (
               <div
@@ -42,16 +43,16 @@ export default function ProductCards({ items, onItemClick, canManage }: Props) {
                   onClick={() => !isPlaceholder && onItemClick?.(p.id)}
                   aria-disabled={isPlaceholder}
               >
-                {p.image ? (
+                {imageUrl ? (
                     <img
-                        src={p.image}
+                        src={imageUrl}
                         alt={altText}
                         className="w-full h-32 object-cover rounded-md"
                     />
                 ) : (
                     <div
                         className="w-full h-32 rounded-md border flex
-                              items-center justify-center text-xs text-gray-500"
+                      items-center justify-center text-xs text-gray-500"
                     >
                       아직 상품 준비 중입니다.
                     </div>
