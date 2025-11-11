@@ -7,6 +7,7 @@ export type Me = {
   address: string;
   role: string;
   ver: number;
+  sub: string;
 };
 
 export type ApiResult<T> = {

@@ -20,4 +20,6 @@ export type ProductDetailsData = {
   certificateKeyList?: string[];
   createdAt?: number;
   updatedAt?: number;
+  certVisibility?: boolean;
+  userSub: string;
 };

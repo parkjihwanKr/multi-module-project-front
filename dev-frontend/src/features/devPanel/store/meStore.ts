@@ -3,7 +3,8 @@ import {apiMyInfo} from "../api/users/users.ts";
 
 export type Me = {
   id?: string; nickname?:string; name?:string;
-  address?: string; phoneNumber?: string; ver: number; role?: string;};
+  address?: string; phoneNumber?: string;
+  ver: number; role?: string; sub?: string};
 
 type MeState = {
   me: Me | null;
