@@ -71,7 +71,7 @@ export default function ProductCards({ items, onItemClick, canManage }: Props) {
                         <span>상태</span>
                         <span
                             className={[
-                              "px-2 py-0.5 border rounded text-xs font-medium",
+                              "px-2 py-0.5 border rounded text-xs font-bold",
                               statusBadgeClass(p.status),
                             ].join(" ")}
                             title={p.status || ""}

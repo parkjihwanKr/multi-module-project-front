@@ -1,11 +1,11 @@
 // src/features/product/components/products/ProductDetails.tsx
-import { useEffect, useMemo } from "react";
-import { Link, useParams } from "react-router-dom";
-import { useProductDetails } from "./hooks/useProductDetails";
-import { useImagePager } from "./hooks/useImagePager";
-import { statusToLabel } from "./constants/status";
-import { useMeStore } from "../../store/meStore.ts";
-import { normalizeCdnUrl } from "./utils/normalizeCdnUrl";
+import {useEffect, useMemo} from "react";
+import {Link, useParams} from "react-router-dom";
+import {useProductDetails} from "./hooks/useProductDetails";
+import {useImagePager} from "./hooks/useImagePager";
+import {statusToLabel} from "./constants/status";
+import {useMeStore} from "../../store/meStore.ts";
+import {normalizeCdnUrl} from "./utils/normalizeCdnUrl";
 import MediaPanel from "./components/MediaPanel";
 import DetailsSidebar from "./components/DetailsSidebar";
 import CertificateSection from "./components/CertificateSection";
@@ -14,7 +14,7 @@ export default function ProductDetails({ id }: { id?: string }) {
   const params = useParams();
   const effectiveId = id ?? params.id;
 
-  const { data, loading, error} = useProductDetails(effectiveId);
+  const { data, loading, error } = useProductDetails(effectiveId);
 
   const { me, refreshMe } = useMeStore();
   useEffect(() => {
@@ -54,22 +54,16 @@ export default function ProductDetails({ id }: { id?: string }) {
       imagesArg
   );
 
-  const priceText = useMemo(
-      () =>
-          typeof data?.price === "number" && !Number.isNaN(data.price)
-              ? `${data!.price!.toLocaleString()} 원`
-              : "—",
-      [data?.price]
-  );
   const statusText = useMemo(() => statusToLabel(data?.status), [data?.status]);
 
-  const PANEL_HEIGHT = 500; // 살짝 키워서 넓어진 폭에 비율 맞춤
+  // 넓어진 레이아웃에 맞춰 패널 높이 상향
+  const PANEL_HEIGHT = 520;
 
   return (
       <section className="relative min-h-screen overflow-y-auto">
-        {/* 상단 타이틀 영역: 넓은 컨테이너 */}
-        <div className="mx-auto max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12">
-          <div className="mb-6">
+        {/* 상단 타이틀 */}
+        <div className="mx-auto w-full max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12">
+          <div className="mb-4">
             <h1 className="text-2xl md:text-3xl font-bold text-center">
               {data?.name ?? (loading ? "로딩 중..." : error ? "상품을 찾을 수 없음" : "상품")}
             </h1>
@@ -79,11 +73,11 @@ export default function ProductDetails({ id }: { id?: string }) {
           </div>
         </div>
 
-        {/* 본문 그리드: 넓은 컨테이너 + 여유 gap */}
-        <div className="mx-auto max-w-[1600px] 2xl:max-w-[1800px] px-8">
+        {/* 본문 그리드: 컨테이너 폭 확장 */}
+        <div className="mx-auto w-full max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            {/* 좌측: 이미지 패널 (넓은 화면에서 8/12 차지) */}
-            <div className="lg:col-span-8">
+            {/* 좌: 이미지 (넓은 화면에선 9/10 칼럼) */}
+            <div className="lg:col-span-8 xl:col-span-9 2xl:col-span-10">
               <MediaPanel
                   height={PANEL_HEIGHT}
                   images={allImages}
@@ -96,37 +90,39 @@ export default function ProductDetails({ id }: { id?: string }) {
               />
             </div>
 
-            {/* 우측: 상세 사이드바 (4/12) */}
-            <DetailsSidebar
-                height={PANEL_HEIGHT}
-                statusText={statusText}
-                unitPrice={data?.price ?? null}
-                stock={data?.quantity ?? null}
-                priceText={priceText}           // 선택: 예전 포맷 텍스트를 별도로 보여주고 싶다면 유지
-                extraActions={
-                  <div className="mt-2 flex gap-2">
-                    <Link to="/products" className="px-3 py-1 border rounded">
-                      뒤로
-                    </Link>
-                    <Link to="/products" className="px-3 py-1 border rounded">
-                      주문
-                    </Link>
-                  </div>
-                }
-            />
+            {/* 우: 사이드바 (3/2 칼럼) */}
+            <div className="lg:col-span-4 xl:col-span-3 2xl:col-span-2">
+              <DetailsSidebar
+                  height={PANEL_HEIGHT}
+                  statusText={statusText}
+                  unitPrice={data?.price ?? null}
+                  stock={data?.quantity ?? null}
+                  extraActions={
+                    // 오른쪽 정렬 유지
+                    <div className="mt-2 flex gap-2 justify-end">
+                      <Link to="/products" className="px-3 py-1 border rounded">
+                        뒤로
+                      </Link>
+                      <Link to="/products" className="px-3 py-1 border rounded">
+                        주문
+                      </Link>
+                    </div>
+                  }
+              />
+            </div>
           </div>
         </div>
 
-        {/* 설명: 동일한 넓은 컨테이너 */}
-        <div className="mx-auto max-w-[1600px] 2xl:max-w-[1800px] px-8 mt-8">
+        {/* 설명: 동일한 확장 컨테이너 사용 */}
+        <div className="mx-auto w-full max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12 mt-8">
           <h2 className="text-lg font-semibold mb-3">설명</h2>
           <div className="border rounded-xl p-4 min-h-24 whitespace-pre-wrap text-sm">
             {loading ? "불러오는 중..." : data?.description || "설명이 없습니다."}
           </div>
         </div>
 
-        {/* 증명서: 동일 컨테이너 */}
-        <div className="mx-auto max-w-[1600px] 2xl:max-w-[1800px] px-8">
+        {/* 증명서: 동일한 컨테이너 */}
+        <div className="mx-auto w-full max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12">
           <CertificateSection
               visible={canSeeCertificates}
               isOwner={isOwner}
@@ -137,7 +133,7 @@ export default function ProductDetails({ id }: { id?: string }) {
 
         {/* 에러: 동일 컨테이너 */}
         {!loading && error && (
-            <div className="mx-auto max-w-[1600px] 2xl:max-w-[1800px] px-8 mt-8 border border-red-300 bg-red-50 text-red-700 rounded-xl p-4 text-sm">
+            <div className="mx-auto w-full max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12 mt-8 border border-red-300 bg-red-50 text-red-700 rounded-xl p-4 text-sm">
               상세 정보를 불러오지 못했습니다.
             </div>
         )}

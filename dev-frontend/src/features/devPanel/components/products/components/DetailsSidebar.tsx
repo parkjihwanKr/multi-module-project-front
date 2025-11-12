@@ -7,22 +7,19 @@ type Props = {
   statusText: string | null | undefined;
   unitPrice: number | null | undefined;
   stock?: number | null;
-  // TODO 쓸지말지 고민
-  priceText?: string;
 
   extraActions?: React.ReactNode;
   onChangeQty?: (qty: number) => void;
 };
 
 export default function DetailsSidebar({
-                                         height,
-                                         statusText,
-                                         unitPrice,
-                                         stock,
-                                         priceText,
-                                         extraActions,
-                                         onChangeQty,
-                                       }: Props) {
+  height,
+  statusText,
+  unitPrice,
+  stock,
+  extraActions,
+  onChangeQty,
+}: Props) {
   const [qty, setQty] = useState<number>(1);
 
   const maxQty = typeof stock === "number" && stock > 0 ? stock : Infinity;
@@ -66,7 +63,7 @@ export default function DetailsSidebar({
 
         {/* 가격 */}
         <LabeledRow label="가격">
-          {typeof unitPrice === "number" ? `${fmt(unitPrice)} 원` : priceText ?? "—"}
+          {typeof unitPrice === "number" ? `${fmt(unitPrice)} 원` : "—"}
         </LabeledRow>
 
         {/* 수량 컨트롤 */}

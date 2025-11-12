@@ -9,10 +9,10 @@ import ScrollToTopButton from "../../devPanel/components/common/ScrollToTopButto
 export default function ProductDetailsPage() {
   const { onLogin, onLogout } = useDevPanel();
   const { id } = useParams<{ id: string }>();
+
   return (
-      <AppLayout header={
-        <Header onLogin={onLogin} onLogout={onLogout}/>} footer={<Footer/>}>
-        <div className="max-w-6xl mx-auto px-6 pt-24 md:pt-28 pb-16">
+      <AppLayout header={<Header onLogin={onLogin} onLogout={onLogout}/>} footer={<Footer/>}>
+        <div className="w-full px-0 pt-12 md:pt-16 pb-12">
           <ProductDetails id={id}/>
         </div>
         <ScrollToTopButton threshold={200}/>
