@@ -97,24 +97,23 @@ export default function ProductDetails({ id }: { id?: string }) {
             </div>
 
             {/* 우측: 상세 사이드바 (4/12) */}
-            <div className="lg:col-span-4 xl:col-span-3 2xl:col-span-2">
-              <DetailsSidebar
-                  height={PANEL_HEIGHT}
-                  statusText={statusText}
-                  priceText={priceText}
-                  quantity={data?.quantity}
-                  extraActions={
-                    <div className="mt-2 flex gap-2">
-                      <Link to="/products" className="px-3 py-1 border rounded">
-                        뒤로
-                      </Link>
-                      <Link to="/products" className="px-3 py-1 border rounded">
-                        주문
-                      </Link>
-                    </div>
-                  }
-              />
-            </div>
+            <DetailsSidebar
+                height={PANEL_HEIGHT}
+                statusText={statusText}
+                unitPrice={data?.price ?? null}
+                stock={data?.quantity ?? null}
+                priceText={priceText}           // 선택: 예전 포맷 텍스트를 별도로 보여주고 싶다면 유지
+                extraActions={
+                  <div className="mt-2 flex gap-2">
+                    <Link to="/products" className="px-3 py-1 border rounded">
+                      뒤로
+                    </Link>
+                    <Link to="/products" className="px-3 py-1 border rounded">
+                      주문
+                    </Link>
+                  </div>
+                }
+            />
           </div>
         </div>
 
