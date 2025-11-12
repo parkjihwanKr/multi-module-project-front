@@ -62,7 +62,6 @@ export default function ProductDetails({ id }: { id?: string }) {
     if (!me) refreshMe().catch(() => void 0);
     // 로깅 테스트
     console.log("me", me);
-    console.log("product", data);
   }, [me, refreshMe]);
 
   // 소유자/표시가능 여부 계산 (렌더 단계에서)

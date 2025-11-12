@@ -58,13 +58,6 @@ export async function apiGetSummarizedProducts(
     return { ok: false, items, total };
   }
 
-  function toPublicUrl(key?: string | null): string | null {
-    if (!key) return null;
-    if (!key.startsWith("public/")) return null;
-    const origin = (import.meta as any).env?.VITE_PUBLIC_ASSET_ORIGIN ?? window.location.origin;
-    return `${origin}/${key}`;
-  }
-
   const rawItems = json?.items ?? json?.data?.items ?? json?.content ?? [];
   const total = json?.total ?? json?.data?.total ?? json?.totalElements ?? undefined;
   const hasMore = json?.hasMore ?? json?.data?.hasMore ?? undefined;
@@ -142,6 +135,9 @@ export async function apiGetProductDetails(
       // 응답에 있으면 받아 두기 (UI 분기 안정화)
       certVisibility: it.certVisibility ?? json?.certVisibility ?? undefined,
       ownerNickname: it.ownerNickname ?? json?.ownerNickname ?? undefined,
+
+      // 존재하면, true, false / 존재하지 않으면, 무조건 false
+      isOwner: it.isOwner ?? false
     };
 
     // 4) 필수키 검증(선택): id 없으면 실패로 간주
