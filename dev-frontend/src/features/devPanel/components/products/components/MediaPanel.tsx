@@ -1,6 +1,4 @@
 // src/features/product/components/products/components/MediaPanel.tsx
-import React from "react";
-
 type Props = {
   height: number;
   images: string[];

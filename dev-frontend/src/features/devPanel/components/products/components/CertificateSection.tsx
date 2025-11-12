@@ -1,6 +1,4 @@
 // src/features/product/components/products/components/CertificateSection.tsx
-import React from "react";
-
 type Props = {
   visible: boolean;        // 전체 섹션 노출 여부(canSeeCertificates)
   isOwner?: boolean;       // 비소유자 안내 문구 분기용

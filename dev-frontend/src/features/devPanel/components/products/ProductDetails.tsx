@@ -1,5 +1,5 @@
 // src/features/product/components/products/ProductDetails.tsx
-import React, { useEffect, useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useProductDetails } from "./hooks/useProductDetails";
 import { useImagePager } from "./hooks/useImagePager";
