@@ -1,6 +1,6 @@
 // src/features/product/components/products/ProductDetails.tsx
 import {useEffect, useMemo} from "react";
-import {Link, useParams} from "react-router-dom";
+import {useNavigate, useParams} from "react-router-dom";
 import {useProductDetails} from "./hooks/useProductDetails";
 import {useImagePager} from "./hooks/useImagePager";
 import {statusToLabel} from "./constants/status";
@@ -12,6 +12,7 @@ import CertificateSection from "./components/CertificateSection";
 
 export default function ProductDetails({ id }: { id?: string }) {
   const params = useParams();
+  const navigate = useNavigate();
   const effectiveId = id ?? params.id;
 
   const { data, loading, error } = useProductDetails(effectiveId);
@@ -94,20 +95,20 @@ export default function ProductDetails({ id }: { id?: string }) {
             <div className="lg:col-span-4 xl:col-span-3 2xl:col-span-2">
               <DetailsSidebar
                   height={PANEL_HEIGHT}
-                  statusText={statusText}
+                  productName={data?.name ?? ""}
+                  statusText={statusText ?? undefined}
+                  ownerNickname={data?.ownerNickname}
                   unitPrice={data?.price ?? null}
                   stock={data?.quantity ?? null}
-                  extraActions={
-                    // 오른쪽 정렬 유지
-                    <div className="mt-2 flex gap-2 justify-end">
-                      <Link to="/products" className="px-3 py-1 border rounded">
-                        뒤로
-                      </Link>
-                      <Link to="/products" className="px-3 py-1 border rounded">
-                        주문
-                      </Link>
-                    </div>
-                  }
+                  isOwner={isOwner}
+                  // TODO : 편집, 삭제 기능 추가
+                  onEdit={() => navigate(`/my-products/edit/${data?.id}`)}
+                  onDelete={() => navigate(`/my-products/delete/${data?.id}`)}
+                  onBack={() => navigate("/products")}
+                  onOrder={(qty) => {
+                    // TODO: 주문 처리 로직
+                    console.log("order", data?.id, qty);
+                  }}
               />
             </div>
           </div>
