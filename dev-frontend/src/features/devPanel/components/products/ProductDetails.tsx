@@ -63,12 +63,12 @@ export default function ProductDetails({ id }: { id?: string }) {
   );
   const statusText = useMemo(() => statusToLabel(data?.status), [data?.status]);
 
-  const PANEL_HEIGHT = 420; // 살짝 키워서 넓어진 폭에 비율 맞춤
+  const PANEL_HEIGHT = 500; // 살짝 키워서 넓어진 폭에 비율 맞춤
 
   return (
       <section className="relative min-h-screen overflow-y-auto">
         {/* 상단 타이틀 영역: 넓은 컨테이너 */}
-        <div className="mx-auto max-w-[1600px] 2xl:max-w-[1800px] px-8">
+        <div className="mx-auto max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12">
           <div className="mb-6">
             <h1 className="text-2xl md:text-3xl font-bold text-center">
               {data?.name ?? (loading ? "로딩 중..." : error ? "상품을 찾을 수 없음" : "상품")}
@@ -81,7 +81,7 @@ export default function ProductDetails({ id }: { id?: string }) {
 
         {/* 본문 그리드: 넓은 컨테이너 + 여유 gap */}
         <div className="mx-auto max-w-[1600px] 2xl:max-w-[1800px] px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             {/* 좌측: 이미지 패널 (넓은 화면에서 8/12 차지) */}
             <div className="lg:col-span-8">
               <MediaPanel
@@ -97,7 +97,7 @@ export default function ProductDetails({ id }: { id?: string }) {
             </div>
 
             {/* 우측: 상세 사이드바 (4/12) */}
-            <div className="lg:col-span-4">
+            <div className="lg:col-span-4 xl:col-span-3 2xl:col-span-2">
               <DetailsSidebar
                   height={PANEL_HEIGHT}
                   statusText={statusText}
