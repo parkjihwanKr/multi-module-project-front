@@ -43,10 +43,5 @@ export function useProductDetails(id?: string) {
     };
   }, [id]);
 
-  const reload = () => {
-    if (!id) return;
-    fetchOnce(id);
-  };
-
-  return { data, loading, error, reload };
+  return { data, loading, error };
 }
