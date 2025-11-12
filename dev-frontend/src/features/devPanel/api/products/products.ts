@@ -9,6 +9,7 @@ import {
   ProductDetailsData,
   SummarizedProductsResp,
 } from "./types/index.ts";
+import {toPublicUrl} from "../../components/products/lib/toPublicUrl";
 
 export async function apiCreateProduct(input: ProductCreateInput) {
   return callJSON(`${ENDPOINTS.products}`, {
@@ -50,6 +51,7 @@ export async function apiGetSummarizedProducts(
   if (!ctype.includes("application/json")) return { ok: false, items: [], total: 0 };
 
   const json = await res.json();
+  console.log("summarized product resp.json : ", json);
   if (!res.ok || json?.ok === false) {
     const items = json?.items ?? json?.data?.items ?? [];
     const total = json?.total ?? json?.data?.total ?? 0;
@@ -79,6 +81,7 @@ export async function apiGetSummarizedProducts(
     image: toPublicUrl(it.coverImageKey),
   }));
 
+  console.log("summarized products items : ",items);
   return {
     ok: true,
     items,
@@ -107,7 +110,7 @@ export async function apiGetProductDetails(
     }
 
     const json = await resp.json();
-
+    console.log("product details resp.json : ",json);
     // 1) json.ok가 거짓이면 에러로 반환
     if (typeof json?.ok === "boolean" && json.ok === false) {
       return { ok: false, error: json?.message || "Server returned ok: false" };
@@ -117,31 +120,6 @@ export async function apiGetProductDetails(
     const it = json?.item ?? json?.data ?? json;
 
     // 3) CDN URL 생성 시 /public/ 접두어 제거 (CF가 Origin Path=public/인 케이스 대응)
-    const cdnBase =
-        (import.meta as any)?.env?.VITE_PUBLIC_ASSET_BASE?.trim() ||
-        "https://dev.baegobiseu.com";
-
-    const toPublicUrl = (key?: string | null) => {
-      if (!key) return null;
-      if (/^https?:\/\//i.test(key)) {
-        try {
-          const u = new URL(key);
-          // CDN/앱 도메인이면 /public/ 제거
-          const isCdn =
-              /(^|\.)baegobiseu\.com$/i.test(u.hostname) ||
-              /cloudfront\.net$/i.test(u.hostname) ||
-              /^cdn\./i.test(u.hostname);
-          if (isCdn) u.pathname = u.pathname.replace(/^\/+public\//, "/");
-          return u.toString();
-        } catch {
-          return key;
-        }
-      }
-      // 키 문자열이면 /public/ 제거 후 CDN base 부착
-      const norm = String(key).replace(/^\/+/, "").replace(/^public\//, "");
-      return `${cdnBase}/${norm}`;
-    };
-
     const data: ProductDetailsData = {
       id: it.id,
       name: it.name,
@@ -170,7 +148,7 @@ export async function apiGetProductDetails(
     if (!data.id) {
       return { ok: false, error: "Invalid response: missing product id" };
     }
-
+    console.log("product details : ", data);
     return { ok: true, data };
   } catch (e: any) {
     return { ok: false, error: e?.message || String(e) };

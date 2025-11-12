@@ -17,11 +17,11 @@ export type ProductDetailsData = {
   id: string;
   name: string;
 
-  // 기본 속성
-  description?: string | null;
-  price?: number | null;
-  quantity?: number | null;
-  status?: string | null;
+  // 필수/기본 속성
+  description: string | null;
+  price: number | null;
+  quantity: number | null;
+  status: string | null;
 
   // 표시용 URL들 (프론트가 바로 <img src> 등에 사용)
   coverImageUrl?: string | null;
@@ -34,6 +34,7 @@ export type ProductDetailsData = {
   certificateKeyList?: string[];   // "private/..." 등
 
   // 서버가 주는 원본 참조(옵션) — 최근 핸들러 응답과 맞춤
+  // 해당 부분은 imageKeyList, certificateKeyList를 통해 접근하는게 좋음.
   imageList?: ProductFileRef[];      // resp.item.imageList
   certificates?: ProductFileRef[];   // resp.item.certificates
 

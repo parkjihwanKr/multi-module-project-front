@@ -11,6 +11,7 @@ export function useProductDetails(id?: string) {
     setLoading(true);
     setError(null);
     const res = await apiGetProductDetails(validId);
+    console.log(res);
     if (!res.ok) {
       setError(res.error ?? "불러오기 실패");
       setData(null);
