@@ -1,0 +1,1 @@
+export const PRODUCT_PANEL_HEIGHT = 520;

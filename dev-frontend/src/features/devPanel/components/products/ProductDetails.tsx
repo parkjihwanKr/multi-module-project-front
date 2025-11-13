@@ -1,5 +1,5 @@
 // src/features/product/components/products/ProductDetails.tsx
-import {useEffect, useMemo} from "react";
+import {useEffect, useMemo, useState} from "react";
 import {useNavigate, useParams} from "react-router-dom";
 import {useProductDetails} from "./hooks/useProductDetails";
 import {useImagePager} from "./hooks/useImagePager";
@@ -9,6 +9,7 @@ import {normalizeCdnUrl} from "./utils/normalizeCdnUrl";
 import MediaPanel from "./components/MediaPanel";
 import DetailsSidebar from "./components/DetailsSidebar";
 import CertificateSection from "./components/CertificateSection";
+import DeleteProductModal from "./components/DeleteProductModal.tsx";
 
 export default function ProductDetails({ id }: { id?: string }) {
   const params = useParams();
@@ -60,6 +61,34 @@ export default function ProductDetails({ id }: { id?: string }) {
   // 넓어진 레이아웃에 맞춰 패널 높이 상향
   const PANEL_HEIGHT = 520;
 
+  // 삭제 모달 상태
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+
+  const handleEdit = () => {
+    if (!data?.id) return;
+    // ProductEditPage가 /products/:id/edit 에 매핑되어 있다고 가정
+    navigate(`/products/${data.id}/edit`);
+  };
+
+  const handleDeleteClick = () => {
+    if (!data?.id) return;
+    setShowDeleteModal(true);
+  };
+
+  const handleDeleteConfirm = () => {
+    if (!data?.id) {
+      setShowDeleteModal(false);
+      return;
+    }
+
+    // TODO: 실제 삭제 API 연동 위치
+    // 예: await apiDeleteProduct(data.id);
+
+    setShowDeleteModal(false);
+    // 삭제 후 나의 상품 리스트 등으로 이동
+    navigate("/my-products");
+  };
+
   return (
       <section className="relative min-h-screen overflow-y-auto">
         {/* 상단 타이틀 */}
@@ -101,9 +130,8 @@ export default function ProductDetails({ id }: { id?: string }) {
                   unitPrice={data?.price ?? null}
                   stock={data?.quantity ?? null}
                   isOwner={isOwner}
-                  // TODO : 편집, 삭제 기능 추가
-                  onEdit={() => navigate(`/my-products/edit/${data?.id}`)}
-                  onDelete={() => navigate(`/my-products/delete/${data?.id}`)}
+                  onEdit={handleEdit}
+                  onDelete={handleDeleteClick}
                   onOrder={(qty) => {
                     // TODO: 주문 처리 로직
                     console.log("order", data?.id, qty);
@@ -137,6 +165,14 @@ export default function ProductDetails({ id }: { id?: string }) {
               상세 정보를 불러오지 못했습니다.
             </div>
         )}
+
+        {/* 삭제 확인 모달 */}
+        <DeleteProductModal
+            open={showDeleteModal}
+            productName={data?.name ?? ""}
+            onCancel={() => setShowDeleteModal(false)}
+            onConfirm={handleDeleteConfirm}
+        />
       </section>
   );
 }

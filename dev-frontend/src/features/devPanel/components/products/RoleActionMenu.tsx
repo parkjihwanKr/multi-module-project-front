@@ -18,14 +18,14 @@ type Props = {
 };
 
 export default function RoleActionMenu({
-                                         enabled,
-                                         label = "상품 관리",
-                                         onCreate,
-                                         onListMine,
-                                         onEditMine,
-                                         onDeleteMine,
-                                         names,
-                                       }: Props) {
+  enabled,
+  label = "상품 관리",
+  onCreate,
+  onListMine,
+  onEditMine,
+  onDeleteMine,
+  names,
+}: Props) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
 
