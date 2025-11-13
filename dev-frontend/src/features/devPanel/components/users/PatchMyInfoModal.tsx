@@ -6,8 +6,8 @@ import {
   buttonPrimaryCls,
   inputCls,
   labelTextCls
-} from "../../common/formClasses.ts";
-import ModalBase from "../../common/ModalBase.tsx";
+} from "../common/formClasses.ts";
+import ModalBase from "../common/ModalBase.tsx";
 import type {Me} from "../../store/meStore";
 
 export type PatchMyInfoModalProps = {

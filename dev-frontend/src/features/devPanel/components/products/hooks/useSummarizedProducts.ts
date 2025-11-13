@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useMemo, useState} from "react";
-import {apiGetSummarizedProducts} from "../api/products/products";
-import type {GetSummarizedProductsParams, SummarizedProductsResp} from "../api/products/types";
+import {apiGetSummarizedProducts} from "../../../api/products/products.ts";
+import type {GetSummarizedProductsParams, SummarizedProductsResp} from "../../../api/products/types";
 
 type ProductSummary = SummarizedProductsResp["items"][number];
 

@@ -7,8 +7,8 @@ import {useImagePager} from "./hooks/useImagePager";
 import {statusToLabel} from "./constants/status";
 import {useMeStore} from "../../store/meStore";
 import {normalizeCdnUrl} from "./utils/normalizeCdnUrl";
-import MediaPanel from "./components/MediaPanel";
-import CertificateSection from "./components/CertificateSection";
+import MediaPanel from "./MediaPanel.tsx";
+import CertificateSection from "./CertificateSection.tsx";
 import {apiUpdateProduct} from "../../api/products/products";
 
 import {RouteParams, EditFormState} from "./types/productEdit";

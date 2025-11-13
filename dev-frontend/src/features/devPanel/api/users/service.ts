@@ -1,6 +1,6 @@
 // src/features/devPanel/api/users/service.ts
-import {DEFAULT_MIME, MAX_ROLE_DOCS} from "./type/constants";
-import type {RequestPatchMyRoleWithFilesReq} from "./type/req";
+import {DEFAULT_MIME, MAX_ROLE_DOCS} from "@/features/devPanel/api/users/types/constants";
+import type {RequestPatchMyRoleWithFilesReq} from "@/features/devPanel/api/users/types/req";
 import {apiPatchMyRole} from "./users.ts";
 import type {PresignInputItem} from "../files/uploads"; // 동일 타입 import
 import {apiPostPresignBatch, putToS3} from "../files/uploads"; // presign/S3 유틸

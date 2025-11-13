@@ -6,10 +6,10 @@ import {useImagePager} from "./hooks/useImagePager";
 import {statusToLabel} from "./constants/status";
 import {useMeStore} from "../../store/meStore.ts";
 import {normalizeCdnUrl} from "./utils/normalizeCdnUrl";
-import MediaPanel from "./components/MediaPanel";
-import DetailsSidebar from "./components/DetailsSidebar";
-import CertificateSection from "./components/CertificateSection";
-import DeleteProductModal from "./components/DeleteProductModal.tsx";
+import MediaPanel from "./MediaPanel.tsx";
+import DetailsSidebar from "./DetailsSidebar.tsx";
+import CertificateSection from "./CertificateSection.tsx";
+import DeleteProductModal from "./DeleteProductModal.tsx";
 
 export default function ProductDetails({ id }: { id?: string }) {
   const params = useParams();

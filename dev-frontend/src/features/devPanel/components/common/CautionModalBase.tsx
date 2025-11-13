@@ -1,6 +1,6 @@
 // src/features/common/components/CautionModalBase.tsx
 import React from "react";
-import ModalBase from "./ModalBase";
+import ModalBase from "./ModalBase.tsx";
 
 type CautionModalBaseProps = {
   open: boolean;

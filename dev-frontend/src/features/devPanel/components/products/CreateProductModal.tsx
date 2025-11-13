@@ -1,6 +1,6 @@
 // src/features/devPanel/components/products/CreateProductModal.tsx
 import React, {useMemo, useRef, useState} from "react";
-import ModalBase from "../../common/ModalBase";
+import ModalBase from "../common/ModalBase.tsx";
 import {apiCreateProduct} from "../../api/products/products.ts";
 import {usePresignUpload} from "../../hooks/usePresignUpload";
 import ProductFormFields from "./ProductFormFields";

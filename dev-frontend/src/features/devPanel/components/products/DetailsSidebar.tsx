@@ -1,6 +1,6 @@
 // src/features/product/components/products/components/DetailsSidebar.tsx
 import React, { useMemo, useState } from "react";
-import LabeledRow from "./LabeledRow";
+import LabeledRow from "./LabeledRow.tsx";
 
 type Props = {
   /** 레이아웃 높이(패널 높이와 일치) */

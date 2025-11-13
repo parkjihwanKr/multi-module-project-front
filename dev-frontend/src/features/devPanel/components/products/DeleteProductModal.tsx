@@ -1,5 +1,5 @@
 // src/features/product/components/products/components/DeleteProductModal.tsx
-import CautionModalBase from "../../../common/CautionModalBase";
+import CautionModalBase from "../common/CautionModalBase.tsx";
 
 type DeleteProductModalProps = {
   open: boolean;

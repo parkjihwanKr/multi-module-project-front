@@ -1,7 +1,7 @@
 // src/features/devPanel/pages/DevHome.tsx
 import AppLayout from "../layouts/AppLayout";
-import Header from "../common/Header";
-import Footer from "../common/Footer";
+import Header from "../components/common/Header.tsx";
+import Footer from "../components/common/Footer.tsx";
 import DevPanelMain from "../components/common/DevPanelMain.tsx";
 import {useDevPanel} from "../hooks/useDevPanel";
 import {useNavigate} from "react-router-dom";

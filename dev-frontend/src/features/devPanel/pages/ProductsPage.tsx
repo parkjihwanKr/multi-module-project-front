@@ -1,7 +1,7 @@
 // src/features/devPanel/pages/ProductsPage.tsx
 import AppLayout from "../layouts/AppLayout";
-import Header from "../common/Header";
-import Footer from "../common/Footer";
+import Header from "../components/common/Header.tsx";
+import Footer from "../components/common/Footer.tsx";
 import { useDevPanel } from "../hooks/useDevPanel";
 import {useEffect, useCallback, useState} from "react";
 import { useMeStore } from "../store/meStore";
