@@ -92,7 +92,7 @@ export default function ProductDetails({ id }: { id?: string }) {
             </div>
 
             {/* 우: 사이드바 (3/2 칼럼) */}
-            <div className="lg:col-span-4 xl:col-span-3 2xl:col-span-2">
+            <div className="lg:col-span-4 xl:col-span-3 2xl:col-span-2 h-full">
               <DetailsSidebar
                   height={PANEL_HEIGHT}
                   productName={data?.name ?? ""}

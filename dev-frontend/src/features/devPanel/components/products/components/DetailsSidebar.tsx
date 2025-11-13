@@ -86,30 +86,27 @@ export default function DetailsSidebar({
   // TopSidebar: 상품명/가격/상태/소유자
   // BottomSidebar: 수량 컨트롤/합계/버튼(2x2 그리드)
   return (
-      <aside className="border rounded-xl p-3 flex flex-col gap-3" style={{ height }}>
+      <aside className="border rounded-xl p-3 flex flex-col gap-3 h-full" style={{ height }}>
         {/* Top Sidebar */}
         <div className="space-y-2">
           {/* 상품명 */}
           {productName && (
-              <div className="text-base font-semibold truncate" title={productName}>
+              <div className="text-center text-2xl font-bold truncate pt-2" title={productName}>
                 {productName}
               </div>
           )}
-
-          {/* 가격 */}
-          <LabeledRow label="가격">
-            {typeof unitPrice === "number" ? `${fmt(unitPrice)} 원` : "—"}
-          </LabeledRow>
-
-          {/* 상태 */}
-          <LabeledRow label="상태">
-            {statusText ?? "—"}
-          </LabeledRow>
-
           {/* 소유자 닉네임 */}
           {ownerNickname && (
               <LabeledRow label="소유자">{ownerNickname}</LabeledRow>
           )}
+          {/* 가격 */}
+          <LabeledRow label="가격">
+            {typeof unitPrice === "number" ? `${fmt(unitPrice)} 원` : "—"}
+          </LabeledRow>
+          {/* 상태 */}
+          <LabeledRow label="상태">
+            {statusText ?? "—"}
+          </LabeledRow>
         </div>
 
         {/* Bottom Sidebar */}

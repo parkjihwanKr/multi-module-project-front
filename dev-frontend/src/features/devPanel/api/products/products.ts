@@ -113,6 +113,15 @@ export async function apiGetProductDetails(
     const it = json?.item ?? json?.data ?? json;
 
     // 3) CDN URL 생성 시 /public/ 접두어 제거 (CF가 Origin Path=public/인 케이스 대응)
+
+    // isOwner 필드의 위치가 item에서 생성되지 않기에
+    const isOwner: boolean =
+        typeof it.isOwner === "boolean"
+            ? it.isOwner
+            : typeof json?.isOwner === "boolean"
+                ? json.isOwner
+                : false;
+
     const data: ProductDetailsData = {
       id: it.id,
       name: it.name,
@@ -137,7 +146,7 @@ export async function apiGetProductDetails(
       ownerNickname: it.ownerNickname ?? json?.ownerNickname ?? undefined,
 
       // 존재하면, true, false / 존재하지 않으면, 무조건 false
-      isOwner: it.isOwner ?? false
+      isOwner,
     };
 
     // 4) 필수키 검증(선택): id 없으면 실패로 간주
