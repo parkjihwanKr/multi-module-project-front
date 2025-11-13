@@ -104,7 +104,6 @@ export default function ProductDetails({ id }: { id?: string }) {
                   // TODO : 편집, 삭제 기능 추가
                   onEdit={() => navigate(`/my-products/edit/${data?.id}`)}
                   onDelete={() => navigate(`/my-products/delete/${data?.id}`)}
-                  onBack={() => navigate("/products")}
                   onOrder={(qty) => {
                     // TODO: 주문 처리 로직
                     console.log("order", data?.id, qty);

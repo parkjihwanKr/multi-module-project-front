@@ -19,7 +19,6 @@ type Props = {
   isOwner?: boolean;
   onEdit?: () => void;
   onDelete?: () => void;
-  onBack?: () => void;
   onOrder?: (qty: number) => void;
 
   /** 수량 변경을 바깥으로 올리고 싶을 때 */
@@ -36,7 +35,6 @@ export default function DetailsSidebar({
   isOwner,
   onEdit,
   onDelete,
-  onBack,
   onOrder,
   onChangeQty,
 }: Props) {
@@ -156,9 +154,9 @@ export default function DetailsSidebar({
             {typeof total === "number" ? <strong>{fmt(total)} 원</strong> : "—"}
           </LabeledRow>
 
-          {/* 버튼: 오른쪽 정렬 + 2x2 그리드 */}
-          <div className="mt-3 flex justify-end">
-            <div className="grid grid-cols-2 gap-2 w-[240px]">
+          {/* 버튼: 가운데 정렬 + 3x1 그리드 */}
+          <div className="mt-3 flex justify-center">
+            <div className="grid gap-1 w-[240px]">
               {isOwner ? (
                   <>
                     <button
@@ -177,13 +175,6 @@ export default function DetailsSidebar({
                     </button>
                     <button
                         type="button"
-                        onClick={onBack}
-                        className="px-3 py-2 border rounded"
-                    >
-                      뒤로
-                    </button>
-                    <button
-                        type="button"
                         onClick={handleOrder}
                         className="px-3 py-2 border rounded"
                         disabled={typeof unitPrice !== "number"}
@@ -193,14 +184,7 @@ export default function DetailsSidebar({
                   </>
               ) : (
                   <>
-                    {/* 비소유자는 수정/삭제 숨기고 뒤로/주문만 2x2의 첫 줄로 */}
-                    <button
-                        type="button"
-                        onClick={onBack}
-                        className="px-3 py-2 border rounded"
-                    >
-                      뒤로
-                    </button>
+                    {/* 비소유자는 수정/삭제 숨기고 뒤로/주문만 1x1의 첫 줄로 */}
                     <button
                         type="button"
                         onClick={handleOrder}
