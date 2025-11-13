@@ -9,7 +9,7 @@ import ProductEdit from "../components/products/ProductEdit";
 
 export default function ProductEditPage() {
   const { onLogin, onLogout } = useDevPanel();
-  const { id } = useParams<{ id: string | undefined}>();
+  const { id } = useParams<{ id: string }>();
 
   return (
       <AppLayout header={<Header onLogin={onLogin} onLogout={onLogout}/>} footer={<Footer/>}>

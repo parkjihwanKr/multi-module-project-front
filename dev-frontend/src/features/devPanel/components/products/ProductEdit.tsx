@@ -14,12 +14,20 @@ import {apiUpdateProduct} from "../../api/products/products";
 import {RouteParams, EditFormState} from "./types/productEdit";
 import {PRODUCT_PANEL_HEIGHT} from "./constants/common.ts";
 
-export default function ProductEdit() {
+type ProductEditProps = {
+  id?: string;
+};
+
+export default function ProductEdit({ id }: ProductEditProps) {
   const params = useParams<RouteParams>();
   const navigate = useNavigate();
-  const effectiveId = params.id;
+  const effectiveId = id;
+  const idFromParams = params.id;
 
-  const { data, loading, error } = useProductDetails(effectiveId);
+  const finalId = effectiveId ?? idFromParams;
+
+  const { data, loading, error }
+      = useProductDetails(finalId);
   const { me, refreshMe } = useMeStore();
 
   const [form, setForm] = useState<EditFormState | null>(null);
@@ -89,7 +97,7 @@ export default function ProductEdit() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!effectiveId || !form) return;
+    if (!finalId || !form) return;
     if (!isOwner) return;
 
     setSaving(true);
@@ -105,14 +113,14 @@ export default function ProductEdit() {
         certificateKeyList: data?.certificateKeyList ?? [],
       };
 
-      const resp = await apiUpdateProduct(effectiveId, payload);
+      const resp = await apiUpdateProduct(finalId, payload);
       if (!resp.ok) {
         setSaveError("상품 수정에 실패했습니다.");
         setSaving(false);
         return;
       }
 
-      navigate(`/products/${effectiveId}`);
+      navigate(`/products/${finalId}`);
     } catch (err: any) {
       setSaveError(err?.message || "상품 수정 중 오류가 발생했습니다.");
       setSaving(false);
@@ -120,7 +128,7 @@ export default function ProductEdit() {
   };
 
   const handleCancel = () => {
-    if (effectiveId) navigate(`/products/${effectiveId}`);
+    if (finalId) navigate(`/products/${finalId}`);
     else navigate(-1);
   };
 
