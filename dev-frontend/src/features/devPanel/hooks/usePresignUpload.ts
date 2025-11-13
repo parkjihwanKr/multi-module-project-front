@@ -1,24 +1,29 @@
-// src/features/devPanel/components/products/hooks/usePresignUpload.ts
+// src/features/devPanel/hooks/usePresignUpload.ts
 import {useCallback} from "react";
-import {apiGetRoleDocPresignBatch, putToS3} from "../api/client";
-import type {FileMetaInput} from "../components/products/types/product";
+import {apiPostPresignBatch, putToS3, UploadType} from "../api/files/uploads.ts";
+import type {FileMetaInput} from "../api/products/types/common.ts";
 
 type PresignItem = { key: string; url: string; headers?: Record<string, string> };
 type PresignBatchResp = { ok: boolean; presigned: PresignItem[]; nickname?: string; sub?: string };
 
 export function usePresignUpload() {
   const presignAndUpload = useCallback(
-      async (files: File[], type: "product-image" | "product-cert"): Promise<FileMetaInput[]> => {
+      async (
+          files: File[],
+          type: UploadType,
+          opts?: { productName?: string }
+      ): Promise<FileMetaInput[]> => {
         if (files.length === 0) return [];
 
         const metas = files.map((f) => ({
           filename: f.name,
           size: f.size,
           mimeType: f.type || "application/octet-stream",
-          type,
+          type,                           // role-doc | product-image | product-cert
+          productName: opts?.productName,
         }));
 
-        const pre = await apiGetRoleDocPresignBatch(metas);
+        const pre = await apiPostPresignBatch(metas);
         if (!pre.ok || !(pre.data as any)?.ok) {
           throw new Error(
               `Presign 실패: ${pre.status} ${pre.statusText} - ${JSON.stringify(pre.data)}`
@@ -35,7 +40,12 @@ export function usePresignUpload() {
           const f = files[i];
           const p = list[i];
           await putToS3(p.url, f, p.headers);
-          result.push({ key: p.key, contentType: f.type || "application/octet-stream", size: f.size });
+
+          result.push({
+            key: p.key,
+            contentType: f.type || "application/octet-stream",
+            size: f.size,
+          });
         }
         return result;
       },

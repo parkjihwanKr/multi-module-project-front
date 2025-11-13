@@ -1,12 +1,12 @@
 // src/features/devPanel/components/products/CreateProductModal.tsx
 import React, {useMemo, useRef, useState} from "react";
 import ModalBase from "../../common/ModalBase";
-import {apiProduct} from "../../api/client";
+import {apiCreateProduct} from "../../api/products/products.ts";
 import {usePresignUpload} from "../../hooks/usePresignUpload";
 import ProductFormFields from "./ProductFormFields";
 import ProductFilePickers from "./ProductFilePickers";
 import {canSubmitProduct, resetFileInput, toNumber} from "./utils/productForm";
-import type {ProductCreateInput} from "./types/product";
+import type {ProductCreateInput} from "../../api/products/types/req.ts";
 
 type Props = { open: boolean; onClose: () => void; onSuccess?: () => void };
 
@@ -61,9 +61,22 @@ export default function CreateProductModal({ open, onClose, onSuccess }: Props) 
 
     try {
       const [imageMetas, certMetas] = await Promise.all([
-        presignAndUpload(imageFiles, "product-image"),
-        presignAndUpload(certFiles, "product-cert"),
+        presignAndUpload(imageFiles, "product-image", { productName: name }),
+        presignAndUpload(certFiles,  "product-cert",  { productName: name }),
       ]);
+
+      const imageKeyList = (imageMetas ?? [])
+      .map(m => m?.key)
+      .filter((k): k is string => !!k);
+      const certificateKeyList = (certMetas ?? [])
+      .map(m => m?.key)
+      .filter((k): k is string => !!k);
+
+      const coverImageKey = imageKeyList[0];
+
+      console.log(coverImageKey);
+      console.log(imageKeyList);
+      console.log(certificateKeyList);
 
       const payload: ProductCreateInput = {
         name,
@@ -71,15 +84,20 @@ export default function CreateProductModal({ open, onClose, onSuccess }: Props) 
         quantity: toNumber(quantity),
         price: toNumber(price),
         images: imageMetas,
-        certificates: certMetas,
+        certificates : certMetas,
+        coverImageKey,
+        imageKeyList: imageKeyList,
+        certificateKeyList: certificateKeyList,
       };
 
-      const resp = await apiProduct(payload);
+      const resp = await apiCreateProduct(payload);
       if (!resp.ok || !resp.data) {
         const msg =
             typeof resp.data === "string" ? resp.data : resp.statusText || "상품 생성 실패";
         throw new Error(msg);
       }
+
+      console.log(resp);
 
       onSuccess?.();
       resetAll();

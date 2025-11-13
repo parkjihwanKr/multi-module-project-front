@@ -6,17 +6,21 @@ export const COGNITO_CLIENT_ID = "3cl5co374t00o6nuurgiu4qco0";
 export const ENDPOINTS = {
   home: "https://dev.baegobiseu.com/",
   myInfo: "v1/users/me",
-  proveRole: "v1/users/me/role/proof/presign",
+  presign: "v1/users/proof/presign",
   myRole: "v1/users/me/role",
   logout: "v1/auth/logout",
   loginCallback: "/login/callback",
   refresh : "v1/auth/refresh",
   products : `v1/products/one`,
-  productDetails: (id: number) => `v1/products/${id}`,
+  summarizedProducts : `v1/products/summarized`,
+  productDetails: (id: string) => `v1/products/${id}`,
   orders: "v1/orders",
   payments: "v1/payments",
   callback: "https://api.dev.baegobiseu.com/v1/auth/callback",
+  cdn: "https://cdn.dev.baegobiseu.com",
 };
+
+export const COOKIE_DOMAIN = ".baegobiseu.com";
 
 export const METHOD = {
   get: "GET", post: "POST", patch: "PATCH", delete: "DELETE", update: "UPDATE", put: "PUT"
@@ -32,19 +36,32 @@ export function resolveUrl(path: string): string {
   return `${DEV_API_GATEWAY}/${path.replace(/^\/+/, "")}`;
 }
 
-export function getRedirectUrl(): string {
+// src/features/devPanel/api/env.ts (요점만)
+export function getRedirectUrl(
+    provider: "kakao" | "naver" | "google" = "kakao"
+): string {
   // CSRF 방지 state
   const state = crypto.getRandomValues(new Uint32Array(1))[0].toString(16);
-  sessionStorage.setItem("oauth_state", state);
 
-  const scope = "openid email phone offline_access";
-  const u = new URL("/oauth2/authorize", COGNITO_DOMAIN);
-  u.search = new URLSearchParams({
-    response_type: "code",
-    client_id: COGNITO_CLIENT_ID,
-    redirect_uri: new URL("/login/callback", location.origin).toString(),
-    scope,
-    state,
-  }).toString();
-  return u.toString();
+  if (provider === "kakao") {
+    // Cognito Hosted UI (예시): scope에 offline_access 포함 시 refresh_token 발급
+    const scope = "openid email phone offline_access";
+    const u = new URL("/oauth2/authorize", COGNITO_DOMAIN);
+    u.search = new URLSearchParams({
+      response_type: "code",
+      client_id: COGNITO_CLIENT_ID,
+      redirect_uri: ENDPOINTS.callback, // ★ 서버 콜백
+      scope,
+      state,
+    }).toString();
+    return u.toString();
+  }
+
+  // TODO: naver/google 준비 시 각 프로바이더별 authorize URL 구성
+  return "";
+}
+
+/** (호환용 별칭) kakao 전용 */
+export function getKakaoRedirectUrl(): string {
+  return getRedirectUrl("kakao");
 }

@@ -1,7 +1,10 @@
 @reference "tailwindcss";
 
 .wrap {
-  @apply relative h-full;
+  @apply fixed top-0 left-0 right-0 z-40
+  h-16
+  border-b border-zinc-800
+  bg-zinc-900/90 backdrop-blur-sm;
 }
 
 .loginBtn {

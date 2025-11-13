@@ -1,9 +1,9 @@
-import ActionButton from "./ActionButton";
+import ActionButton from "./ActionButton.tsx";
 import styles from "./DevPanelMain.module.css";
 import {useState} from "react";
-import PatchMyInfoModal from "./users/PatchMyInfoModal.tsx";
-import PatchMyRoleModal from "./users/PatchMyRoleModal.tsx";
-import CreateProductModal from "@/features/devPanel/components/products/CreateProductModal.tsx";
+import PatchMyInfoModal from "../users/PatchMyInfoModal.tsx";
+import PatchMyRoleModal from "../users/PatchMyRoleModal.tsx";
+import CreateProductModal from "../products/CreateProductModal.tsx";
 
 type Props = {
   loading: boolean;
@@ -21,18 +21,17 @@ type Props = {
 };
 
 export default function DevPanelMain({
-                                       loading,
-                                       output,
-                                       onMyInfo,
-                                       onCreateProduct,
-                                       onListMyProducts,
-                                       onListProducts,
-                                       onProductDetail,
-                                       onOrderOne,
-                                       onOrderHundred,
-                                       onListMyOrders,
-                                       onListPayments
-                                     }: Props) {
+   loading,
+   output,
+   onMyInfo,
+   onCreateProduct,
+   onListMyProducts,
+   onListProducts,
+   onProductDetail,
+   onOrderOne,
+   onOrderHundred,
+   onListPayments
+}: Props) {
   const [openMyInfoModal, setOpenMyInfoModal] = useState(false);
   const [openRoleModal, setOpenRoleModal] = useState(false);
   const [openCreateProductModal, setOpenCreateProductModal] = useState(false);
@@ -60,20 +59,20 @@ export default function DevPanelMain({
                     onClose={() => setOpenRoleModal(false)}
                     onSuccess={()=> {onMyInfo();}}
                 />
-                <ActionButton label="관리자 상품 생성" onClick={() => setOpenMyInfoModal(true)}/>
+                <ActionButton label="관리자 상품 생성" onClick={() => setOpenCreateProductModal(true)}/>
                 <CreateProductModal
                     open={openCreateProductModal}
                     onClose={() => setOpenCreateProductModal(false)}
                     onSuccess={() => {}}
                 />
+                <ActionButton label="모든 상품 페이지 보기" onClick={onListProducts} loading={loading}/>
                 <ActionButton label="나의 상품 리스트 보기" onClick={onListMyProducts} loading={loading}/>
-                <ActionButton label="상품 1개 상세보기" onClick={onProductDetail} loading={loading}/>
-                <ActionButton label="상품 주문" onClick={onCreateProduct} loading={loading}/>
+                <ActionButton label="상품 1개 상세보기(상품 페이지 통합)" onClick={onProductDetail} loading={loading}/>
+                <ActionButton label="상품 주문(상품 페이지 통합)" onClick={onCreateProduct} loading={loading}/>
                 <ActionButton label="내가 주문한 상품 페이지 보기" onClick={onListProducts} loading={loading}/>
-                <ActionButton label="모든 상품 페이지 보기" onClick={onListMyOrders} loading={loading}/>
-                <ActionButton label="상품 1개 주문" onClick={onOrderOne} loading={loading}/>
+                <ActionButton label="상품 1개 주문(상품 페이지 통합)" onClick={onOrderOne} loading={loading}/>
                 <ActionButton
-                    label="상품 1개를 100번 주문"
+                    label="상품 1개를 100번 주문(상품 페이지 통합)"
                     onClick={onOrderHundred}
                     loading={loading}
                 />

@@ -2,7 +2,7 @@
 import React, {useState} from "react";
 import ModalBase from "../../common/ModalBase";
 import {buttonGhostCls, buttonPrimaryCls, inputCls, labelTextCls} from "../../common/formClasses";
-import {apiRequestPatchMyRole} from "../../api/client";
+import {apiRequestPatchMyRole} from "../../api/users/service.ts";
 
 type Props = {
   open: boolean;
