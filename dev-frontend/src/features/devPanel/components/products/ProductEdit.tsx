@@ -4,7 +4,7 @@ import {useNavigate, useParams} from "react-router-dom";
 
 import {useProductDetails} from "./hooks/useProductDetails";
 import {useImagePager} from "./hooks/useImagePager";
-import {statusBadgeClass} from "./constants/status";
+import {statusBadgeClass, statusToLabel} from "./constants/status";
 import {useMeStore} from "../../store/meStore";
 import {normalizeCdnUrl} from "./utils/normalizeCdnUrl";
 import MediaPanel from "./MediaPanel.tsx";
@@ -82,7 +82,7 @@ export default function ProductEdit({ id }: ProductEditProps) {
       imagesArg
   );
 
-  // const statusText = statusToLabel(data?.status);
+  const statusText = statusToLabel(data?.status);
 
   const handleChange =
       (field: keyof EditFormState) =>
@@ -178,7 +178,7 @@ export default function ProductEdit({ id }: ProductEditProps) {
                     <span
                         className={[
                           "px-2 py-0.5 border rounded text-xs font-bold",
-                          statusBadgeClass(data?.status),
+                          statusBadgeClass(statusText),
                         ].join(" ")}
                         title={data?.status || ""}
                     >
