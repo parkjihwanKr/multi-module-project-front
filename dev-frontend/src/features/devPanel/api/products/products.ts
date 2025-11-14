@@ -12,7 +12,7 @@ import {
 import {toPublicUrl} from "../../components/products/lib/toPublicUrl";
 
 export async function apiCreateProduct(input: ProductCreateInput) {
-  return callJSON(`${ENDPOINTS.products}`, {
+  return callJSON(`${ENDPOINTS.product}`, {
     method: METHOD.post,
     credentials: "omit",
     headers: { "Content-Type": "application/json", ...authHeaders() },
@@ -162,7 +162,7 @@ export async function apiGetProductDetails(
 
 export async function apiUpdateProduct(id: string, input: ProductUpdateInput) {
   // create 와 동일하게 callJSON + ENDPOINTS.products 기반 경로 사용
-  return callJSON(`${ENDPOINTS.products}/${id}`, {
+  return callJSON(`${ENDPOINTS.product}/${id}`, {
     method: METHOD.patch,
     credentials: "omit",
     headers: { "Content-Type": "application/json", ...authHeaders() },
