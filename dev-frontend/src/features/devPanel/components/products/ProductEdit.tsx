@@ -1,5 +1,5 @@
 // src/features/product/components/products/ProductEdit.tsx
-import {useEffect, useMemo, useState} from "react";
+import React, {useEffect, useMemo, useState} from "react";
 import {useNavigate, useParams} from "react-router-dom";
 
 import {useProductDetails} from "./hooks/useProductDetails";
