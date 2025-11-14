@@ -1,5 +1,5 @@
 // src/features/devPanel/components/products/CreateProductModal.tsx
-import React, {ChangeEvent, useMemo, useRef, useState} from "react";
+import {ChangeEvent, useMemo, useRef, useState} from "react";
 import ModalBase from "../common/ModalBase.tsx";
 import {apiCreateProduct} from "../../api/products/products.ts";
 import {usePresignUpload} from "../../hooks/usePresignUpload";

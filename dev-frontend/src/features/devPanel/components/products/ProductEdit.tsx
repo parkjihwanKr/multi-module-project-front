@@ -185,6 +185,7 @@ export default function ProductEdit({ id }: ProductEditProps) {
           type: "product-image",
           productName: data?.name ?? undefined,
         });
+        console.log(k);
       }
 
       // (증명서 교체분)
