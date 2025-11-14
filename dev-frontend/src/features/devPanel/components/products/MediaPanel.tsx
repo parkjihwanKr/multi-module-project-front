@@ -8,6 +8,7 @@ type Props = {
   indicator: string;
   loading?: boolean;
   alt?: string;
+  onClick?: () => void;
 };
 
 export default function MediaPanel({
@@ -19,11 +20,13 @@ export default function MediaPanel({
   indicator,
   loading,
   alt = "상품 이미지",
+  onClick,
 }: Props) {
   return (
       <div
           className="relative w-full border rounded-lg overflow-hidden bg-black/5"
           style={{ height }}
+          onClick={onClick}
       >
         {loading ? (
             <div className="w-full h-full animate-pulse" />

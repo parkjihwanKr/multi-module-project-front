@@ -1,5 +1,5 @@
 // src/features/devPanel/components/products/CreateProductModal.tsx
-import React, {useMemo, useRef, useState} from "react";
+import React, {ChangeEvent, useMemo, useRef, useState} from "react";
 import ModalBase from "../common/ModalBase.tsx";
 import {apiCreateProduct} from "../../api/products/products.ts";
 import {usePresignUpload} from "../../hooks/usePresignUpload";
@@ -32,12 +32,12 @@ export default function CreateProductModal({ open, onClose, onSuccess }: Props) 
       [name, quantity, price, imageFiles]
   );
 
-  const onChangeImages = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const onChangeImages = (e: ChangeEvent<HTMLInputElement>) => {
     const fs = Array.from(e.target.files ?? []).filter((f) => f && f.size > 0);
     setImageFiles(fs);
   };
 
-  const onChangeCerts = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const onChangeCerts = (e: ChangeEvent<HTMLInputElement>) => {
     const fs = Array.from(e.target.files ?? []).filter((f) => f && f.size > 0);
     setCertFiles(fs);
   };
