@@ -246,6 +246,7 @@ export default function ProductEdit({ id }: ProductEditProps) {
           newCertKeys.push(p.key);
         }
         nextCertKeyList = newCertKeys;
+        console.log(nextCertKeyList);
       }
 
       // …(이하 apiUpdateProduct 호출 및 네비게이션은 그대로)
@@ -284,8 +285,8 @@ export default function ProductEdit({ id }: ProductEditProps) {
         {/* 본문 그리드 */}
         <div className="mx-auto w-full max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            {/* 좌측 이미지 */}
-            <div className="lg:col-span-8 xl:col-span-9 2xl:col-span-10">
+            {/* 좌측 이미지 – 2:1 비율의 2 부분 (8/12) */}
+            <div className="lg:col-span-8 xl:col-span-8 2xl:col-span-8">
               <MediaPanel
                   height={PRODUCT_PANEL_HEIGHT}
                   images={displayImages}
@@ -308,8 +309,8 @@ export default function ProductEdit({ id }: ProductEditProps) {
                 onChange={onSelectImage}
             />
 
-            {/* 우측 폼 */}
-            <div className="lg:col-span-4 xl:col-span-3 2xl:col-span-2 h-full">
+            {/* 우측 폼 – 2:1 비율의 1 부분 (4/12) */}
+            <div className="lg:col-span-4 xl:col-span-4 2xl:col-span-4 h-full">
               <div className="h-full border rounded-xl p-4 flex flex-col gap-4">
                 <div className="flex items-center justify-between">
                   <div>
@@ -336,9 +337,14 @@ export default function ProductEdit({ id }: ProductEditProps) {
                     </div>
                 )}
 
-                <form onSubmit={handleSubmit} className="flex-1 flex flex-col gap-3 text-sm">
+                <form
+                    onSubmit={handleSubmit}
+                    className="flex-1 flex flex-col gap-3 text-sm"
+                >
                   <div>
-                    <label className="block text-xs font-semibold mb-1">상품명</label>
+                    <label className="block text-xs font-semibold mb-1">
+                      상품명
+                    </label>
                     <input
                         type="text"
                         value={form?.name ?? ""}
@@ -351,7 +357,9 @@ export default function ProductEdit({ id }: ProductEditProps) {
 
                   <div>
                     {/* 최소 가격 : 500, 최대 가격 : 100,000,000*/}
-                    <label className="block text-xs font-semibold mb-1">가격</label>
+                    <label className="block text-xs font-semibold mb-1">
+                      가격
+                    </label>
                     <input
                         type="number"
                         min={PRODUCT_MIN_PRICE}
@@ -365,7 +373,9 @@ export default function ProductEdit({ id }: ProductEditProps) {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold mb-1">수량</label>
+                    <label className="block text-xs font-semibold mb-1">
+                      수량
+                    </label>
                     <input
                         type="number"
                         min={0}
@@ -378,7 +388,9 @@ export default function ProductEdit({ id }: ProductEditProps) {
                   </div>
 
                   <div className="flex-1 flex flex-col">
-                    <label className="block text-xs font-semibold mb-1">설명</label>
+                    <label className="block text-xs font-semibold mb-1">
+                      설명
+                    </label>
                     <textarea
                         value={form?.description ?? ""}
                         onChange={handleChange("description")}

@@ -1,5 +1,5 @@
 // src/features/product/components/products/components/DetailsSidebar.tsx
-import React, { useMemo, useState } from "react";
+import React, {useMemo, useState} from "react";
 import LabeledRow from "./LabeledRow.tsx";
 
 type Props = {
@@ -26,22 +26,25 @@ type Props = {
 };
 
 export default function DetailsSidebar({
-  height,
-  productName,
-  statusText,
-  ownerNickname,
-  unitPrice,
-  stock,
-  isOwner,
-  onEdit,
-  onDelete,
-  onOrder,
-  onChangeQty,
-}: Props) {
+                                         height,
+                                         productName,
+                                         statusText,
+                                         ownerNickname,
+                                         unitPrice,
+                                         stock,
+                                         isOwner,
+                                         onEdit,
+                                         onDelete,
+                                         onOrder,
+                                         onChangeQty,
+                                       }: Props) {
   const POLICY_MAX = 100;
   const stockMax =
       typeof stock === "number" && stock > 0 ? stock : Infinity;
-  const maxQty = Math.min(POLICY_MAX, Number.isFinite(stockMax) ? (stockMax as number) : POLICY_MAX);
+  const maxQty = Math.min(
+      POLICY_MAX,
+      Number.isFinite(stockMax) ? (stockMax as number) : POLICY_MAX
+  );
 
   const [qty, setQty] = useState<number>(1);
 
@@ -82,14 +85,20 @@ export default function DetailsSidebar({
   };
 
   // TopSidebar: 상품명/가격/상태/소유자
-  // BottomSidebar: 수량 컨트롤/합계/버튼(2x2 그리드)
+  // BottomSidebar: 수량 컨트롤/합계/버튼(3x1 그리드, 화면 폭에 비례)
   return (
-      <aside className="border rounded-xl p-3 flex flex-col gap-3 h-full" style={{ height }}>
+      <aside
+          className="border rounded-xl p-3 flex flex-col gap-3 h-full"
+          style={{ height }}
+      >
         {/* Top Sidebar */}
         <div className="space-y-2">
           {/* 상품명 */}
           {productName && (
-              <div className="text-center text-2xl font-bold truncate pt-2" title={productName}>
+              <div
+                  className="text-center text-2xl font-bold truncate pt-2"
+                  title={productName}
+              >
                 {productName}
               </div>
           )}
@@ -102,9 +111,7 @@ export default function DetailsSidebar({
             {typeof unitPrice === "number" ? `${fmt(unitPrice)} 원` : "—"}
           </LabeledRow>
           {/* 상태 */}
-          <LabeledRow label="상태">
-            {statusText ?? "—"}
-          </LabeledRow>
+          <LabeledRow label="상태">{statusText ?? "—"}</LabeledRow>
         </div>
 
         {/* Bottom Sidebar */}
@@ -145,7 +152,10 @@ export default function DetailsSidebar({
 
             {/* 최대치 안내: 재고/정책 병행 */}
             <div className="mt-1 text-xs text-gray-500 text-right">
-              최대 {fmt(maxQty)}개{Number.isFinite(stockMax) ? " (재고/정책 적용)" : " (정책 한도 100개)"}
+              최대 {fmt(maxQty)}개
+              {Number.isFinite(stockMax)
+                  ? " (재고/정책 적용)"
+                  : " (정책 한도 100개)"}
             </div>
           </div>
 
@@ -154,9 +164,9 @@ export default function DetailsSidebar({
             {typeof total === "number" ? <strong>{fmt(total)} 원</strong> : "—"}
           </LabeledRow>
 
-          {/* 버튼: 가운데 정렬 + 3x1 그리드 */}
+          {/* 버튼: 가운데 정렬 + 3x1 그리드, 폭 80% */}
           <div className="mt-3 flex justify-center">
-            <div className="grid gap-1 w-[240px]">
+            <div className="grid grid-cols-1 gap-2 w-[80%]">
               {isOwner ? (
                   <>
                     <button
@@ -184,7 +194,7 @@ export default function DetailsSidebar({
                   </>
               ) : (
                   <>
-                    {/* 비소유자는 수정/삭제 숨기고 뒤로/주문만 1x1의 첫 줄로 */}
+                    {/* 비소유자는 주문만 노출 */}
                     <button
                         type="button"
                         onClick={handleOrder}

@@ -95,10 +95,17 @@ export default function ProductDetails({ id }: { id?: string }) {
         <div className="mx-auto w-full max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12">
           <div className="mb-4">
             <h1 className="text-2xl md:text-3xl font-bold text-center">
-              {data?.name ?? (loading ? "로딩 중..." : error ? "상품을 찾을 수 없음" : "상품")}
+              {data?.name ??
+                  (loading
+                      ? "로딩 중..."
+                      : error
+                          ? "상품을 찾을 수 없음"
+                          : "상품")}
             </h1>
             <div className="mt-1 text-center text-xs text-gray-400">
-              {data?.updatedAt ? new Date(data.updatedAt).toLocaleString() : null}
+              {data?.updatedAt
+                  ? new Date(data.updatedAt).toLocaleString()
+                  : null}
             </div>
           </div>
         </div>
@@ -106,8 +113,8 @@ export default function ProductDetails({ id }: { id?: string }) {
         {/* 본문 그리드: 컨테이너 폭 확장 */}
         <div className="mx-auto w-full max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            {/* 좌: 이미지 (넓은 화면에선 9/10 칼럼) */}
-            <div className="lg:col-span-8 xl:col-span-9 2xl:col-span-10">
+            {/* 좌: 이미지 (2/3) */}
+            <div className="lg:col-span-8 xl:col-span-8 2xl:col-span-8">
               <MediaPanel
                   height={PANEL_HEIGHT}
                   images={allImages}
@@ -120,8 +127,8 @@ export default function ProductDetails({ id }: { id?: string }) {
               />
             </div>
 
-            {/* 우: 사이드바 (3/2 칼럼) */}
-            <div className="lg:col-span-4 xl:col-span-3 2xl:col-span-2 h-full">
+            {/* 우: 사이드바 (1/3) */}
+            <div className="lg:col-span-4 xl:col-span-4 2xl:col-span-4 h-full">
               <DetailsSidebar
                   height={PANEL_HEIGHT}
                   productName={data?.name ?? ""}
