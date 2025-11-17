@@ -171,7 +171,7 @@ export async function apiUpdateProduct(id: string, input: ProductUpdateInput) {
 }
 
 export async function apiDeleteProduct(id : string){
-  const url = `${DEV_API_GATEWAY}/${ENDPOINTS.product}/${id}`;
+  const url = `${DEV_API_GATEWAY}/${ENDPOINTS.products}/${id}`;
   const resp = await fetch(url, {
     method: METHOD.delete,
     credentials: "omit",
