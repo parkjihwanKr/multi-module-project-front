@@ -10,6 +10,7 @@ import MediaPanel from "./MediaPanel.tsx";
 import DetailsSidebar from "./DetailsSidebar.tsx";
 import CertificateSection from "./CertificateSection.tsx";
 import DeleteProductModal from "./DeleteProductModal.tsx";
+import {apiDeleteProduct} from "@/features/devPanel/api";
 
 export default function ProductDetails({ id }: { id?: string }) {
   const params = useParams();
@@ -75,18 +76,15 @@ export default function ProductDetails({ id }: { id?: string }) {
     setShowDeleteModal(true);
   };
 
-  const handleDeleteConfirm = () => {
-    if (!data?.id) {
+  const handleDeleteConfirm = async () => {
+    if (!data?.id) return;
+    try {
+      await apiDeleteProduct(data.id);
       setShowDeleteModal(false);
-      return;
+      navigate("/my-products");
+    } catch (e : any) {
+      console.log(e?.message ?? "상품 삭제에 실패했습니다.");
     }
-
-    // TODO: 실제 삭제 API 연동 위치
-    // 예: await apiDeleteProduct(data.id);
-
-    setShowDeleteModal(false);
-    // 삭제 후 나의 상품 리스트 등으로 이동
-    navigate("/my-products");
   };
 
   return (

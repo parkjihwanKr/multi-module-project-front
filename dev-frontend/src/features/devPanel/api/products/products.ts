@@ -169,3 +169,19 @@ export async function apiUpdateProduct(id: string, input: ProductUpdateInput) {
     body: input,
   });
 }
+
+export async function apiDeleteProduct(id : string){
+  const url = `${DEV_API_GATEWAY}/${ENDPOINTS.product}/${id}`;
+  const resp = await fetch(url, {
+    method: METHOD.delete,
+    credentials: "omit",
+    headers: {...authHeaders()}
+  });
+
+  if (!resp.ok) {
+    const text = await resp.text().catch(() => "");
+    throw new Error(
+        `상품 삭제 실패 (status=${resp.status}, body=${text || "no body"})`
+    );
+  }
+}

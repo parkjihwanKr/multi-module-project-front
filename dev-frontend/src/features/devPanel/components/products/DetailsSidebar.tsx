@@ -26,18 +26,18 @@ type Props = {
 };
 
 export default function DetailsSidebar({
-                                         height,
-                                         productName,
-                                         statusText,
-                                         ownerNickname,
-                                         unitPrice,
-                                         stock,
-                                         isOwner,
-                                         onEdit,
-                                         onDelete,
-                                         onOrder,
-                                         onChangeQty,
-                                       }: Props) {
+  height,
+  productName,
+  statusText,
+  ownerNickname,
+  unitPrice,
+  stock,
+  isOwner,
+  onEdit,
+  onDelete,
+  onOrder,
+  onChangeQty,
+}: Props) {
   const POLICY_MAX = 100;
   const stockMax =
       typeof stock === "number" && stock > 0 ? stock : Infinity;
