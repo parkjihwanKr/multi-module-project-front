@@ -13,7 +13,7 @@ export const ENDPOINTS = {
   refresh : "v1/auth/refresh",
   product : `v1/products/one`,
   products : `v1/products`,
-  productImages : `v1/products/images`,
+  productFiles : `v1/products/files`,
   summarizedProducts : `v1/products/summarized`,
   productDetails: (id: string) => `v1/products/${id}`,
   orders: "v1/orders",

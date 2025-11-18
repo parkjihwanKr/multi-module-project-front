@@ -15,10 +15,10 @@ import {PRODUCT_MAX_PRICE, PRODUCT_MIN_PRICE, PRODUCT_PANEL_HEIGHT} from "./cons
 
 import {
   apiPostPresignBatch,
-  deleteToS3,
   type PresignInputItem,
   putToS3,
 } from "../../../devPanel/api/files/uploads";
+import { apiUpdateProduct } from "../../api/products/products";
 
 type ProductEditProps = {
   id?: string;
@@ -60,6 +60,10 @@ export default function ProductEdit({ id }: ProductEditProps) {
   // 증명서 교체 대기: 새로운 파일 세트로 교체(없으면 유지)
   const [pendingCerts, setPendingCerts] = useState<File[]>([]);
 
+  useEffect(() => {
+    if (!me) refreshMe().catch(() => void 0);
+  }, [me, refreshMe]);
+
   // 단순 다중 선택 핸들러(예비)
   const onChangeImages = (e: ChangeEvent<HTMLInputElement>) => {
     const fs = Array.from(e.target.files ?? []).filter((f) => f && f.size > 0);
@@ -73,33 +77,19 @@ export default function ProductEdit({ id }: ProductEditProps) {
     }));
   };
 
+  // 증명서 변경 핸들러
   const onChangeCerts = (e: ChangeEvent<HTMLInputElement>) => {
     const fs = Array.from(e.target.files ?? []).filter((f) => f && f.size > 0);
     setPendingCerts(fs);
   };
 
-  useEffect(() => {
-    if (!me) refreshMe().catch(() => void 0);
-  }, [me, refreshMe]);
-
-  // 상세 데이터가 들어오면 폼 초기화
-  useEffect(() => {
-    if (!data) return;
-    setForm({
-      name: data.name ?? "",
-      description: data.description ?? "",
-      price: data.price ?? 0,
-      quantity: data.quantity ?? 0,
-    });
-  }, [data]);
-
-  const isOwner = !!data?.isOwner;
-  const canSeeCertificates = isOwner || !!data?.certVisibility;
-
-  const coverArg = useMemo(
-      () => normalizeCdnUrl(data?.coverImageUrl ?? data?.coverImageKey ?? null),
-      [data?.coverImageUrl, data?.coverImageKey]
-  );
+  // 이미지 섹션: cover + imageKeyList
+  const coverArg = useMemo(() => {
+    const url = normalizeCdnUrl(data?.coverImageUrl);
+    if (url) return url;
+    const key = data?.coverImageKey;
+    return key ? normalizeCdnUrl(key) : "";
+  }, [data?.coverImageUrl, data?.coverImageKey]);
 
   const imagesArg = useMemo(() => {
     const urls = (data?.imageUrls ?? [])
@@ -136,110 +126,93 @@ export default function ProductEdit({ id }: ProductEditProps) {
     return clone;
   }, [allImages, pendingImages]);
 
-  const statusText = statusToLabel(data?.status);
+  // 초기 폼 값 세팅
+  useEffect(() => {
+    if (!data) return;
+    setForm({
+      name: data.name ?? "",
+      description: data.description ?? "",
+      price: data.price ?? 0,
+      quantity: data.quantity ?? 0,
+      certVisibility: data.certVisibility ?? false,
+    });
+  }, [data]);
 
-  const handleChange =
-      (field: keyof EditFormState) =>
-          (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-            if (!form) return;
-            const value =
-                field === "price" || field === "quantity"
-                    ? Number(e.target.value || 0)
-                    : e.target.value;
-            setForm({ ...form, [field]: value });
-          };
+  const isOwner = data?.isOwner ?? false;
 
-  // 이미지 클릭 시: 교체 대상 index를 기억하고 file input 오픈
-  const onImageClick = (clickedIndex: number) => {
-    if (!isOwner) return;
-    replaceIndexRef.current = clickedIndex;
-    imageInputRef.current?.click();
+  const handleChange = (key: keyof EditFormState) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const v = e.target.type === "checkbox"
+        ? (e.target as HTMLInputElement).checked
+        : e.target.value;
+    setForm((prev) => ({ ...(prev ?? {} as EditFormState), [key]: e.target.type === "number" ? Number(v) : v }));
   };
 
-  // 파일 input에 연결되는 콜백 (MediaPanel onClick -> input.onChange)
-  const onSelectImage = (e: ChangeEvent<HTMLInputElement>) => {
-    onChangeImages(e); // 위에서 pendingImages에 저장 + 미리보기 생성
+  const onClickReplaceImage = (i: number) => () => {
+    replaceIndexRef.current = i;
+    imageInputRef.current?.click();
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!form || !finalId || !isOwner) return;
+    if (!form || !finalId) return;
+    if (!isOwner) {
+      setSaveError("본인이 등록한 상품만 수정할 수 있습니다.");
+      return;
+    }
+
+    setSaveError(null);
+    setSaving(true);
 
     try {
-      setSaving(true);
-      setSaveError(null);
-
+      // 현재 키들 기준(next*)을 시작점으로 설정
       let nextCoverKey = data?.coverImageKey ?? null;
       let nextImageKeyList = [...(data?.imageKeyList ?? [])];
       let nextCertKeyList = [...(data?.certificateKeyList ?? [])];
 
-      // 1) presign 대상 만들기
-      const presignItems: PresignInputItem[] = [];
-
-      // (이미지 교체분)
-      for (const [k, v] of Object.entries(pendingImages)) {
-        presignItems.push({
-          filename: v.file.name,
-          size: v.file.size,
-          mimeType: v.file.type || "application/octet-stream",
-          type: "product-image",
-          productName: data?.name ?? undefined,
-        });
-        console.log(k);
-      }
-
-      // (증명서 교체분)
-      if (pendingCerts.length > 0) {
-        for (const f of pendingCerts) {
-          presignItems.push({
-            filename: f.name,
-            size: f.size,
-            mimeType: f.type || "application/octet-stream",
-            type: "product-cert",
-            productName: data?.name ?? undefined,
-          });
-        }
-      }
-
-      let presigned: PresignedItem[] = [];
-
-      if (presignItems.length > 0) {
-        const resp = await apiPostPresignBatch(presignItems); // { ok, presigned }
-        if (!resp || !resp.ok) {
-          throw new Error("업로드 URL 생성 실패");
-        }
-
-        // 일부 API는 resp.data.presigned 형태일 수도 있으니 방어적으로 처리
-        presigned =
-            (resp.data?.presigned as PresignedItem[] | undefined) ?? [];
-      }
-
-      let pi = 0;
-
       // (a) 이미지 교체 업로드
-      for (const [k, v] of Object.entries(pendingImages)) {
-        const i = Number(k);
-        const p = presigned[pi++];
-        if (!p) throw new Error("이미지 presign 응답 누락");
+      const pendingEntries = Object.entries(pendingImages);
+      if (pendingEntries.length > 0) {
+        // presign 요청 payload 만들기
+        const presignItems: PresignInputItem[] = pendingEntries.map(([rawIndex, { file }]) => ({
+          filename: file.name,
+          size: file.size,
+          mimeType: file.type || "image/*",
+          type: "product-image",
+          productName: form.name,
+        }));
 
-        await putToS3(p.url, v.file, p.headers);
+        const presigned: PresignedItem[] = await apiPostPresignBatch(presignItems);
 
-        const oldKey = i === 0 ? nextCoverKey : nextImageKeyList[i - 1];
-        if (i === 0) nextCoverKey = p.key;
-        else nextImageKeyList[i - 1] = p.key;
+        // 업로드 및 키 반영
+        let pi = 0;
+        for (const [rawIndex, { file }] of pendingEntries) {
+          const i = Number(rawIndex);
+          const p = presigned[pi++];
+          if (!p) throw new Error("이미지 presign 응답 누락");
 
-        if (oldKey) await deleteToS3(oldKey);
+          await putToS3(p.url, file, p.headers);
+
+          if (i === 0) nextCoverKey = p.key;
+          else nextImageKeyList[i - 1] = p.key;
+        }
       }
 
-      // (b) 증명서 교체 업로드
+      // (b) 증명서 교체 업로드(전부 교체 정책)
       if (pendingCerts.length > 0) {
-        for (const old of nextCertKeyList) {
-          if (old) await deleteToS3(old);
-        }
+        const presignItems: PresignInputItem[] = pendingCerts.map((file) => ({
+          filename: file.name,
+          size: file.size,
+          mimeType: file.type || "application/pdf",
+          type: "product-cert",
+          productName: form.name,
+        }));
+
+        const presigned: PresignedItem[] = await apiPostPresignBatch(presignItems);
+
         const newCertKeys: string[] = [];
         for (let c = 0; c < pendingCerts.length; c++) {
           const file = pendingCerts[c];
-          const p = presigned[pi++];
+          const p = presigned[c];
           if (!p) throw new Error("증명서 presign 응답 누락");
 
           await putToS3(p.url, file, p.headers);
@@ -249,7 +222,24 @@ export default function ProductEdit({ id }: ProductEditProps) {
         console.log(nextCertKeyList);
       }
 
-      // …(이하 apiUpdateProduct 호출 및 네비게이션은 그대로)
+      // (c) 서버 업데이트 호출 (핵심)
+      const payload: any = {
+        name: form.name,
+        description: form.description,
+        price: form.price,
+        quantity: form.quantity,
+        coverImageKey: nextCoverKey,
+        imageKeyList: nextImageKeyList,
+        certificateKeyList: nextCertKeyList,
+        ...(typeof form.certVisibility === 'boolean' ? { isCertVisibility: form.certVisibility } : {}),
+      };
+
+      const resp = await apiUpdateProduct(finalId!, payload);
+      if (!resp?.ok) {
+        throw new Error("상품 업데이트 실패");
+      }
+
+      navigate(`/products/${finalId}`);
     } catch (err: any) {
       setSaveError(err?.message || "상품 수정 중 오류 발생");
     } finally {
@@ -267,26 +257,28 @@ export default function ProductEdit({ id }: ProductEditProps) {
         {/* 상단 타이틀 */}
         <div className="mx-auto w-full max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12">
           <div className="mb-4">
-            <h1 className="text-2xl md:text-3xl font-bold text-center">
-              {data?.name
-                  ? `상품 편집 - ${data.name}`
-                  : loading
-                      ? "로딩 중..."
-                      : error
-                          ? "상품을 찾을 수 없음"
-                          : "상품 편집"}
+            <h1 className="text-2xl md:text-3xl font-extrabold">
+              상품 편집
             </h1>
-            <div className="mt-1 text-center text-xs text-gray-400">
-              {data?.updatedAt ? new Date(data.updatedAt).toLocaleString() : null}
-            </div>
+            {!!data?.status && (
+                <div className="mt-2">
+                <span
+                    className={[
+                      "px-2 py-0.5 border rounded text-xs font-medium",
+                      statusBadgeClass(data.status),
+                    ].join(" ")}
+                    title={data.status || ""}
+                >
+                  {statusToLabel(data.status)}
+                </span>
+                </div>
+            )}
           </div>
-        </div>
 
-        {/* 본문 그리드 */}
-        <div className="mx-auto w-full max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            {/* 좌측 이미지 – 2:1 비율의 2 부분 (8/12) */}
-            <div className="lg:col-span-8 xl:col-span-8 2xl:col-span-8">
+          {/* 편집 폼 */}
+          <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {/* 좌: 이미지/미디어 패널 */}
+            <div>
               <MediaPanel
                   height={PRODUCT_PANEL_HEIGHT}
                   images={displayImages}
@@ -296,174 +288,134 @@ export default function ProductEdit({ id }: ProductEditProps) {
                   indicator={indicator}
                   loading={loading}
                   alt={data?.name ?? "상품 이미지"}
-                  onClick={() => onImageClick(index)}
+                  onClickReplaceImage={onClickReplaceImage}
+                  canEdit={isOwner && !saving}
+              />
+
+              <input
+                  ref={imageInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={onChangeImages}
+                  disabled={!isOwner || saving}
+              />
+
+              <CertificateSection
+                  visible={isOwner || !!data?.certVisibility}
+                  isOwner={isOwner}
+                  certVisibility={data?.certVisibility ?? false}
+                  urls={certificateUrls}
+              />
+
+              <input
+                  ref={certInputRef}
+                  type="file"
+                  accept="application/pdf,image/*"
+                  multiple
+                  className="hidden"
+                  onChange={onChangeCerts}
+                  disabled={!isOwner || saving}
               />
             </div>
 
-            {/* 숨김 파일 입력(이미지 교체용) */}
-            <input
-                ref={imageInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={onSelectImage}
-            />
-
-            {/* 우측 폼 – 2:1 비율의 1 부분 (4/12) */}
-            <div className="lg:col-span-4 xl:col-span-4 2xl:col-span-4 h-full">
-              <div className="h-full border rounded-xl p-4 flex flex-col gap-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="text-xs text-gray-400 mb-1">상태</div>
-                    <span
-                        className={[
-                          "px-2 py-0.5 border rounded text-xs font-bold",
-                          statusBadgeClass(statusText),
-                        ].join(" ")}
-                        title={data?.status || ""}
-                    />
-                  </div>
+            {/* 우: 기본 정보 */}
+            <div>
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold mb-1">
+                    상품명
+                  </label>
+                  <input
+                      type="text"
+                      value={form?.name ?? ""}
+                      onChange={handleChange("name")}
+                      className="w-full border rounded px-3 py-2 text-sm"
+                      required
+                      disabled={!isOwner || saving}
+                  />
                 </div>
 
-                {!isOwner && !loading ? (
-                    <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">
-                      이 상품을 수정할 권한이 없습니다.
-                    </div>
-                ) : null}
+                <div>
+                  {/* 최소 가격 : 500, 최대 가격 : 100,000,000*/}
+                  <label className="block text-xs font-semibold mb-1">
+                    가격
+                  </label>
+                  <input
+                      type="number"
+                      min={PRODUCT_MIN_PRICE}
+                      max={PRODUCT_MAX_PRICE}
+                      value={form?.price ?? 0}
+                      onChange={handleChange("price")}
+                      className="w-full border rounded px-3 py-2 text-sm"
+                      disabled={!isOwner || saving}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold mb-1">
+                    수량
+                  </label>
+                  <input
+                      type="number"
+                      min={0}
+                      value={form?.quantity ?? 0}
+                      onChange={handleChange("quantity")}
+                      className="w-full border rounded px-3 py-2 text-sm"
+                      disabled={!isOwner || saving}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold mb-1">
+                    설명
+                  </label>
+                  <textarea
+                      value={form?.description ?? ""}
+                      onChange={handleChange("description")}
+                      className="w-full border rounded px-3 py-2 text-sm min-h-[120px]"
+                      disabled={!isOwner || saving}
+                  />
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <input
+                      id="certVisibility"
+                      type="checkbox"
+                      checked={!!form?.certVisibility}
+                      onChange={handleChange("certVisibility")}
+                      disabled={!isOwner || saving}
+                  />
+                  <label htmlFor="certVisibility" className="text-sm">
+                    증명서 공개
+                  </label>
+                </div>
 
                 {saveError && (
-                    <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg p-2">
-                      {saveError}
-                    </div>
+                    <div className="text-red-600 text-sm">{saveError}</div>
                 )}
 
-                <form
-                    onSubmit={handleSubmit}
-                    className="flex-1 flex flex-col gap-3 text-sm"
-                >
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">
-                      상품명
-                    </label>
-                    <input
-                        type="text"
-                        value={form?.name ?? ""}
-                        onChange={handleChange("name")}
-                        className="w-full border rounded px-3 py-2 text-sm"
-                        required
-                        disabled={!isOwner || saving}
-                    />
-                  </div>
-
-                  <div>
-                    {/* 최소 가격 : 500, 최대 가격 : 100,000,000*/}
-                    <label className="block text-xs font-semibold mb-1">
-                      가격
-                    </label>
-                    <input
-                        type="number"
-                        min={PRODUCT_MIN_PRICE}
-                        max={PRODUCT_MAX_PRICE}
-                        value={form?.price ?? 0}
-                        onChange={handleChange("price")}
-                        className="w-full border rounded px-3 py-2 text-sm"
-                        required
-                        disabled={!isOwner || saving}
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">
-                      수량
-                    </label>
-                    <input
-                        type="number"
-                        min={0}
-                        value={form?.quantity ?? 0}
-                        onChange={handleChange("quantity")}
-                        className="w-full border rounded px-3 py-2 text-sm"
-                        required
-                        disabled={!isOwner || saving}
-                    />
-                  </div>
-
-                  <div className="flex-1 flex flex-col">
-                    <label className="block text-xs font-semibold mb-1">
-                      설명
-                    </label>
-                    <textarea
-                        value={form?.description ?? ""}
-                        onChange={handleChange("description")}
-                        className="w-full border rounded px-3 py-2 text-sm flex-1 min-h-[120px]"
-                        disabled={!isOwner || saving}
-                    />
-                  </div>
-
-                  {/* ▼ 증명서 수정 섹션(세션 형태) */}
-                  <div className="mt-2 border-t pt-3">
-                    <div className="flex items-center justify-between">
-                      <div className="text-xs font-semibold">증명서 수정</div>
-                      <button
-                          type="button"
-                          className="px-2 py-1 border rounded text-xs"
-                          onClick={() => certInputRef.current?.click()}
-                          disabled={!isOwner || saving}
-                      >
-                        파일 선택
-                      </button>
-                    </div>
-                    <div className="mt-1 text-xs text-gray-500">
-                      {pendingCerts.length > 0
-                          ? `${pendingCerts.length}개 선택됨 (저장 시 기존 증명서 전체가 새 파일로 교체됩니다)`
-                          : "선택하지 않으면 기존 증명서 유지"}
-                    </div>
-                    <input
-                        ref={certInputRef}
-                        type="file"
-                        accept="image/*"
-                        multiple
-                        className="hidden"
-                        onChange={onChangeCerts}
-                    />
-                  </div>
-
-                  <div className="mt-2 flex justify-end gap-2">
-                    <button
-                        type="submit"
-                        disabled={!isOwner || saving}
-                        className="px-4 py-2 rounded text-xs font-semibold border bg-black text-white disabled:opacity-60"
-                    >
-                      {saving ? "저장 중..." : "수정 요청 보내기"}
-                    </button>
-                    <button
-                        type="button"
-                        onClick={handleCancel}
-                        className="px-3 py-2 border rounded text-xs"
-                    >
-                      취소
-                    </button>
-                  </div>
-                </form>
+                <div className="flex gap-2">
+                  <button
+                      type="submit"
+                      className="px-4 py-2 rounded bg-black text-white disabled:opacity-50"
+                      disabled={!isOwner || saving}
+                  >
+                    {saving ? "저장 중..." : "저장"}
+                  </button>
+                  <button
+                      type="button"
+                      className="px-4 py-2 rounded border"
+                      onClick={handleCancel}
+                      disabled={saving}
+                  >
+                    취소
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
+          </form>
         </div>
-
-        {/* 기존 증명서 뷰(읽기) - 편집은 위의 세션에서 선택 */}
-        <div className="mx-auto w-full max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12 mt-8">
-          <CertificateSection
-              visible={canSeeCertificates}
-              isOwner={isOwner}
-              certVisibility={data?.certVisibility}
-              urls={certificateUrls}
-          />
-        </div>
-
-        {!loading && error && (
-            <div className="mx-auto w-full max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12 mt-8 border border-red-300 bg-red-50 text-red-700 rounded-xl p-4 text-sm">
-              상세 정보를 불러오지 못했습니다.
-            </div>
-        )}
       </section>
   );
 }

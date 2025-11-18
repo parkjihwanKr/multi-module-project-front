@@ -40,14 +40,3 @@ export async function putToS3(url: string, file: File, extraHeaders?: Record<str
       = await fetch(url, { method: "PUT", credentials: "omit", headers, body: file });
   if (!res.ok) throw new Error(`S3 upload failed: ${res.status} ${res.statusText}`);
 }
-
-export async function deleteToS3(key: string) {
-  const url = `${DEV_API_GATEWAY}/${ENDPOINTS.productImages}`;
-
-  return callJSON(url, {
-    method: METHOD.delete,
-    credentials: "omit",
-    headers: { ...authHeaders(), "Content-Type": "application/json" },
-    body: { key },
-  });
-}

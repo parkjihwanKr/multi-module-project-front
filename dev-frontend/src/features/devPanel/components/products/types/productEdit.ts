@@ -3,6 +3,7 @@ export type RouteParams = {
 };
 
 export type EditFormState = {
+  certVisibility?: boolean;
   name: string;
   description: string;
   price: number;
