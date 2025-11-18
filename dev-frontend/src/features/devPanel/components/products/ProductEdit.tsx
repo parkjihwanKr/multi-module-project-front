@@ -53,6 +53,11 @@ export default function ProductEdit({ id }: ProductEditProps) {
     if (!me) refreshMe().catch(() => void 0);
   }, [me, refreshMe]);
 
+  const onImageClick = (i: number) => {
+    replaceIndexRef.current = i;
+    imageInputRef.current?.click();
+  };
+
   const onChangeImages = (e: ChangeEvent<HTMLInputElement>) => {
     const fs = Array.from(e.target.files ?? []).filter((f) => f && f.size > 0);
     if (!fs.length) return;
@@ -120,11 +125,6 @@ export default function ProductEdit({ id }: ProductEditProps) {
                 : e.target.value;
             setForm((prev) => ({ ...(prev ?? ({} as EditFormState)), [key]: e.target.type === "number" ? Number(v) : v }));
           };
-
-  const onClickReplaceImage = (i: number) => () => {
-    replaceIndexRef.current = i;
-    imageInputRef.current?.click();
-  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -272,7 +272,8 @@ export default function ProductEdit({ id }: ProductEditProps) {
                   indicator={indicator}
                   loading={loading}
                   alt={data?.name ?? "상품 이미지"}
-                  // onClickReplaceImage 제거: MediaPanel Props에 없음
+                  onImageClick={onImageClick}
+                  canEdit={isOwner && !saving}
               />
 
               <input
@@ -380,15 +381,6 @@ export default function ProductEdit({ id }: ProductEditProps) {
                       disabled={saving}
                   >
                     취소
-                  </button>
-                  {/* 이미지 교체 트리거 버튼(선택): 첫(커버) 이미지 교체 */}
-                  <button
-                      type="button"
-                      className="px-4 py-2 rounded border"
-                      onClick={onClickReplaceImage(0)}
-                      disabled={!isOwner || saving}
-                  >
-                    대표 이미지 교체
                   </button>
                 </div>
               </div>
