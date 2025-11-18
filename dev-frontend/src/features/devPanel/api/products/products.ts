@@ -162,7 +162,7 @@ export async function apiGetProductDetails(
 
 export async function apiUpdateProduct(id: string, input: ProductUpdateInput) {
   // create 와 동일하게 callJSON + ENDPOINTS.products 기반 경로 사용
-  return callJSON(`${ENDPOINTS.product}/${id}`, {
+  return callJSON(`${ENDPOINTS.products}/${id}`, {
     method: METHOD.patch,
     credentials: "omit",
     headers: { "Content-Type": "application/json", ...authHeaders() },
