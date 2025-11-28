@@ -1,5 +1,3 @@
-import React from "react";
-
 export type Provider = "TOSS" | "KAKAOPAY" | "NAVER";
 
 type Props = {
