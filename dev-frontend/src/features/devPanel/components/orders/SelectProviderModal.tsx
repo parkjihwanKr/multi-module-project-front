@@ -55,7 +55,7 @@ export default function SelectProviderModal({ open, onClose, onSelect }: Props) 
                     key={p}
                     type="button"
                     onClick={() => handleClick(p)}
-                    className="flex-1 flex flex-col items-center gap-1 rounded-xl border p-3 hover:bg-zinc-50
+                    className="flex-1 flex flex-col items-center gap-1 rounded-xl p-3 hover:bg-zinc-50
                          dark:hover:bg-zinc-800 transition"
                 >
                   <img
