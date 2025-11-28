@@ -17,7 +17,7 @@ import {
   type PresignInputItem,
   putToS3,
 } from "../../../devPanel/api/files/uploads";
-import { apiUpdateProduct } from "../../api/products/products";
+import {apiUpdateProduct} from "../../api/products/products";
 
 // presign 응답 언랩 후 사용할 로컬 타입
 type PresignedItem = {

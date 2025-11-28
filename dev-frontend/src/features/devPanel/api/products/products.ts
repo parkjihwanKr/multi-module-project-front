@@ -6,7 +6,8 @@ import {
   buildSummarizedProductsQuery,
   GetSummarizedProductsParams,
   ProductCreateInput,
-  ProductDetailsData, ProductUpdateInput,
+  ProductDetailsData,
+  ProductUpdateInput,
   SummarizedProductsResp,
 } from "./types/index.ts";
 import {toPublicUrl} from "../../components/products/lib/toPublicUrl";

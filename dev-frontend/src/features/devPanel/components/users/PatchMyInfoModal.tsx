@@ -1,12 +1,7 @@
 import React, {useEffect, useMemo, useRef, useState} from "react";
 import {apiPatchMyInfo} from "../../api/users/users.ts";
 import {useMeStore} from "../../store/meStore.ts";
-import {
-  buttonGhostCls,
-  buttonPrimaryCls,
-  inputCls,
-  labelTextCls
-} from "../common/formClasses.ts";
+import {buttonGhostCls, buttonPrimaryCls, inputCls, labelTextCls} from "../common/formClasses.ts";
 import ModalBase from "../common/ModalBase.tsx";
 import type {Me} from "../../store/meStore";
 

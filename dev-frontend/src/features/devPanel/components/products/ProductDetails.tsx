@@ -10,7 +10,8 @@ import MediaPanel from "./MediaPanel.tsx";
 import DetailsSidebar from "./DetailsSidebar.tsx";
 import CertificateSection from "./CertificateSection.tsx";
 import DeleteProductModal from "./DeleteProductModal.tsx";
-import {apiDeleteProduct} from "@/features/devPanel/api";
+import {apiDeleteProduct} from "../../api/products/products.ts";
+import type {Provider} from "../orders/SelectProviderModal";
 
 export default function ProductDetails({ id }: { id?: string }) {
   const params = useParams();
@@ -82,8 +83,50 @@ export default function ProductDetails({ id }: { id?: string }) {
       await apiDeleteProduct(data.id);
       setShowDeleteModal(false);
       navigate("/my-products");
-    } catch (e : any) {
+    } catch (e: any) {
       console.log(e?.message ?? "상품 삭제에 실패했습니다.");
+    }
+  };
+
+  /** 🔥 TOSS DEV 결제창 오픈 로직 */
+  const handleOrder = async (qty: number, provider: Provider) => {
+    if (provider !== "TOSS") return; // 방어: 실제로는 TOSS만 들어옴
+
+    if (!data?.id || !data?.price) {
+      alert("상품 정보가 올바르지 않습니다.");
+      return;
+    }
+
+    const clientKey = import.meta.env.VITE_TOSS_CLIENT_KEY as string | undefined;
+    if (!clientKey) {
+      console.error("VITE_TOSS_CLIENT_KEY 가 설정되지 않았습니다.");
+      alert("결제 설정이 올바르지 않습니다. (clientKey 누락)");
+      return;
+    }
+
+    const amount = data.price * qty;
+    const orderId = `${data.id}-${Date.now()}`;
+    const orderName = data.name ?? "상품";
+
+    const tossPaymentsFactory = (window as any).TossPayments;
+    if (typeof tossPaymentsFactory !== "function") {
+      alert("TossPayments 스크립트가 로드되지 않았습니다.");
+      return;
+    }
+
+    const tossPayments = tossPaymentsFactory(clientKey);
+
+    try {
+      await tossPayments.requestPayment("카드", {
+        amount,
+        orderId,
+        orderName,
+        successUrl: `${window.location.origin}/payments/toss/success`,
+        failUrl: `${window.location.origin}/payments/toss/fail`,
+      });
+    } catch (e) {
+      console.error("Toss 결제 요청 실패:", e);
+      // 사용자가 결제를 취소한 경우 등은 여기로 들어옴
     }
   };
 
@@ -137,16 +180,13 @@ export default function ProductDetails({ id }: { id?: string }) {
                   isOwner={isOwner}
                   onEdit={handleEdit}
                   onDelete={handleDeleteClick}
-                  onOrder={(qty) => {
-                    // TODO: 주문 처리 로직
-                    console.log("order", data?.id, qty);
-                  }}
+                  onOrder={handleOrder}
               />
             </div>
           </div>
         </div>
 
-        {/* 설명: 동일한 확장 컨테이너 사용 */}
+        {/* 설명 */}
         <div className="mx-auto w-full max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12 mt-8">
           <h2 className="text-lg font-semibold mb-3">설명</h2>
           <div className="border rounded-xl p-4 min-h-24 whitespace-pre-wrap text-sm">
@@ -154,7 +194,7 @@ export default function ProductDetails({ id }: { id?: string }) {
           </div>
         </div>
 
-        {/* 증명서: 동일한 컨테이너 */}
+        {/* 증명서 */}
         <div className="mx-auto w-full max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12">
           <CertificateSection
               visible={canSeeCertificates}
@@ -164,7 +204,7 @@ export default function ProductDetails({ id }: { id?: string }) {
           />
         </div>
 
-        {/* 에러: 동일 컨테이너 */}
+        {/* 에러 */}
         {!loading && error && (
             <div className="mx-auto w-full max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12 mt-8 border border-red-300 bg-red-50 text-red-700 rounded-xl p-4 text-sm">
               상세 정보를 불러오지 못했습니다.

@@ -1,5 +1,5 @@
-import { statusBadgeClass, statusToLabel } from "./constants/status";
-import { toPublicUrl } from "./lib/toPublicUrl";
+import {statusBadgeClass, statusToLabel} from "./constants/status";
+import {toPublicUrl} from "./lib/toPublicUrl";
 
 type Props = {
   items: Array<{
