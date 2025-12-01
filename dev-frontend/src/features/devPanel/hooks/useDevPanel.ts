@@ -109,7 +109,9 @@ export function useDevPanel() {
       let success = 0, fail = 0;
 
       const worker = async (count: number) => {
-        const test = count++;
+        alert("count : ", count);
+        // TODO: 해당 demo file 삭제 예정
+        // ex) for (let i = 0; i < count; i++) { await apiOrderOne(...); }
         return;
       };
 
