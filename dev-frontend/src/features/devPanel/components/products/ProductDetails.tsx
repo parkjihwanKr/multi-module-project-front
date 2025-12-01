@@ -12,6 +12,7 @@ import CertificateSection from "./CertificateSection.tsx";
 import DeleteProductModal from "./DeleteProductModal.tsx";
 import {apiDeleteProduct} from "../../api/products/products.ts";
 import type {Provider} from "../orders/SelectProviderModal";
+import { apiPrepareOrder } from "@/features/devPanel/api";
 
 export default function ProductDetails({ id }: { id?: string }) {
   const params = useParams();
@@ -60,15 +61,12 @@ export default function ProductDetails({ id }: { id?: string }) {
 
   const statusText = useMemo(() => statusToLabel(data?.status), [data?.status]);
 
-  // 넓어진 레이아웃에 맞춰 패널 높이 상향
   const PANEL_HEIGHT = 520;
 
-  // 삭제 모달 상태
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const handleEdit = () => {
     if (!data?.id) return;
-    // ProductEditPage가 /products/:id/edit 에 매핑되어 있다고 가정
     navigate(`/products/${data.id}/edit`);
   };
 
@@ -88,9 +86,8 @@ export default function ProductDetails({ id }: { id?: string }) {
     }
   };
 
-  /** 🔥 TOSS DEV 결제창 오픈 로직 */
   const handleOrder = async (qty: number, provider: Provider) => {
-    if (provider !== "TOSS") return; // 방어: 실제로는 TOSS만 들어옴
+    if (provider !== "TOSS") return; // 현재는 TOSS만 사용
 
     if (!data?.id || !data?.price) {
       alert("상품 정보가 올바르지 않습니다.");
@@ -104,10 +101,6 @@ export default function ProductDetails({ id }: { id?: string }) {
       return;
     }
 
-    const amount = data.price * qty;
-    const orderId = `${data.id}-${Date.now()}`;
-    const orderName = data.name ?? "상품";
-
     const tossPaymentsFactory = (window as any).TossPayments;
     if (typeof tossPaymentsFactory !== "function") {
       alert("TossPayments 스크립트가 로드되지 않았습니다.");
@@ -117,16 +110,32 @@ export default function ProductDetails({ id }: { id?: string }) {
     const tossPayments = tossPaymentsFactory(clientKey);
 
     try {
+      // 1) 서버에 주문 준비(prepare) 요청
+      const prepareOrderApiResp = await apiPrepareOrder(data.id);
+      if (prepareOrderApiResp.status !== 200) {
+        alert("주문 준비에 실패했습니다. 잠시 후 다시 시도해주세요.");
+        return;
+      }
+
+      const orderId = prepareOrderApiResp.data?.orderId;
+      if (!orderId) {
+        alert("주문 준비 응답에 orderId가 없습니다.");
+        return;
+      }
+
+      const amount = data.price * qty;
+      const orderName = data.name ?? "상품";
+
+      // 2) Toss 결제창 호출 → 이후 브라우저가 successUrl / failUrl 로 리다이렉트됨
       await tossPayments.requestPayment("카드", {
         amount,
         orderId,
         orderName,
-        successUrl: `${window.location.origin}/payments/toss/success`,
+        successUrl: `${window.location.origin}/payments/toss/success?productId=${data.id}&qty=${qty}`,
         failUrl: `${window.location.origin}/payments/toss/fail`,
       });
     } catch (e) {
       console.error("Toss 결제 요청 실패:", e);
-      // 사용자가 결제를 취소한 경우 등은 여기로 들어옴
     }
   };
 
@@ -151,10 +160,10 @@ export default function ProductDetails({ id }: { id?: string }) {
           </div>
         </div>
 
-        {/* 본문 그리드: 컨테이너 폭 확장 */}
+        {/* 본문 그리드 */}
         <div className="mx-auto w-full max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            {/* 좌: 이미지 (2/3) */}
+            {/* 좌: 이미지 */}
             <div className="lg:col-span-8 xl:col-span-8 2xl:col-span-8">
               <MediaPanel
                   height={PANEL_HEIGHT}
@@ -168,7 +177,7 @@ export default function ProductDetails({ id }: { id?: string }) {
               />
             </div>
 
-            {/* 우: 사이드바 (1/3) */}
+            {/* 우: 사이드바 */}
             <div className="lg:col-span-4 xl:col-span-4 2xl:col-span-4 h-full">
               <DetailsSidebar
                   height={PANEL_HEIGHT}

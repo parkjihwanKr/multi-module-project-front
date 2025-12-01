@@ -16,6 +16,7 @@ export const ENDPOINTS = {
   productFiles : `v1/products/files`,
   summarizedProducts : `v1/products/summarized`,
   productDetails: (id: string) => `v1/products/${id}`,
+  prepareOrders: (productId: string) => `v1/products/${productId}/orders/prepare`,
   orders: "v1/orders",
   payments: "v1/payments",
   callback: "https://api.dev.baegobiseu.com/v1/auth/callback",
