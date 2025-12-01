@@ -30,14 +30,14 @@ import {authHeaders} from "../core/authMemory";
  *     @Size(max = 255, message = "memo는 최대 255자까지 가능합니다.")
  *     private String memo;*/
 export type OrderCreateInput = {
-  orderId: number;
-  productId: number;
+  orderId: string;
+  productId: string;
   paymentKey: string;
   amount: number;
   quantity: number;
   paymentMethod: string;
   paymentProvider: string;
-  memo: string;
+  memo: string | null;
 };
 
 export async function apiPrepareOrder(productId) {

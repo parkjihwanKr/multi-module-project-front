@@ -12,7 +12,7 @@ import CertificateSection from "./CertificateSection.tsx";
 import DeleteProductModal from "./DeleteProductModal.tsx";
 import {apiDeleteProduct} from "../../api/products/products.ts";
 import type {Provider} from "../orders/SelectProviderModal";
-import { apiPrepareOrder } from "@/features/devPanel/api";
+import {apiPrepareOrder} from "../../api/orders/orders.ts";
 
 export default function ProductDetails({ id }: { id?: string }) {
   const params = useParams();

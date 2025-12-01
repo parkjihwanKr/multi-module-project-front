@@ -34,11 +34,6 @@ export default function TossPaymentSuccessPage() {
         return;
       }
 
-      // productId는 서버에서 orderId → prepare 조회로 복구할 수 있다면 필수는 아님
-      if (!productId) {
-        console.warn("[TossSuccess] productId가 쿼리 파라미터에 없습니다. 서버에서 orderId로 복구해야 합니다.");
-      }
-
       try {
         setLoading(true);
 

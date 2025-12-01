@@ -1,7 +1,7 @@
 // src/features/devPanel/hooks/useDevPanel.ts
 import {useCallback, useState} from "react";
 import {getRedirectUrl} from "../api/env";
-import {apiLogout, apiMyInfo, apiCreateOrder, apiPaymentsMe} from "../api/index";
+import {apiLogout, apiMyInfo, apiPaymentsMe} from "../api/index";
 
 type StdResp<T = unknown> = {
   ok: boolean;
@@ -109,10 +109,8 @@ export function useDevPanel() {
       let success = 0, fail = 0;
 
       const worker = async (count: number) => {
-        for (let i = 0; i < count; i++) {
-          const { ok } = await apiCreateOrder({ productId: 1, quantity: 1 });
-          if (ok) success++; else fail++;
-        }
+        const test = count++;
+        return;
       };
 
       const per = Math.floor(N / concurrency);
