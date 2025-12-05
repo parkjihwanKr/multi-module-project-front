@@ -19,9 +19,15 @@ export type PresignInputItem = {
   productName?: string;
 };
 
+export type PresignBatchBody = {
+  statusCode: number;
+  ok: boolean;
+  data: RoleDocPresignRespItem[];
+};
+
 export async function apiPostPresignBatch(input: PresignInputItem[]) {
   const url = `${DEV_API_GATEWAY}/${ENDPOINTS.presign}`;
-  return callJSON<{ ok: boolean; presigned: RoleDocPresignRespItem[] }>(url, {
+  return callJSON<PresignBatchBody>(url, {
     method: METHOD.post,
     credentials: "omit",
     headers: { ...authHeaders(), "Content-Type": "application/json" },
