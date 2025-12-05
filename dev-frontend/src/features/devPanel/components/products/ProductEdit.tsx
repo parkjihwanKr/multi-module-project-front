@@ -156,15 +156,21 @@ export default function ProductEdit({ id }: ProductEditProps) {
         }));
 
         const presignResp = await apiPostPresignBatch(presignItems);
-        if (!presignResp.ok || !presignResp.data?.ok) {
-          throw new Error(presignResp?.statusText || "이미지 presign 실패");
+        const payload = presignResp.data;
+
+        if (!presignResp.ok || !payload?.ok) {
+          throw new Error(presignResp.statusText || "이미지 presign 실패");
         }
-        const presigned: PresignedItem[] =
-            presignResp.data.presigned.map((p: any) => ({
-              key: p.key,
-              url: p.url,
-              headers: p.headers,
-            }));
+
+        if (!Array.isArray(payload.data) || payload.data.length !== pendingEntries.length) {
+          throw new Error("이미지 presign 개수가 요청 개수와 다릅니다.");
+        }
+
+        const presigned: PresignedItem[] = payload.data.map((p) => ({
+          key: p.key,
+          url: p.url,
+          headers: p.headers,
+        }));
 
         // 업로드 및 키 반영
         let pi = 0;
@@ -189,15 +195,21 @@ export default function ProductEdit({ id }: ProductEditProps) {
         }));
 
         const presignResp = await apiPostPresignBatch(presignItems);
-        if (!presignResp.ok || !presignResp.data?.ok) {
-          throw new Error(presignResp?.statusText || "증명서 presign 실패");
+        const payload = presignResp.data;
+
+        if (!presignResp.ok || !payload?.ok) {
+          throw new Error(presignResp.statusText || "증명서 presign 실패");
         }
-        const presigned: PresignedItem[] =
-            presignResp.data.presigned.map((p: any) => ({
-              key: p.key,
-              url: p.url,
-              headers: p.headers,
-            }));
+
+        if (!Array.isArray(payload.data) || payload.data.length !== pendingCerts.length) {
+          throw new Error("증명서 presign 개수가 요청 개수와 다릅니다.");
+        }
+
+        const presigned: PresignedItem[] = payload.data.map((p) => ({
+          key: p.key,
+          url: p.url,
+          headers: p.headers,
+        }));
 
         const newCertKeys: string[] = [];
         for (let c = 0; c < pendingCerts.length; c++) {
