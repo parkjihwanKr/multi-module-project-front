@@ -108,7 +108,7 @@ export function useDevPanel() {
       const concurrency = 5;
       let success = 0, fail = 0;
 
-      const worker = async (count: number) => {
+      const worker = async () => {
         // TODO: 해당 demo file 삭제 예정
         // ex) for (let i = 0; i < count; i++) { await apiOrderOne(...); }
         return;
