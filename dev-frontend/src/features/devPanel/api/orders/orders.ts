@@ -6,11 +6,16 @@ import {OrderCreateInput} from "./types/req.ts";
 import {PrepareOrderResp} from "./types/resp.ts";
 
 export async function apiPrepareOrder(productId: string): Promise<PrepareOrderResp> {
-  return callJSON(`${ENDPOINTS.prepareOrders(productId)}`, {
+  const raw = await callJSON(`${ENDPOINTS.prepareOrders(productId)}`, {
     method: METHOD.post,
     credentials: "omit",
     headers: { ...authHeaders() },
   });
+
+  return {
+    status: raw.status,
+    data: raw.data?.data ?? null,
+  };
 }
 
 export async function apiCreateOrder(input: OrderCreateInput) {
