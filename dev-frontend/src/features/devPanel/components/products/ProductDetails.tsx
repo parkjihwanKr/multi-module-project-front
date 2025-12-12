@@ -117,7 +117,10 @@ export default function ProductDetails({ id }: { id?: string }) {
         return;
       }
 
-      const orderId = prepareOrderApiResp.data?.orderId;
+      if(prepareOrderApiResp.data?.orderStatus !== "PREPARE")
+        alert("해당 주문은 결제 대기 상품이 아닙니다.");
+
+      const orderId = prepareOrderApiResp.data?.id;
       if (!orderId) {
         alert("주문 준비 응답에 orderId가 없습니다.");
         return;

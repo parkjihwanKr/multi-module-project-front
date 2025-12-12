@@ -1,7 +1,8 @@
 export type PrepareOrderResp = {
   status: number;
   data?: {
-    orderId?: string;
+    id?: string;
     idempotentKey?: string;
+    orderStatus?: string;
   } | null;
 };
