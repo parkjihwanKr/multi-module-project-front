@@ -120,14 +120,15 @@ export default function ProductDetails({ id }: { id?: string }) {
       if(prepareOrderApiResp.data?.orderStatus !== "PREPARE")
         alert("해당 주문은 결제 대기 상품이 아닙니다.");
 
-      const orderId = prepareOrderApiResp.data?.id;
-      if (!orderId) {
+      const orderId = prepareOrderApiResp.data?.id ?? "";
+      if (orderId === "") {
         alert("주문 준비 응답에 orderId가 없습니다.");
         return;
       }
 
       const amount = data.price * qty;
       const orderName = data.name ?? "상품";
+      const idempotencyKey = prepareOrderApiResp.data?.idempotencyKey ?? "";
 
       // 2) Toss 결제창 호출 → 이후 브라우저가 successUrl / failUrl 로 리다이렉트됨
       await tossPayments.requestPayment("카드", {
@@ -135,8 +136,9 @@ export default function ProductDetails({ id }: { id?: string }) {
         orderId,
         orderName,
         successUrl: `${window.location.origin}/payments/toss/success` +
-            `?productId=${encodeURIComponent(data.id)}&qty=${qty}` +
-            `&idempotencyKey=${encodeURIComponent(prepareOrderApiResp.data?.idempotencyKey)}`,
+            `?productId=${encodeURIComponent(data.id)}` +
+            `&qty=${qty}` +
+            `&idempotencyKey=${encodeURIComponent(idempotencyKey)}`,
         failUrl: `${window.location.origin}/payments/toss/fail`,
       });
     } catch (e) {
