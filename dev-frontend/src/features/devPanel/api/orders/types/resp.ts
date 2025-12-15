@@ -2,7 +2,7 @@ export type PrepareOrderResp = {
   status: number;
   data?: {
     id?: string;
-    idempotentKey?: string;
+    idempotencyKey?: string;
     orderStatus?: string;
   } | null;
 };

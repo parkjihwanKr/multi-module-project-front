@@ -134,7 +134,9 @@ export default function ProductDetails({ id }: { id?: string }) {
         amount,
         orderId,
         orderName,
-        successUrl: `${window.location.origin}/payments/toss/success?productId=${data.id}&qty=${qty}`,
+        successUrl: `${window.location.origin}/payments/toss/success` +
+            `?productId=${encodeURIComponent(data.id)}&qty=${qty}` +
+            `&idempotencyKey=${encodeURIComponent(prepareOrderApiResp.data?.idempotencyKey)}`,
         failUrl: `${window.location.origin}/payments/toss/fail`,
       });
     } catch (e) {

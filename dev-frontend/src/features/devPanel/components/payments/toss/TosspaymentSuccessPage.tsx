@@ -17,6 +17,7 @@ export default function TossPaymentSuccessPage() {
       const orderId = searchParams.get("orderId");
       const amountStr = searchParams.get("amount");
       const productId = searchParams.get("productId"); // successUrl에서 붙여준 값
+      const idempotencyKey = searchParams.get("idempotencyKey");
       const qtyStr = searchParams.get("qty") ?? searchParams.get("quantity");
 
       // 1) 기본 파라미터 검증
@@ -46,6 +47,7 @@ export default function TossPaymentSuccessPage() {
           quantity,               // 구매 수량
           paymentMethod: "CARD",  // 필요하면 successUrl 추가 파라미터/서버 응답으로 교체
           paymentProvider: "TOSS",
+          idempotencyKey: idempotencyKey,
           memo: "TOSS 결제 성공 후 생성된 주문입니다.",
         } as OrderCreateInput;
 

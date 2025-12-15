@@ -6,5 +6,6 @@ export type OrderCreateInput = {
   quantity: number;
   paymentMethod: string;
   paymentProvider: string;
+  idempotencyKey: string;
   memo: string | null;
 };
