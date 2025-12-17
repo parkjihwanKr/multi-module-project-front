@@ -128,6 +128,7 @@ export default function ProductDetails({ id }: { id?: string }) {
 
       const amount = data.price * qty;
       const orderName = data.name ?? "상품";
+
       const idempotencyKey = prepareOrderApiResp.data?.idempotencyKey ?? "";
 
       // 2) Toss 결제창 호출 → 이후 브라우저가 successUrl / failUrl 로 리다이렉트됨

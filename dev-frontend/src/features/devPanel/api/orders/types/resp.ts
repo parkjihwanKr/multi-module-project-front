@@ -4,5 +4,6 @@ export type PrepareOrderResp = {
     id?: string;
     idempotencyKey: string;
     orderStatus?: string;
+    reservationExpiredAt?: number;
   } | null;
 };
