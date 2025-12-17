@@ -13,6 +13,16 @@ export type ProductCreateInput = {
   certificateKeyList: string[];
 };
 
+export type ProductUpdateInput = {
+  name: string;
+  description: string | null;
+  price: number;
+  quantity: number;
+  coverImageKey?: string | null;
+  imageKeyList?: string[];
+  certificateKeyList?: string[];
+};
+
 export type ProductIndexHint =
     | "USER_SUB"
     | "NAME"

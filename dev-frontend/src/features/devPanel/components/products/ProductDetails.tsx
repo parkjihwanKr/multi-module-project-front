@@ -1,14 +1,18 @@
 // src/features/product/components/products/ProductDetails.tsx
-import {useEffect, useMemo} from "react";
+import {useEffect, useMemo, useState} from "react";
 import {useNavigate, useParams} from "react-router-dom";
 import {useProductDetails} from "./hooks/useProductDetails";
 import {useImagePager} from "./hooks/useImagePager";
 import {statusToLabel} from "./constants/status";
 import {useMeStore} from "../../store/meStore.ts";
 import {normalizeCdnUrl} from "./utils/normalizeCdnUrl";
-import MediaPanel from "./components/MediaPanel";
-import DetailsSidebar from "./components/DetailsSidebar";
-import CertificateSection from "./components/CertificateSection";
+import MediaPanel from "./MediaPanel.tsx";
+import DetailsSidebar from "./DetailsSidebar.tsx";
+import CertificateSection from "./CertificateSection.tsx";
+import DeleteProductModal from "./DeleteProductModal.tsx";
+import {apiDeleteProduct} from "../../api/products/products.ts";
+import type {Provider} from "../orders/SelectProviderModal";
+import {apiPrepareOrder} from "../../api/orders/orders.ts";
 
 export default function ProductDetails({ id }: { id?: string }) {
   const params = useParams();
@@ -57,8 +61,91 @@ export default function ProductDetails({ id }: { id?: string }) {
 
   const statusText = useMemo(() => statusToLabel(data?.status), [data?.status]);
 
-  // 넓어진 레이아웃에 맞춰 패널 높이 상향
   const PANEL_HEIGHT = 520;
+
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+
+  const handleEdit = () => {
+    if (!data?.id) return;
+    navigate(`/products/${data.id}/edit`);
+  };
+
+  const handleDeleteClick = () => {
+    if (!data?.id) return;
+    setShowDeleteModal(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!data?.id) return;
+    try {
+      await apiDeleteProduct(data.id);
+      setShowDeleteModal(false);
+      navigate("/my-products");
+    } catch (e: any) {
+      console.log(e?.message ?? "상품 삭제에 실패했습니다.");
+    }
+  };
+
+  const handleOrder = async (qty: number, provider: Provider) => {
+    if (provider !== "TOSS") return; // 현재는 TOSS만 사용
+
+    if (!data?.id || !data?.price) {
+      alert("상품 정보가 올바르지 않습니다.");
+      return;
+    }
+
+    const clientKey = import.meta.env.VITE_TOSS_CLIENT_KEY as string | undefined;
+    if (!clientKey) {
+      console.error("VITE_TOSS_CLIENT_KEY 가 설정되지 않았습니다.");
+      alert("결제 설정이 올바르지 않습니다. (clientKey 누락)");
+      return;
+    }
+
+    const tossPaymentsFactory = (window as any).TossPayments;
+    if (typeof tossPaymentsFactory !== "function") {
+      alert("TossPayments 스크립트가 로드되지 않았습니다.");
+      return;
+    }
+
+    const tossPayments = tossPaymentsFactory(clientKey);
+
+    try {
+      // 1) 서버에 주문 준비(prepare) 요청
+      const prepareOrderApiResp = await apiPrepareOrder(data.id);
+      if (prepareOrderApiResp.status !== 200) {
+        alert("주문 준비에 실패했습니다. 잠시 후 다시 시도해주세요.");
+        return;
+      }
+
+      if(prepareOrderApiResp.data?.orderStatus !== "PREPARE")
+        alert("해당 주문은 결제 대기 상품이 아닙니다.");
+
+      const orderId = prepareOrderApiResp.data?.id ?? "";
+      if (orderId === "") {
+        alert("주문 준비 응답에 orderId가 없습니다.");
+        return;
+      }
+
+      const amount = data.price * qty;
+      const orderName = data.name ?? "상품";
+
+      const idempotencyKey = prepareOrderApiResp.data?.idempotencyKey ?? "";
+
+      // 2) Toss 결제창 호출 → 이후 브라우저가 successUrl / failUrl 로 리다이렉트됨
+      await tossPayments.requestPayment("카드", {
+        amount,
+        orderId,
+        orderName,
+        successUrl: `${window.location.origin}/payments/toss/success` +
+            `?productId=${encodeURIComponent(data.id)}` +
+            `&qty=${qty}` +
+            `&idempotencyKey=${encodeURIComponent(idempotencyKey)}`,
+        failUrl: `${window.location.origin}/payments/toss/fail`,
+      });
+    } catch (e) {
+      console.error("Toss 결제 요청 실패:", e);
+    }
+  };
 
   return (
       <section className="relative min-h-screen overflow-y-auto">
@@ -66,19 +153,26 @@ export default function ProductDetails({ id }: { id?: string }) {
         <div className="mx-auto w-full max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12">
           <div className="mb-4">
             <h1 className="text-2xl md:text-3xl font-bold text-center">
-              {data?.name ?? (loading ? "로딩 중..." : error ? "상품을 찾을 수 없음" : "상품")}
+              {data?.name ??
+                  (loading
+                      ? "로딩 중..."
+                      : error
+                          ? "상품을 찾을 수 없음"
+                          : "상품")}
             </h1>
             <div className="mt-1 text-center text-xs text-gray-400">
-              {data?.updatedAt ? new Date(data.updatedAt).toLocaleString() : null}
+              {data?.updatedAt
+                  ? new Date(data.updatedAt).toLocaleString()
+                  : null}
             </div>
           </div>
         </div>
 
-        {/* 본문 그리드: 컨테이너 폭 확장 */}
+        {/* 본문 그리드 */}
         <div className="mx-auto w-full max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            {/* 좌: 이미지 (넓은 화면에선 9/10 칼럼) */}
-            <div className="lg:col-span-8 xl:col-span-9 2xl:col-span-10">
+            {/* 좌: 이미지 */}
+            <div className="lg:col-span-8 xl:col-span-8 2xl:col-span-8">
               <MediaPanel
                   height={PANEL_HEIGHT}
                   images={allImages}
@@ -91,8 +185,8 @@ export default function ProductDetails({ id }: { id?: string }) {
               />
             </div>
 
-            {/* 우: 사이드바 (3/2 칼럼) */}
-            <div className="lg:col-span-4 xl:col-span-3 2xl:col-span-2 h-full">
+            {/* 우: 사이드바 */}
+            <div className="lg:col-span-4 xl:col-span-4 2xl:col-span-4 h-full">
               <DetailsSidebar
                   height={PANEL_HEIGHT}
                   productName={data?.name ?? ""}
@@ -101,20 +195,15 @@ export default function ProductDetails({ id }: { id?: string }) {
                   unitPrice={data?.price ?? null}
                   stock={data?.quantity ?? null}
                   isOwner={isOwner}
-                  // TODO : 편집, 삭제 기능 추가
-                  onEdit={() => navigate(`/my-products/edit/${data?.id}`)}
-                  onDelete={() => navigate(`/my-products/delete/${data?.id}`)}
-                  onBack={() => navigate("/products")}
-                  onOrder={(qty) => {
-                    // TODO: 주문 처리 로직
-                    console.log("order", data?.id, qty);
-                  }}
+                  onEdit={handleEdit}
+                  onDelete={handleDeleteClick}
+                  onOrder={handleOrder}
               />
             </div>
           </div>
         </div>
 
-        {/* 설명: 동일한 확장 컨테이너 사용 */}
+        {/* 설명 */}
         <div className="mx-auto w-full max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12 mt-8">
           <h2 className="text-lg font-semibold mb-3">설명</h2>
           <div className="border rounded-xl p-4 min-h-24 whitespace-pre-wrap text-sm">
@@ -122,7 +211,7 @@ export default function ProductDetails({ id }: { id?: string }) {
           </div>
         </div>
 
-        {/* 증명서: 동일한 컨테이너 */}
+        {/* 증명서 */}
         <div className="mx-auto w-full max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12">
           <CertificateSection
               visible={canSeeCertificates}
@@ -132,12 +221,20 @@ export default function ProductDetails({ id }: { id?: string }) {
           />
         </div>
 
-        {/* 에러: 동일 컨테이너 */}
+        {/* 에러 */}
         {!loading && error && (
             <div className="mx-auto w-full max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12 mt-8 border border-red-300 bg-red-50 text-red-700 rounded-xl p-4 text-sm">
               상세 정보를 불러오지 못했습니다.
             </div>
         )}
+
+        {/* 삭제 확인 모달 */}
+        <DeleteProductModal
+            open={showDeleteModal}
+            productName={data?.name ?? ""}
+            onCancel={() => setShowDeleteModal(false)}
+            onConfirm={handleDeleteConfirm}
+        />
       </section>
   );
 }

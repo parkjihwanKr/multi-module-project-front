@@ -19,9 +19,15 @@ export type PresignInputItem = {
   productName?: string;
 };
 
+export type PresignBatchBody = {
+  statusCode: number;
+  ok: boolean;
+  data: RoleDocPresignRespItem[];
+};
+
 export async function apiPostPresignBatch(input: PresignInputItem[]) {
   const url = `${DEV_API_GATEWAY}/${ENDPOINTS.presign}`;
-  return callJSON<{ ok: boolean; presigned: RoleDocPresignRespItem[] }>(url, {
+  return callJSON<PresignBatchBody>(url, {
     method: METHOD.post,
     credentials: "omit",
     headers: { ...authHeaders(), "Content-Type": "application/json" },
@@ -36,6 +42,7 @@ export async function putToS3(url: string, file: File, extraHeaders?: Record<str
   }
   if (!headers.has("content-type") && file.type) headers.set("content-type", file.type);
 
-  const res = await fetch(url, { method: "PUT", credentials: "omit", headers, body: file });
+  const res
+      = await fetch(url, { method: "PUT", credentials: "omit", headers, body: file });
   if (!res.ok) throw new Error(`S3 upload failed: ${res.status} ${res.statusText}`);
 }

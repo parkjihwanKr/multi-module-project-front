@@ -7,12 +7,13 @@ import {
   GetSummarizedProductsParams,
   ProductCreateInput,
   ProductDetailsData,
+  ProductUpdateInput,
   SummarizedProductsResp,
 } from "./types/index.ts";
 import {toPublicUrl} from "../../components/products/lib/toPublicUrl";
 
 export async function apiCreateProduct(input: ProductCreateInput) {
-  return callJSON(`${ENDPOINTS.products}`, {
+  return callJSON(`${ENDPOINTS.product}`, {
     method: METHOD.post,
     credentials: "omit",
     headers: { "Content-Type": "application/json", ...authHeaders() },
@@ -157,5 +158,31 @@ export async function apiGetProductDetails(
     return { ok: true, data };
   } catch (e: any) {
     return { ok: false, error: e?.message || String(e) };
+  }
+}
+
+export async function apiUpdateProduct(id: string, input: ProductUpdateInput) {
+  // create 와 동일하게 callJSON + ENDPOINTS.products 기반 경로 사용
+  return callJSON(`${ENDPOINTS.products}/${id}`, {
+    method: METHOD.patch,
+    credentials: "omit",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: input,
+  });
+}
+
+export async function apiDeleteProduct(id : string){
+  const url = `${DEV_API_GATEWAY}/${ENDPOINTS.products}/${id}`;
+  const resp = await fetch(url, {
+    method: METHOD.delete,
+    credentials: "omit",
+    headers: {...authHeaders()}
+  });
+
+  if (!resp.ok) {
+    const text = await resp.text().catch(() => "");
+    throw new Error(
+        `상품 삭제 실패 (status=${resp.status}, body=${text || "no body"})`
+    );
   }
 }

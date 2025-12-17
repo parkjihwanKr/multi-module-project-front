@@ -1,8 +1,8 @@
 // src/features/devPanel/api/users/service.ts
-import {DEFAULT_MIME, MAX_ROLE_DOCS} from "./type/constants";
-import type {RequestPatchMyRoleWithFilesReq} from "./type/req";
+import {DEFAULT_MIME, MAX_ROLE_DOCS} from "../../api/users/types/constants";
+import type {RequestPatchMyRoleWithFilesReq} from "../../api/users/types/req.ts";
 import {apiPatchMyRole} from "./users.ts";
-import type {PresignInputItem} from "../files/uploads"; // 동일 타입 import
+import type {PresignInputItem} from "../files/uploads";
 import {apiPostPresignBatch, putToS3} from "../files/uploads"; // presign/S3 유틸
 
 export async function apiRequestPatchMyRole(input: RequestPatchMyRoleWithFilesReq) {
@@ -23,12 +23,22 @@ export async function apiRequestPatchMyRole(input: RequestPatchMyRoleWithFilesRe
     size: f.size,
     type: "role-doc" as const,
   }));
+
   const pre = await apiPostPresignBatch(metas);
-  if (!pre.ok || !pre.data?.ok) {
+
+  // pre: StdResp<{ statusCode: number; ok: boolean; data: PresignedItem[] }>
+  const payload = pre.data;
+
+  // HTTP 레벨 실패 또는 서버 payload ok=false 이면 그대로 에러 반환
+  if (!pre.ok || !payload?.ok) {
     return { ok: false, status: pre.status, statusText: pre.statusText, data: pre.data };
   }
 
-  const list = pre.data!.presigned;
+  // presign 리스트 추출: payload.data 가 배열이어야 함
+  const list = payload.data as
+      | { key: string; url: string; headers: Record<string, string> }[]
+      | undefined;
+
   if (!Array.isArray(list) || list.length !== selected.length) {
     return {
       ok: false,

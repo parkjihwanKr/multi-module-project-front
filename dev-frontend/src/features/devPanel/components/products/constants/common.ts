@@ -1,0 +1,3 @@
+export const PRODUCT_PANEL_HEIGHT = 520;
+export const PRODUCT_MAX_PRICE = 100000000;
+export const PRODUCT_MIN_PRICE = 500;

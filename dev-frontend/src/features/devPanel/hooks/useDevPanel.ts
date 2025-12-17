@@ -1,12 +1,7 @@
 // src/features/devPanel/hooks/useDevPanel.ts
 import {useCallback, useState} from "react";
 import {getRedirectUrl} from "../api/env";
-import {
-  apiLogout,
-  apiMyInfo,
-  apiOrderCreate,
-  apiPaymentsMe
-} from "../api/index";
+import {apiLogout, apiMyInfo, apiPaymentsMe} from "../api/index";
 
 type StdResp<T = unknown> = {
   ok: boolean;
@@ -108,24 +103,30 @@ export function useDevPanel() {
   const onOrderHundred = useCallback(async () => {
     if (!confirm("정말 상품 1개를 100번 주문하시겠습니까? (개발 환경 전용)")) return;
     setLoading(true);
+
     try {
       const N = 100;
       const concurrency = 5;
-      let success = 0, fail = 0;
+      let success = 0;
+      let fail = 0;
 
+      // 각 워커가 "count번" 요청을 보내도록 구현
       const worker = async (count: number) => {
+        // TODO: 나중에 apiOrderOne(...)으로 교체
         for (let i = 0; i < count; i++) {
-          const { ok } = await apiOrderCreate({ productId: 1, quantity: 1 });
-          if (ok) success++; else fail++;
+          const resp = await apiMyInfo(); // 임시 더미 API
+          if (resp.ok) success++;
+          else fail++;
         }
       };
 
       const per = Math.floor(N / concurrency);
       const remainder = N % concurrency;
+
       await Promise.all(
-          new Array(concurrency)
-          .fill(0)
-          .map((_, i) => worker(per + (i < remainder ? 1 : 0)))
+          Array.from({ length: concurrency }, (_, i) =>
+              worker(per + (i < remainder ? 1 : 0))
+          ),
       );
 
       show("상품 1개를 100번 주문 (요약)", { total: N, success, fail });

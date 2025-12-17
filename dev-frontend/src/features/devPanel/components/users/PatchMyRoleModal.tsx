@@ -1,7 +1,7 @@
 // src/features/devPanel/components/PatchMyRoleModal.tsx
 import React, {useState} from "react";
-import ModalBase from "../../common/ModalBase";
-import {buttonGhostCls, buttonPrimaryCls, inputCls, labelTextCls} from "../../common/formClasses";
+import ModalBase from "../common/ModalBase.tsx";
+import {buttonGhostCls, buttonPrimaryCls, inputCls, labelTextCls} from "../common/formClasses.ts";
 import {apiRequestPatchMyRole} from "../../api/users/service.ts";
 
 type Props = {

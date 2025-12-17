@@ -2,9 +2,9 @@
 import {DEV_API_GATEWAY, ENDPOINTS, METHOD} from "../env";
 import {callJSON} from "../core/callJson";
 import {authHeaders} from "../core/authMemory";
-import {PATHS} from "./type/constants";
-import type {PatchMyInfoReq, PatchMyRoleReq} from "./type/req";
-import type {Me} from "./type/resp";
+import {PATHS} from "@/features/devPanel/api/users/types/constants";
+import type {PatchMyInfoReq, PatchMyRoleReq} from "@/features/devPanel/api/users/types/req";
+import type {Me} from "@/features/devPanel/api/users/types/resp";
 
 // GET /v1/users/me
 export async function apiMyInfo() {
