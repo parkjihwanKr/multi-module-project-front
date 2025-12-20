@@ -18,10 +18,10 @@ export type ProductDetailsData = {
   name: string;
 
   // 필수/기본 속성
-  description: string | null;
-  price: number | null;
-  quantity: number | null;
-  status: string | null;
+  description: string;
+  price: number;
+  quantity: number;
+  status: string;
 
   // 표시용 URL들 (프론트가 바로 <img src> 등에 사용)
   coverImageUrl?: string | null;
