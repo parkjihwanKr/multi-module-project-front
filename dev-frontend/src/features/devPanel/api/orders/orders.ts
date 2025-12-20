@@ -2,37 +2,27 @@
 import {ENDPOINTS, METHOD} from "../env";
 import {callJSON} from "../core/callJson";
 import {authHeaders} from "../core/authMemory";
-import {OrderCreateInput} from "./types/req.ts";
+import {OrderCreateInput, PrepareOrderInput} from "./types/req.ts";
 import {PrepareOrderResp} from "./types/resp.ts";
 
 export async function apiPrepareOrder(
-    productId: string,
-    options?: { overwriteExisting?: boolean },
+    input: PrepareOrderInput,
 ): Promise<PrepareOrderResp> {
-  const overwrite = options?.overwriteExisting ? "true" : "false";
-  let status;
-  let data;
-  if (overwrite == "false")  {
-    const raw: any = await callJSON(`${ENDPOINTS.prepareOrders(productId)}`, {
-      method: METHOD.post,
-      credentials: "omit",
-      headers: { ...authHeaders() },
-    });
-    status = raw.status;
-    data = raw.data?.data ?? null;
-  } else if (overwrite == "true") {
-    const raw: any = await callJSON(`${ENDPOINTS.prepareOrdersOverwrite(productId, overwrite)}`, {
-      method: METHOD.post,
-      credentials: "omit",
-      headers: { ...authHeaders() },
-    });
-    status = raw.status;
-    data = raw.data?.data ?? null;
-  }
+  const { productId, overwriteExisting, price, quantity } = input;
+
+  const raw: any = await callJSON(
+      ENDPOINTS.prepareOrdersOverwrite(
+          productId, overwriteExisting, price, quantity,),
+      {
+        method: METHOD.post,
+        credentials: "omit",
+        headers: { ...authHeaders() },
+      },
+  );
 
   return {
-    status: status,
-    data: data,
+    status: raw.status,
+    data: raw.data?.data ?? null,
   };
 }
 

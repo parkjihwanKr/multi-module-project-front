@@ -119,7 +119,12 @@ export default function ProductDetails({ id }: { id?: string }) {
 
     try {
       // 처음 prepare 호출 — 옵션 사용 방식으로 변경
-      let resp = await apiPrepareOrder(data.id, { overwriteExisting: false });
+      const resp = await apiPrepareOrder({
+        productId: data.id,
+        overwriteExisting: "false",           // 처음엔 항상 false
+        price: String(data.price),            // number -> string
+        quantity: String(qty),                // number -> string
+      });
 
       if (resp.status !== 200 || !resp.data) {
         alert("주문 준비에 실패했습니다. 잠시 후 다시 시도해주세요.");
@@ -176,7 +181,13 @@ export default function ProductDetails({ id }: { id?: string }) {
       const { qty, productId } = pendingOrder;
 
       // overwrite prepare 호출 — 옵션 방식 적용됨
-      const resp = await apiPrepareOrder(productId, { overwriteExisting: true });
+      const resp = await apiPrepareOrder({
+        productId,
+        overwriteExisting: "true",            // overwrite 플래그 켜기
+        price: String(data.price),            // 동일하게 price/qty 전달
+        quantity: String(qty),
+      });
+
 
       if (resp.status !== 200 || !resp.data) {
         alert("새 주문 생성에 실패했습니다.");
