@@ -122,7 +122,7 @@ export default function ProductDetails({ id }: { id?: string }) {
       const resp = await apiPrepareOrder({
         productId: data.id,
         overwriteExisting: "false",           // 처음엔 항상 false
-        price: String(data.price),            // number -> string
+        price: String(data.price),            // productPrice / number -> string
         quantity: String(qty),                // number -> string
       });
 
@@ -187,7 +187,6 @@ export default function ProductDetails({ id }: { id?: string }) {
         price: String(data.price),            // 동일하게 price/qty 전달
         quantity: String(qty),
       });
-
 
       if (resp.status !== 200 || !resp.data) {
         alert("새 주문 생성에 실패했습니다.");
