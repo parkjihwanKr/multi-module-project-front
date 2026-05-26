@@ -3,7 +3,8 @@ export type PrepareOrderResp = {
   data?: {
     id?: string;
     idempotencyKey: string;
-    orderStatus?: string;
-    reservationExpiredAt?: number;
+    orderStatus: string;
+    reservationExpiredAt: string | number;
+    overwriteExisting: boolean;
   } | null;
 };

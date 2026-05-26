@@ -2,15 +2,23 @@
 import {ENDPOINTS, METHOD} from "../env";
 import {callJSON} from "../core/callJson";
 import {authHeaders} from "../core/authMemory";
-import {OrderCreateInput} from "./types/req.ts";
+import {OrderCreateInput, PrepareOrderInput} from "./types/req.ts";
 import {PrepareOrderResp} from "./types/resp.ts";
 
-export async function apiPrepareOrder(productId: string): Promise<PrepareOrderResp> {
-  const raw: any = await callJSON(`${ENDPOINTS.prepareOrders(productId)}`, {
-    method: METHOD.post,
-    credentials: "omit",
-    headers: { ...authHeaders() },
-  });
+export async function apiPrepareOrder(
+    input: PrepareOrderInput,
+): Promise<PrepareOrderResp> {
+  const { productId, overwriteExisting, price, quantity } = input;
+
+  const raw: any = await callJSON(
+      ENDPOINTS.prepareOrdersOverwrite(
+          productId, overwriteExisting, price, quantity,),
+      {
+        method: METHOD.post,
+        credentials: "omit",
+        headers: { ...authHeaders() },
+      },
+  );
 
   return {
     status: raw.status,

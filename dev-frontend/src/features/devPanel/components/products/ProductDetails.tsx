@@ -13,6 +13,7 @@ import DeleteProductModal from "./DeleteProductModal.tsx";
 import {apiDeleteProduct} from "../../api/products/products.ts";
 import type {Provider} from "../orders/SelectProviderModal";
 import {apiPrepareOrder} from "../../api/orders/orders.ts";
+import OverwriteOrderModal from "@/features/devPanel/components/orders/OverwriteOrderModal";
 
 export default function ProductDetails({ id }: { id?: string }) {
   const params = useParams();
@@ -65,6 +66,13 @@ export default function ProductDetails({ id }: { id?: string }) {
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
+  const [showOverwriteOrderModal, setShowOverwriteOrderModal] = useState(false);
+  const [pendingOrder, setPendingOrder] = useState<{
+    qty: number;
+    provider: Provider;
+    productId: string;
+  } | null>(null);
+
   const handleEdit = () => {
     if (!data?.id) return;
     navigate(`/products/${data.id}/edit`);
@@ -87,7 +95,7 @@ export default function ProductDetails({ id }: { id?: string }) {
   };
 
   const handleOrder = async (qty: number, provider: Provider) => {
-    if (provider !== "TOSS") return; // 현재는 TOSS만 사용
+    if (provider !== "TOSS") return;
 
     if (!data?.id || !data?.price) {
       alert("상품 정보가 올바르지 않습니다.");
@@ -110,33 +118,47 @@ export default function ProductDetails({ id }: { id?: string }) {
     const tossPayments = tossPaymentsFactory(clientKey);
 
     try {
-      // 1) 서버에 주문 준비(prepare) 요청
-      const prepareOrderApiResp = await apiPrepareOrder(data.id);
-      if (prepareOrderApiResp.status !== 200) {
+      // 처음 prepare 호출 — 옵션 사용 방식으로 변경
+      const resp = await apiPrepareOrder({
+        productId: data.id,
+        overwriteExisting: "false",           // 처음엔 항상 false
+        price: String(data.price),            // number -> string
+        quantity: String(qty),                // number -> string
+      });
+
+      if (resp.status !== 200 || !resp.data) {
         alert("주문 준비에 실패했습니다. 잠시 후 다시 시도해주세요.");
         return;
       }
 
-      if(prepareOrderApiResp.data?.orderStatus !== "PREPARE")
+      if (resp.data.orderStatus !== "PREPARE") {
         alert("해당 주문은 결제 대기 상품이 아닙니다.");
-
-      const orderId = prepareOrderApiResp.data?.id ?? "";
-      if (orderId === "") {
-        alert("주문 준비 응답에 orderId가 없습니다.");
         return;
       }
 
+      const overwriteExisting = resp.data.overwriteExisting;
+
+      if (overwriteExisting) {
+        setPendingOrder({
+          qty,
+          provider,
+          productId: data.id,
+        });
+        setShowOverwriteOrderModal(true);
+        return;
+      }
+
+      const orderId = resp.data.id;
+      const idempotencyKey = resp.data.idempotencyKey ?? "";
       const amount = data.price * qty;
       const orderName = data.name ?? "상품";
 
-      const idempotencyKey = prepareOrderApiResp.data?.idempotencyKey ?? "";
-
-      // 2) Toss 결제창 호출 → 이후 브라우저가 successUrl / failUrl 로 리다이렉트됨
       await tossPayments.requestPayment("카드", {
         amount,
         orderId,
         orderName,
-        successUrl: `${window.location.origin}/payments/toss/success` +
+        successUrl:
+            `${window.location.origin}/payments/toss/success` +
             `?productId=${encodeURIComponent(data.id)}` +
             `&qty=${qty}` +
             `&idempotencyKey=${encodeURIComponent(idempotencyKey)}`,
@@ -147,9 +169,62 @@ export default function ProductDetails({ id }: { id?: string }) {
     }
   };
 
+  const handleOverwriteConfirm = async () => {
+    if (!pendingOrder || !data) return;
+
+    const clientKey = import.meta.env.VITE_TOSS_CLIENT_KEY as string | undefined;
+    if (!clientKey) return;
+    const tossPaymentsFactory = (window as any).TossPayments;
+    const tossPayments = tossPaymentsFactory(clientKey);
+
+    try {
+      const { qty, productId } = pendingOrder;
+
+      // overwrite prepare 호출 — 옵션 방식 적용됨
+      const resp = await apiPrepareOrder({
+        productId,
+        overwriteExisting: "true",            // overwrite 플래그 켜기
+        price: String(data.price),            // 동일하게 price/qty 전달
+        quantity: String(qty),
+      });
+
+
+      if (resp.status !== 200 || !resp.data) {
+        alert("새 주문 생성에 실패했습니다.");
+        return;
+      }
+
+      const orderId = resp.data.id;
+      const idempotencyKey = resp.data.idempotencyKey ?? "";
+      const amount = data.price * qty;
+      const orderName = data.name ?? "상품";
+
+      setShowOverwriteOrderModal(false);
+      setPendingOrder(null);
+
+      await tossPayments.requestPayment("카드", {
+        amount,
+        orderId,
+        orderName,
+        successUrl:
+            `${window.location.origin}/payments/toss/success` +
+            `?productId=${encodeURIComponent(productId)}` +
+            `&qty=${qty}` +
+            `&idempotencyKey=${encodeURIComponent(idempotencyKey)}`,
+        failUrl: `${window.location.origin}/payments/toss/fail`,
+      });
+    } catch (e) {
+      console.error("overwrite 주문 처리 실패:", e);
+    }
+  };
+
+  const handleOverwriteCancel = () => {
+    setShowOverwriteOrderModal(false);
+    setPendingOrder(null);
+  };
+
   return (
       <section className="relative min-h-screen overflow-y-auto">
-        {/* 상단 타이틀 */}
         <div className="mx-auto w-full max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12">
           <div className="mb-4">
             <h1 className="text-2xl md:text-3xl font-bold text-center">
@@ -168,10 +243,8 @@ export default function ProductDetails({ id }: { id?: string }) {
           </div>
         </div>
 
-        {/* 본문 그리드 */}
         <div className="mx-auto w-full max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            {/* 좌: 이미지 */}
             <div className="lg:col-span-8 xl:col-span-8 2xl:col-span-8">
               <MediaPanel
                   height={PANEL_HEIGHT}
@@ -185,7 +258,6 @@ export default function ProductDetails({ id }: { id?: string }) {
               />
             </div>
 
-            {/* 우: 사이드바 */}
             <div className="lg:col-span-4 xl:col-span-4 2xl:col-span-4 h-full">
               <DetailsSidebar
                   height={PANEL_HEIGHT}
@@ -203,7 +275,6 @@ export default function ProductDetails({ id }: { id?: string }) {
           </div>
         </div>
 
-        {/* 설명 */}
         <div className="mx-auto w-full max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12 mt-8">
           <h2 className="text-lg font-semibold mb-3">설명</h2>
           <div className="border rounded-xl p-4 min-h-24 whitespace-pre-wrap text-sm">
@@ -211,7 +282,6 @@ export default function ProductDetails({ id }: { id?: string }) {
           </div>
         </div>
 
-        {/* 증명서 */}
         <div className="mx-auto w-full max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12">
           <CertificateSection
               visible={canSeeCertificates}
@@ -221,19 +291,23 @@ export default function ProductDetails({ id }: { id?: string }) {
           />
         </div>
 
-        {/* 에러 */}
         {!loading && error && (
             <div className="mx-auto w-full max-w-[1920px] 2xl:max-w-[2160px] px-10 2xl:px-12 mt-8 border border-red-300 bg-red-50 text-red-700 rounded-xl p-4 text-sm">
               상세 정보를 불러오지 못했습니다.
             </div>
         )}
 
-        {/* 삭제 확인 모달 */}
         <DeleteProductModal
             open={showDeleteModal}
             productName={data?.name ?? ""}
             onCancel={() => setShowDeleteModal(false)}
             onConfirm={handleDeleteConfirm}
+        />
+
+        <OverwriteOrderModal
+            open={showOverwriteOrderModal}
+            onCancel={handleOverwriteCancel}
+            onConfirm={handleOverwriteConfirm}
         />
       </section>
   );

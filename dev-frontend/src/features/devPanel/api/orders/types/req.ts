@@ -1,3 +1,11 @@
+// 테스트
+export type PrepareOrderInput = {
+  productId:string;
+  overwriteExisting:string;
+  price:string;
+  quantity:string;
+};
+
 export type OrderCreateInput = {
   orderId: string;
   productId: string;
