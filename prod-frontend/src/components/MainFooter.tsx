@@ -17,7 +17,7 @@ export default function MainFooter() {
           <dl className="footer-business">
             <div>
               <dt>상호명</dt>
-              <dd>밈커머스 주식회사</dd>
+              <dd>밈커머스 주식 회사</dd>
             </div>
             <div>
               <dt>대표자</dt>

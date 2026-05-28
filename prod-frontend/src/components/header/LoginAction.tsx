@@ -1,58 +1,61 @@
-import { requestLogin } from "../../features/auth/api/authSession";
+import googleIcon from "../../asset/icon/google.png";
+import kakaoIcon from "../../asset/icon/kakaotalk.png";
+import naverIcon from "../../asset/icon/naver101.png";
+import type { AuthProvider } from "../../features/auth/api/authSession";
 
 type LoginProvider = {
-  id: "kakao" | "naver" | "google";
+  id: AuthProvider;
   label: string;
-  oauthPath: string;
+  icon: string;
+  enabled: boolean;
 };
 
 type LoginActionProps = {
-  onLoginComplete: (username: string) => void;
+  onProviderLogin: (provider: AuthProvider) => void;
 };
 
 const providers: LoginProvider[] = [
   {
-    id: "kakao",
-    label: "Kakao",
-    oauthPath: "/oauth2/authorization/kakao",
-  },
-  {
     id: "naver",
     label: "Naver",
-    oauthPath: "/oauth2/authorization/naver",
+    icon: naverIcon,
+    enabled: false,
+  },
+  {
+    id: "kakao",
+    label: "Kakao",
+    icon: kakaoIcon,
+    enabled: true,
   },
   {
     id: "google",
     label: "Google",
-    oauthPath: "/oauth2/authorization/google",
+    icon: googleIcon,
+    enabled: false,
   },
 ];
 
-export default function LoginAction({ onLoginComplete }: LoginActionProps) {
-  const handleProviderLogin = async () => {
-    const session = await requestLogin();
-    onLoginComplete(session.username);
-  };
-
+export default function LoginAction({ onProviderLogin }: LoginActionProps) {
   return (
     <section className="oauth-login" aria-label="OAuth2 로그인">
-      <strong>OAuth2 로그인</strong>
-      <p>자주 쓰는 계정으로 빠르게 로그인하세요.</p>
+      <strong>다른 계정으로 로그인</strong>
+      <p>이어서 사용할 계정을 선택해 주세요.</p>
       <div className="oauth-provider-list">
         {providers.map((provider) => (
-          <a
-            className={`oauth-provider oauth-${provider.id}`}
-            href={provider.oauthPath}
+          <button
+            className="oauth-provider"
+            type="button"
             key={provider.id}
-            onClick={(event) => {
-              event.preventDefault();
-              void handleProviderLogin();
-            }}
-            aria-label={`${provider.label} OAuth2 로그인`}
+            onClick={() => onProviderLogin(provider.id)}
+            disabled={!provider.enabled}
+            aria-label={
+              provider.enabled
+                ? `${provider.label} OAuth2 로그인`
+                : `${provider.label} 로그인 준비 중`
+            }
           >
-            <span aria-hidden="true">{provider.label.slice(0, 1)}</span>
-            {provider.label}
-          </a>
+            <img src={provider.icon} alt="" aria-hidden="true" />
+          </button>
         ))}
       </div>
     </section>

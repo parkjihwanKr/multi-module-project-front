@@ -1,0 +1,280 @@
+﻿@media (max-width: 900px) {
+  .site-header {
+    grid-template-columns: minmax(190px, auto) minmax(0, 1fr);
+    column-gap: 14px;
+    padding-inline: 18px;
+  }
+
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+  }
+
+  .brand-wordmark strong {
+    font-size: 14px;
+  }
+
+  .brand-wordmark small {
+    font-size: 8px;
+    letter-spacing: 3px;
+  }
+
+  .promotion-card {
+    grid-template-columns: 1fr;
+  }
+
+  .promotion-visual-link {
+    min-height: 230px;
+  }
+
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(180px, 1fr));
+  }
+
+  .ranking-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .footer-bottom {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .cart-page-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .cart-summary {
+    position: static;
+  }
+
+  .mememoji-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .mememoji-panel + .mememoji-center,
+  .mememoji-center + .mememoji-panel {
+    border-left: 0;
+    border-top: 0;
+  }
+
+  .post-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .site-header {
+    grid-template-columns: minmax(168px, auto) minmax(0, 1fr);
+  }
+
+  .header-search {
+    display: none;
+  }
+
+  .header-row {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .header-actions {
+    gap: 6px;
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .page-shell {
+    min-height: 100vh;
+  }
+
+  .site-header {
+    grid-template-columns: minmax(140px, auto) minmax(0, 1fr);
+    min-height: 74px;
+    column-gap: 10px;
+    padding-inline: 12px;
+  }
+
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+  }
+
+  .header-row {
+    gap: 0;
+    padding-top: 6px;
+  }
+
+  .header-actions {
+    gap: 3px;
+    justify-content: flex-end;
+  }
+
+  .header-icon-button {
+    width: 32px;
+    height: 32px;
+  }
+
+  .menu-panel {
+    width: 118px;
+  }
+
+  .promotion {
+    padding-inline: 18px;
+  }
+
+  .promotion-card {
+    min-height: 260px;
+    padding: 24px;
+  }
+
+  .promotion-visual-link {
+    min-height: 180px;
+  }
+
+  .promotion-visual-link::before {
+    right: 4%;
+    width: 156px;
+    height: 66px;
+  }
+
+  .promotion-track {
+    grid-template-columns: 1fr;
+  }
+
+  .category-list {
+    grid-template-columns: repeat(4, minmax(54px, 1fr));
+    gap: 14px 18px;
+  }
+
+  .category-image {
+    width: 52px;
+  }
+
+  .best-products,
+  .order-ranking {
+    padding-inline: 24px;
+  }
+
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(120px, 1fr));
+  }
+
+  .custom-emojis-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .product-detail-hero,
+  .product-detail-content {
+    grid-template-columns: 1fr;
+  }
+
+  .posts-title-row {
+    grid-template-columns: 1fr;
+  }
+
+  .posts-toolbar,
+  .post-create-link {
+    grid-column: 1;
+    justify-self: center;
+  }
+
+  .ranking-list {
+    grid-template-columns: 1fr;
+  }
+
+  .promotion-form-section {
+    padding-inline: 24px;
+  }
+
+  .cart-page-header {
+    display: grid;
+    padding: 20px;
+  }
+
+  .cart-page-layout {
+    gap: 14px;
+  }
+
+  .cart-page-list li {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .cart-page-item-card {
+    grid-template-columns: 1fr;
+  }
+
+  .cart-page-item-main {
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .cart-page-thumb {
+    width: 52px;
+    height: 52px;
+    font-size: 22px;
+  }
+
+  .cart-page-purchase-column {
+    grid-column: 2;
+    justify-items: start;
+    min-width: 0;
+  }
+
+  .cart-page-quantity {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 360px) {
+  .site-header {
+    grid-template-columns: minmax(118px, auto) minmax(0, 1fr);
+  }
+
+  .brand {
+    gap: 6px;
+  }
+
+  .brand-logo {
+    width: 30px;
+    height: 30px;
+  }
+
+  .brand-wordmark strong {
+    font-size: 11px;
+  }
+
+  .brand-wordmark small {
+    display: none;
+  }
+
+  .header-actions {
+    gap: 1px;
+  }
+
+  .header-icon-button {
+    width: 28px;
+    height: 28px;
+  }
+
+  .header-modal {
+    width: min(100%, 340px);
+  }
+
+  .search-result {
+    top: 76px;
+    left: 0;
+    right: 0;
+  }
+
+  .product-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+

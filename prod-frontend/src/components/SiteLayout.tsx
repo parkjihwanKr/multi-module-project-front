@@ -1,38 +1,23 @@
-import { ReactNode, useMemo, useState } from "react";
+import { ReactNode } from "react";
 import MainFooter from "./MainFooter";
 import MainHeader from "./MainHeader";
-import { orderedProducts } from "../features/orders/data/mockOrderRankings";
-import { products } from "../features/products/data/mockProducts";
+import { useSiteSearch } from "./hooks/useSiteSearch";
 
 type SiteLayoutProps = {
   children: ReactNode;
 };
 
 export default function SiteLayout({ children }: SiteLayoutProps) {
-  const [searchText, setSearchText] = useState("");
-  const [submittedKeyword, setSubmittedKeyword] = useState("");
-
-  const searchedProducts = useMemo(() => {
-    const keyword = submittedKeyword.trim().toLowerCase();
-
-    if (!keyword) {
-      return [];
-    }
-
-    return [
-      ...products,
-      ...orderedProducts.map((product) => ({ title: product.title, tag: "#Top10", imageLabel: product.imageLabel })),
-    ].filter((product) => product.title.toLowerCase().includes(keyword) || product.tag.toLowerCase().includes(keyword));
-  }, [submittedKeyword]);
+  const { searchedProductCount, searchText, setSearchText, submitSearch, submittedKeyword } = useSiteSearch();
 
   return (
     <main className="page-shell">
       <MainHeader
         searchText={searchText}
         submittedKeyword={submittedKeyword}
-        searchedProductCount={searchedProducts.length}
+        searchedProductCount={searchedProductCount}
         onSearchTextChange={setSearchText}
-        onSearchSubmit={() => setSubmittedKeyword(searchText)}
+        onSearchSubmit={submitSearch}
       />
       {children}
       <MainFooter />

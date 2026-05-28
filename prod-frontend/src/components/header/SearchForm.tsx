@@ -1,6 +1,5 @@
-import { FormEvent, useState } from "react";
-import searchIcon from "../../asset/icon/search-orange.svg";
-import { requestProductSearch } from "../../features/search/api/searchProducts";
+import searchIcon from "../../asset/icon/search.svg";
+import { useSearchForm } from "../hooks/useSearchForm";
 
 type SearchFormProps = {
   searchText: string;
@@ -17,22 +16,7 @@ export default function SearchForm({
   onSearchTextChange,
   onSearchSubmit,
 }: SearchFormProps) {
-  const [isSearchPending, setIsSearchPending] = useState(false);
-
-  const requestSearch = async () => {
-    setIsSearchPending(true);
-    try {
-      await requestProductSearch({ keyword: searchText.trim() });
-      onSearchSubmit();
-    } finally {
-      setIsSearchPending(false);
-    }
-  };
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    void requestSearch();
-  };
+  const { handleSubmit, isSearchPending, requestSearch } = useSearchForm({ searchText, onSearchSubmit });
 
   return (
     <form className="header-search" onSubmit={handleSubmit} aria-label="상품 검색">
@@ -42,7 +26,7 @@ export default function SearchForm({
           type="search"
           value={searchText}
           onChange={(event) => onSearchTextChange(event.target.value)}
-          placeholder="Search"
+          placeholder="Products Search"
         />
       </label>
       <button

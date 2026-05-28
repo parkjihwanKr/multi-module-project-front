@@ -1,52 +1,11 @@
-import { useState } from "react";
-import {
-  deleteReadNotifications,
-  markAllNotificationsRead,
-} from "../../features/notifications/api/notificationActions";
-import type { NotificationItem } from "../../features/notifications/types";
+import checkIcon from "../../asset/icon/check.svg";
+import closeIcon from "../../asset/icon/close.svg";
+import trashIcon from "../../asset/icon/trash.svg";
 import HeaderModal from "./HeaderModal";
-
-const initialNotifications: NotificationItem[] = [
-  {
-    id: 1,
-    title: "주문이 접수됐어요",
-    message: "데일리 후드 주문이 정상적으로 접수되었습니다.",
-    read: false,
-  },
-  {
-    id: 2,
-    title: "장바구니 상품 가격이 내려갔어요",
-    message: "웃참 실패 머그컵이 오늘만 10% 할인 중입니다.",
-    read: false,
-  },
-  {
-    id: 3,
-    title: "새 쿠폰이 도착했어요",
-    message: "오늘 자정까지 사용할 수 있는 10% 쿠폰을 확인해보세요.",
-    read: true,
-  },
-];
+import { useNotificationAction } from "../hooks/useNotificationAction";
 
 export default function NotificationAction() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [notifications, setNotifications] = useState(initialNotifications);
-
-  const handleMarkAllRead = () => {
-    setNotifications((currentNotifications) => {
-      void markAllNotificationsRead(currentNotifications);
-      return currentNotifications.map((notification) => ({
-        ...notification,
-        read: true,
-      }));
-    });
-  };
-
-  const handleDeleteRead = () => {
-    setNotifications((currentNotifications) => {
-      void deleteReadNotifications(currentNotifications);
-      return currentNotifications.filter((notification) => !notification.read);
-    });
-  };
+  const { handleDeleteRead, handleMarkAllRead, isOpen, notifications, setIsOpen } = useNotificationAction();
 
   return (
     <>
@@ -65,16 +24,16 @@ export default function NotificationAction() {
           <header className="header-modal-header">
             <h2 id="alarm-modal-title">나에게 온 알림</h2>
             <button type="button" aria-label="알림 닫기" onClick={() => setIsOpen(false)}>
-              ×
+              <img className="modal-close-icon" src={closeIcon} alt="" aria-hidden="true" />
             </button>
           </header>
           <div className="notification-toolbar" aria-label="알림 관리">
             <button type="button" onClick={handleMarkAllRead} aria-label="알림 모두 읽음 요청">
-              <span className="read-action-icon" aria-hidden="true" />
+              <img className="notification-action-icon" src={checkIcon} alt="" aria-hidden="true" />
               모두 읽음
             </button>
             <button type="button" onClick={handleDeleteRead} aria-label="읽은 알림 전체 삭제 요청">
-              <span className="delete-action-icon" aria-hidden="true" />
+              <img className="notification-action-icon" src={trashIcon} alt="" aria-hidden="true" />
               읽은 알림 삭제
             </button>
           </div>

@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="검색">
-  <circle cx="28" cy="28" r="17" fill="#ffff99" stroke="#ff7e00" stroke-width="8"/>
-  <path d="M41 41 55 55" fill="none" stroke="#ff7e00" stroke-linecap="round" stroke-width="9"/>
-  <circle cx="24" cy="23" r="5" fill="#ffaa00"/>
-</svg>

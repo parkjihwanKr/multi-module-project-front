@@ -3,4 +3,5 @@ export type ProductSummary = {
   title: string;
   tag: string;
   imageLabel: string;
+  kind: "product" | "emoji" | "memeEmoji";
 };

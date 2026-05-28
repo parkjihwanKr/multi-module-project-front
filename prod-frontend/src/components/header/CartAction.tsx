@@ -1,27 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { getCartItems } from "../../features/cart/api/getCartItems";
-import type { CartItem } from "../../features/cart/types";
+import cartIcon from "../../asset/icon/cart.svg";
+import closeIcon from "../../asset/icon/close.svg";
 import HeaderModal from "./HeaderModal";
+import { useCartAction } from "../hooks/useCartAction";
 
 const formatPrice = (price: number) => `${price.toLocaleString("ko-KR")}원`;
 
 export default function CartAction() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
-
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    void getCartItems().then(setCartItems);
-  }, [isOpen]);
-
-  const totalPrice = useMemo(
-    () => cartItems.reduce((total, item) => total + item.price * item.quantity, 0),
-    [cartItems],
-  );
+  const { cartItems, isOpen, setIsOpen, totalPrice } = useCartAction();
 
   return (
     <>
@@ -33,14 +19,14 @@ export default function CartAction() {
         aria-controls="cart-modal"
         onClick={() => setIsOpen(true)}
       >
-        <span className="cart-icon" aria-hidden="true" />
+        <img className="cart-icon" src={cartIcon} alt="" aria-hidden="true" />
       </button>
       {isOpen ? (
         <HeaderModal labelledBy="cart-modal-title" onClose={() => setIsOpen(false)}>
           <header className="header-modal-header">
             <h2 id="cart-modal-title">장바구니</h2>
             <button type="button" aria-label="장바구니 모달 닫기" onClick={() => setIsOpen(false)}>
-              ×
+              <img className="modal-close-icon" src={closeIcon} alt="" aria-hidden="true" />
             </button>
           </header>
           <div className="cart-modal-content">

@@ -1,78 +1,109 @@
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
+import Pagination from "../../../components/Pagination";
 import SiteLayout from "../../../components/SiteLayout";
-import { getCartItems } from "../api/getCartItems";
-import type { CartItem } from "../types";
-
-const formatPrice = (price: number) => `${price.toLocaleString("ko-KR")}원`;
+import HeaderModal from "../../../components/header/HeaderModal";
+import CartItemList from "../components/CartItemList";
+import CartPageHeader from "../components/CartPageHeader";
+import CartPaymentModal from "../components/CartPaymentModal";
+import CartSummary from "../components/CartSummary";
+import { formatCartPrice } from "../components/formatCartPrice";
+import { useCartPage } from "../hooks/useCartPage";
 
 export default function CartPage() {
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [isPaymentOpen, setIsPaymentOpen] = useState(false);
+  const [paymentMessage, setPaymentMessage] = useState("");
+  const [deleteConfirm, setDeleteConfirm] = useState<null | { count: number; onConfirm: () => void }>(null);
+  const {
+    currentPage,
+    clearVisibleSelectedItems,
+    deleteVisibleSelectedItems,
+    selectedItemIds,
+    selectedPrice,
+    selectedQuantity,
+    selectVisibleItems,
+    setCurrentPage,
+    toggleSelectedItem,
+    totalPages,
+    totalQuantity,
+    updateQuantity,
+    visibleCartItems,
+  } = useCartPage();
 
-  useEffect(() => {
-    void getCartItems().then(setCartItems);
-  }, []);
+  const requestMockCartPayment = () => {
+    setPaymentMessage(`선택한 장바구니 상품 모의 결제가 준비되었습니다. 결제 금액 ${formatCartPrice(selectedPrice)}`);
+  };
 
-  const totalQuantity = useMemo(
-    () => cartItems.reduce((total, item) => total + item.quantity, 0),
-    [cartItems],
-  );
+  const visibleSelectedCount = selectedItemIds.filter((id) => visibleCartItems.some((item) => item.id === id)).length;
 
-  const totalPrice = useMemo(
-    () => cartItems.reduce((total, item) => total + item.price * item.quantity, 0),
-    [cartItems],
-  );
+  const openDeleteConfirm = (count: number, onConfirm: () => void) => {
+    if (count === 0) {
+      return;
+    }
+
+    setDeleteConfirm({ count, onConfirm });
+  };
 
   return (
     <SiteLayout>
       <section className="cart-page" aria-labelledby="cart-page-title">
-        <header className="cart-page-header">
-          <div>
-            <h1 id="cart-page-title">장바구니</h1>
-            <p>구매하려고 담아둔 밈 상품을 한 번에 확인해보세요.</p>
-          </div>
-          <strong>{totalQuantity}개 상품</strong>
-        </header>
+        <CartPageHeader totalQuantity={totalQuantity} />
 
         <div className="cart-page-layout">
-          <ul className="cart-page-list">
-            {cartItems.map((item) => (
-              <li key={item.id}>
-                <div className="cart-page-thumb" aria-hidden="true">
-                  {item.name.slice(0, 1)}
-                </div>
-                <div>
-                  <strong>{item.name}</strong>
-                  <span>{item.option}</span>
-                </div>
-                <p>{item.quantity}개</p>
-                <b>{formatPrice(item.price * item.quantity)}</b>
-              </li>
-            ))}
-          </ul>
+          <div className="cart-items-panel">
+            <CartItemList
+              items={visibleCartItems}
+              selectedItemIds={selectedItemIds}
+              onClearVisibleSelected={clearVisibleSelectedItems}
+              onDeleteSelected={() => openDeleteConfirm(visibleSelectedCount, () => void deleteVisibleSelectedItems())}
+              onQuantityChange={updateQuantity}
+              onSelectVisible={selectVisibleItems}
+              onToggleSelected={toggleSelectedItem}
+            />
+            <Pagination
+              ariaLabel="장바구니 페이지 이동"
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+            />
+          </div>
 
-          <aside className="cart-summary" aria-label="장바구니 결제 요약">
-            <h2>결제 요약</h2>
-            <dl>
-              <div>
-                <dt>상품 수량</dt>
-                <dd>{totalQuantity}개</dd>
-              </div>
-              <div>
-                <dt>상품 금액</dt>
-                <dd>{formatPrice(totalPrice)}</dd>
-              </div>
-              <div>
-                <dt>배송비</dt>
-                <dd>무료</dd>
-              </div>
-            </dl>
-            <div className="cart-summary-total">
-              <span>예상 결제 금액</span>
-              <strong>{formatPrice(totalPrice)}</strong>
-            </div>
-            <button type="button">주문하기</button>
-          </aside>
+          <CartSummary totalPrice={selectedPrice} totalQuantity={selectedQuantity} onOpenPayment={() => setIsPaymentOpen(true)} />
         </div>
+        {isPaymentOpen ? (
+          <CartPaymentModal
+            paymentMessage={paymentMessage}
+            totalPrice={selectedPrice}
+            onClose={() => setIsPaymentOpen(false)}
+            onMockPayment={requestMockCartPayment}
+          />
+        ) : null}
+        {deleteConfirm ? (
+          <HeaderModal labelledBy="cart-delete-confirm-title" onClose={() => setDeleteConfirm(null)}>
+            <header className="header-modal-header">
+              <h2 id="cart-delete-confirm-title">장바구니 삭제</h2>
+              <button type="button" aria-label="삭제 확인 모달 닫기" onClick={() => setDeleteConfirm(null)}>
+                x
+              </button>
+            </header>
+            <div className="header-modal-content">
+              <span className="modal-center-message">총 상품 {deleteConfirm.count}개를 삭제하시겠습니까?</span>
+              <div className="modal-action-row">
+                <button
+                  type="button"
+                  onClick={() => {
+                    deleteConfirm.onConfirm();
+                    setDeleteConfirm(null);
+                  }}
+                >
+                  Y
+                </button>
+                <button type="button" onClick={() => setDeleteConfirm(null)}>
+                  N
+                </button>
+              </div>
+            </div>
+          </HeaderModal>
+        ) : null}
       </section>
     </SiteLayout>
   );
