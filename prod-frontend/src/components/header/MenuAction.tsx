@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { menuItems } from "../../features/navigation/data/menuItems";
+import closeIcon from "../../asset/icon/common/close.svg";
+import { menuItems } from "../../features/navigation/constants/menuItems";
 import HeaderModal from "./HeaderModal";
 import { useMenuAction } from "../hooks/useMenuAction";
 
@@ -60,7 +61,7 @@ export default function MenuAction() {
           <header className="header-modal-header">
             <h2 id="logout-modal-title">{logoutModalTitle}</h2>
             <button type="button" aria-label="로그 아웃 모달 닫기" onClick={closeLogoutModal}>
-              x
+              <img className="modal-close-icon" src={closeIcon} alt="" aria-hidden="true" />
             </button>
           </header>
           <div className="header-modal-content">
@@ -93,7 +94,7 @@ export default function MenuAction() {
           <header className="header-modal-header">
             <h2 id="not-ready-modal-title">안내</h2>
             <button type="button" aria-label="미구현 안내 모달 닫기" onClick={() => setNotReadyOpen(false)}>
-              x
+              <img className="modal-close-icon" src={closeIcon} alt="" aria-hidden="true" />
             </button>
           </header>
           <div className="header-modal-content">

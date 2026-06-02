@@ -1,9 +1,9 @@
 import type { ProductSummary } from "../../products/types";
 import type { CartItem } from "../types";
-import { cartItems } from "./getCartItems";
+import { mockCartItems } from "./getCartItems";
 
 export async function addCartItem(product: ProductSummary): Promise<CartItem> {
-  const existingItem = cartItems.find((item) => item.name === product.title);
+  const existingItem = mockCartItems.find((item) => item.productId === product.id);
 
   if (existingItem) {
     existingItem.quantity += 1;
@@ -11,17 +11,17 @@ export async function addCartItem(product: ProductSummary): Promise<CartItem> {
     return Promise.resolve(existingItem);
   }
 
-  const response = await Promise.resolve<CartItem>({
-    id: Date.now(),
+  const response: CartItem = {
+    id: `cart-${Date.now()}`,
     productId: product.id,
     name: product.title,
-    option: "기본 옵션",
+    option: product.kind === "product" ? "기본 옵션" : product.kind === "emoji" ? "EMOJI" : "MEME-EMOJI",
     quantity: 1,
     price: 12900,
     updatedAt: new Date().toISOString(),
-  });
+  };
 
-  cartItems.unshift(response);
+  mockCartItems.unshift(response);
 
-  return response;
+  return Promise.resolve(response);
 }

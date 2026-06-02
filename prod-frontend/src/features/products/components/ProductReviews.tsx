@@ -1,5 +1,5 @@
-import commentIcon from "../../../asset/icon/comment.svg";
-import reactionIcon from "../../../asset/icon/reaction.svg";
+import commentIcon from "../../../asset/icon/comments/comment.svg";
+import reactionIcon from "../../../asset/icon/reactions/reaction.svg";
 import type { CommentPage, ProductComment, ProductReply } from "../api/comments";
 import type { ProductDetail } from "../api/productDetails";
 import type { ProductReactionSummary } from "../api/reactions";

@@ -2,16 +2,12 @@ import { Link } from "react-router-dom";
 import Pagination from "../../../components/Pagination";
 import SiteLayout from "../../../components/SiteLayout";
 import HeaderModal from "../../../components/header/HeaderModal";
-import cartActiveIcon from "../../../asset/icon/cart-active.svg";
-import cartIcon from "../../../asset/icon/cart.svg";
-import closeIcon from "../../../asset/icon/close.svg";
-import {
-  normalizeTag,
-  productPageTabs,
-  productPageTitles,
-  type ProductPageMode,
-  useProductsPage,
-} from "../../productshooks/useProductsPage";
+import cartActiveIcon from "../../../asset/icon/cart/cart-active.svg";
+import cartIcon from "../../../asset/icon/cart/cart.svg";
+import closeIcon from "../../../asset/icon/common/close.svg";
+import { productPageTabs, productPageTitles } from "../constants/productPage";
+import { normalizeTag, useProductsPage } from "../hooks/useProductsPage";
+import type { ProductPageMode } from "../types";
 
 type ProductsPageProps = {
   mode?: ProductPageMode;

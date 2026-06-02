@@ -1,10 +1,28 @@
-import { Link, useParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import SiteLayout from "../../../components/SiteLayout";
-import { allPosts } from "./PostsPage";
+import PostCommentsSection from "../components/PostCommentsSection";
+import PostMainSection from "../components/PostMainSection";
+import { usePostDetailPage } from "../hooks/usePostDetailPage";
 
 export default function PostDetailPage() {
-  const { postId } = useParams();
-  const post = allPosts.find((item) => item.id === postId);
+  const {
+    comments,
+    imagePage,
+    isCommentPanelOpen,
+    openInlineReactionId,
+    openReplyCommentId,
+    post,
+    reactionsByTarget,
+    repliesByComment,
+    handleAddPostReaction,
+    handleToggleComments,
+    handleToggleInlineReactions,
+    handleToggleReplies,
+    loadComments,
+    loadReplies,
+    setImagePage,
+    setIsCommentPanelOpen,
+  } = usePostDetailPage();
 
   if (!post) {
     return (
@@ -25,21 +43,28 @@ export default function PostDetailPage() {
 
   return (
     <SiteLayout>
-      <article className="guide-post" aria-labelledby="post-detail-title">
-        <header>
-          <span>{post.author ?? "community"}</span>
-          <h1 id="post-detail-title">{post.title}</h1>
-          <p>
-            조회수 {(post.viewCount ?? 0).toLocaleString("ko-KR")} · 댓글 {post.commentCount} · 리액션 {post.reactionCount}
-          </p>
-        </header>
-
-        <div className="guide-post-content">
-          <section>
-            <h2>{post.imageKey}</h2>
-            <p>선택한 게시글의 상세 내용을 보여주는 페이지입니다. 실제 게시글 본문 연동 전까지는 요약 정보가 표시됩니다.</p>
-          </section>
-        </div>
+      <article className="post-detail-page" aria-labelledby="post-detail-title">
+        <PostMainSection
+          post={post}
+          imagePage={imagePage}
+          onAddReaction={() => void handleAddPostReaction()}
+          onImagePageChange={setImagePage}
+        />
+        <PostCommentsSection
+          commentCount={post.commentCount}
+          comments={comments}
+          isOpen={isCommentPanelOpen}
+          openInlineReactionId={openInlineReactionId}
+          openReplyCommentId={openReplyCommentId}
+          reactionsByTarget={reactionsByTarget}
+          repliesByComment={repliesByComment}
+          onCloseComments={() => setIsCommentPanelOpen(false)}
+          onLoadMoreComments={(page) => void loadComments(page)}
+          onLoadMoreReplies={(commentId, page) => void loadReplies(commentId, page)}
+          onToggleComments={() => void handleToggleComments()}
+          onToggleInlineReactions={(targetId) => void handleToggleInlineReactions(targetId)}
+          onToggleReplies={(commentId) => void handleToggleReplies(commentId)}
+        />
       </article>
     </SiteLayout>
   );

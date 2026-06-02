@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import closeIcon from "../../../asset/icon/common/close.svg";
+import minusIcon from "../../../asset/icon/common/minus.svg";
+import plusIcon from "../../../asset/icon/common/plus.svg";
 import HeaderModal from "../../../components/header/HeaderModal";
-import minusIcon from "../../../asset/icon/minus.svg";
-import plusIcon from "../../../asset/icon/plus.svg";
 import type { ProductDetail } from "../api/productDetails";
 
 type ProductOrderProps = {
@@ -96,7 +97,7 @@ export default function ProductOrder({
           <header className="header-modal-header">
             <h2 id="coupon-not-ready-modal-title">안내</h2>
             <button type="button" aria-label="미구현 안내 모달 닫기" onClick={() => setIsCouponModalOpen(false)}>
-              x
+              <img className="modal-close-icon" src={closeIcon} alt="" aria-hidden="true" />
             </button>
           </header>
           <div className="header-modal-content">

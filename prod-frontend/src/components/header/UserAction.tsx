@@ -1,4 +1,4 @@
-import closeIcon from "../../asset/icon/close.svg";
+import closeIcon from "../../asset/icon/common/close.svg";
 import HeaderModal from "./HeaderModal";
 import LoginAction from "./LoginAction";
 import { useUserAction } from "../hooks/useUserAction";
@@ -41,7 +41,7 @@ export default function UserAction() {
             <span>
               {isLoggedIn
                 ? "로그아웃하면 현재 기기의 사용자 세션이 종료됩니다."
-                : "로그인하면 주문, 북마크, 리뷰를 이어서 관리할 수 있습니다."}
+                : "로그인하면 주문, 장바구니를 이어서 관리할 수 있습니다."}
             </span>
             <div className="modal-action-row">
               <button type="button" onClick={() => setShowLoginAction(true)} aria-label="로그인 요청">

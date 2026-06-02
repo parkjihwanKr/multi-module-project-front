@@ -3,21 +3,19 @@ import {
   AUTH_LOGOUT_URL,
   AUTH_REFRESH_URL,
   AUTH_SCOPE,
+  COGNITO_IDENTITY_PROVIDER_BY_AUTH_PROVIDER,
   COGNITO_CLIENT_ID,
   COGNITO_DOMAIN,
   guestSession,
 } from "./authConfig";
-import { AUTH_PROVIDER, HTTP_METHOD, REQUEST_CREDENTIALS } from "./authConstants";
-import type { AuthProvider, AuthSession, RefreshResponse, StandardResponse } from "./authTypes";
-export type { AuthProvider, AuthSession } from "./authTypes";
+import { AUTH_PROVIDER, HTTP_METHOD, REQUEST_CREDENTIALS } from "../constants/authConstants";
+import type { AuthProvider, AuthSession, RefreshResponse, StandardResponse } from "../types";
+export type { AuthProvider, AuthSession } from "../types";
 export { guestSession } from "./authConfig";
 
 export function getLoginRedirectUrl(provider: AuthProvider = AUTH_PROVIDER.KAKAO): string {
-  if (provider !== AUTH_PROVIDER.KAKAO) {
-    return "";
-  }
-
   const state = crypto.getRandomValues(new Uint32Array(1))[0].toString(16);
+  const identityProvider = COGNITO_IDENTITY_PROVIDER_BY_AUTH_PROVIDER[provider];
   const url = new URL("/oauth2/authorize", COGNITO_DOMAIN);
 
   url.search = new URLSearchParams({
@@ -26,6 +24,7 @@ export function getLoginRedirectUrl(provider: AuthProvider = AUTH_PROVIDER.KAKAO
     redirect_uri: AUTH_CALLBACK_URL,
     scope: AUTH_SCOPE,
     state,
+    identity_provider: identityProvider,
   }).toString();
 
   return url.toString();

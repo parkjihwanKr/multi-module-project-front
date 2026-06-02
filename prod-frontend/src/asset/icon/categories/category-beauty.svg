@@ -1,0 +1,24 @@
+<svg width="72" height="72" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" role="img">
+  <defs>
+    <style>
+      .bg { fill: transparent; stroke: #d8c4aa; stroke-width: 2; }
+      .dark { fill: none; stroke: #211f1c; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+      .brown { fill: none; stroke: #9a7557; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+      .soft-fill { fill: #ead8c3; stroke: none; }
+    </style>
+    <clipPath id="beauty-icon-clip"><circle cx="80" cy="80" r="60"/></clipPath>
+  </defs>
+  <circle class="bg" cx="80" cy="80" r="68"/>
+  <g clip-path="url(#beauty-icon-clip)">
+    <path class="soft-fill" d="M46 72h26v50H46z"/>
+    <path class="dark" d="M46 72h26v50H46z"/>
+    <path class="dark" d="M51 58h16v14H51z"/>
+    <path class="brown" d="M53 58l13-23 9 8-9 15"/>
+    <path class="soft-fill" d="M84 84h50v20c0 10-8 18-18 18h-14c-10 0-18-8-18-18V84z"/>
+    <path class="dark" d="M84 84h50v20c0 10-8 18-18 18h-14c-10 0-18-8-18-18V84z"/>
+    <path class="dark" d="M87 82c0-13 9-24 22-24s22 11 22 24"/>
+    <path class="brown" d="M96 77c4-6 8-9 13-9s9 3 13 9"/>
+    <path class="brown" d="M98 96h22"/>
+    <path class="brown" d="M103 106h12"/>
+  </g>
+</svg>

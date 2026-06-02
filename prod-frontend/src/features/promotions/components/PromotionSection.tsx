@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { registerMememojiPromotion, registerPromotion } from "../api/registerPromotion";
-import { promotionBanners } from "../data/mockPromotions";
+import { promotionBanners } from "../constants/mockPromotions";
 
 type PromotionPaginationProps = {
   currentIndex: number;
@@ -48,14 +48,23 @@ export default function PromotionSection() {
   };
 
   const registerCurrentPromotion = async () => {
+    const startAt = new Date();
+    const endAt = new Date(startAt);
+    endAt.setDate(endAt.getDate() + 14);
+
     if (currentPromotion.id === "mememoji-create") {
       await registerMememojiPromotion();
       return;
     }
 
     await registerPromotion({
+      productId: currentPromotion.id,
+      type: "MAIN_BANNER",
       title: currentPromotion.title,
       description: currentPromotion.description,
+      promotionFee: "0",
+      startAt: startAt.toISOString(),
+      endAt: endAt.toISOString(),
     });
   };
 

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { deleteCartItems } from "../api/deleteCartItems";
 import { getCartItems } from "../api/getCartItems";
+import { patchCartItemQuantity } from "../api/patchCartItemQuantity";
 import type { CartItem } from "../types";
 
 const CART_ITEMS_PER_PAGE = 20;
@@ -8,7 +9,7 @@ const CART_ITEMS_PER_PAGE = 20;
 export function useCartPage() {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedItemIds, setSelectedItemIds] = useState<number[]>([]);
+  const [selectedItemIds, setSelectedItemIds] = useState<string[]>([]);
 
   const sortByLatest = (items: CartItem[]) =>
     [...items].sort((first, second) => new Date(second.updatedAt).getTime() - new Date(first.updatedAt).getTime());
@@ -53,18 +54,19 @@ export function useCartPage() {
 
   const visibleItemIds = useMemo(() => visibleCartItems.map((item) => item.id), [visibleCartItems]);
 
-  const updateQuantity = (itemId: number, quantity: number) => {
+  const updateQuantity = async (itemId: string, quantity: number) => {
     const nextQuantity = Math.max(1, quantity);
+
+    const updatedItem = await patchCartItemQuantity(itemId, nextQuantity);
+
     setCartItems((items) =>
-      sortByLatest(
         items.map((item) =>
-          item.id === itemId ? { ...item, quantity: nextQuantity, updatedAt: new Date().toISOString() } : item,
+            item.id === itemId ? updatedItem : item,
         ),
-      ),
     );
   };
 
-  const toggleSelectedItem = (itemId: number) => {
+  const toggleSelectedItem = (itemId: string) => {
     setSelectedItemIds((ids) =>
       ids.includes(itemId) ? ids.filter((id) => id !== itemId) : [...ids, itemId],
     );

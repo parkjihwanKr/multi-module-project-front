@@ -1,0 +1,1 @@
+export const MEME_EMOJI_ITEMS_PER_PAGE = 10;

@@ -1,5 +1,6 @@
+import closeIcon from "../../../asset/icon/common/close.svg";
 import HeaderModal from "../../../components/header/HeaderModal";
-import { paymentProviders } from "../../productshooks/paymentProviders";
+import { paymentProviders } from "../../products/constants/paymentProviders";
 import { formatCartPrice } from "./formatCartPrice";
 
 type CartPaymentModalProps = {
@@ -20,7 +21,7 @@ export default function CartPaymentModal({
       <header className="header-modal-header">
         <h2 id="cart-payment-provider-title">결제수단 선택</h2>
         <button type="button" aria-label="결제수단 선택 모달 닫기" onClick={onClose}>
-          x
+          <img className="modal-close-icon" src={closeIcon} alt="" aria-hidden="true" />
         </button>
       </header>
       <div className="payment-provider-grid">

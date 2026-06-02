@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import closeIcon from "../../../asset/icon/common/close.svg";
 import SiteLayout from "../../../components/SiteLayout";
 import HeaderModal from "../../../components/header/HeaderModal";
 import ProductDetails from "../components/ProductDetails";
@@ -6,8 +7,8 @@ import ProductImage from "../components/ProductImage";
 import ProductOrder from "../components/ProductOrder";
 import ProductReviews from "../components/ProductReviews";
 import ProductSellerInfo from "../components/ProductSellerInfo";
-import { paymentProviders } from "../../productshooks/paymentProviders";
-import { useProductDetailPage } from "../../productshooks/useProductDetailPage";
+import { paymentProviders } from "../constants/paymentProviders";
+import { useProductDetailPage } from "../hooks/useProductDetailPage";
 
 export default function ProductDetailPage() {
   const {
@@ -91,7 +92,7 @@ export default function ProductDetailPage() {
             <header className="header-modal-header">
               <h2 id="payment-provider-title">결제수단 선택</h2>
               <button type="button" aria-label="결제수단 선택 모달 닫기" onClick={() => setIsPaymentOpen(false)}>
-                ×
+                <img className="modal-close-icon" src={closeIcon} alt="" aria-hidden="true" />
               </button>
             </header>
             <div className="payment-provider-grid">

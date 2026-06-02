@@ -1,6 +1,6 @@
-import googleIcon from "../../asset/icon/google.png";
-import kakaoIcon from "../../asset/icon/kakaotalk.png";
-import naverIcon from "../../asset/icon/naver101.png";
+import googleIcon from "../../asset/icon/auth/google.png";
+import kakaoIcon from "../../asset/icon/auth/kakaotalk.png";
+import naverIcon from "../../asset/icon/auth/naver101.png";
 import type { AuthProvider } from "../../features/auth/api/authSession";
 
 type LoginProvider = {

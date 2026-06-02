@@ -6,8 +6,7 @@ import PromotionSection from "../../promotions/components/PromotionSection";
 
 export default function MainPage() {
   return (
-    <SiteLayout>
-      <PromotionSection />
+    <SiteLayout topContent={<PromotionSection />}>
       <CategoriesSection />
       <BestProductsSection />
       <OrderRankingSection />

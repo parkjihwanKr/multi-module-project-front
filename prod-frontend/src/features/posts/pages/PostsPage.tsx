@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Pagination from "../../../components/Pagination";
 import SiteLayout from "../../../components/SiteLayout";
-import commentIcon from "../../../asset/icon/comment.svg";
-import postCardViewIcon from "../../../asset/icon/post-card-view.svg";
-import postTableViewIcon from "../../../asset/icon/post-table-view.svg";
-import reactionIcon from "../../../asset/icon/reaction.svg";
+import commentIcon from "../../../asset/icon/comments/comment.svg";
+import postCardViewIcon from "../../../asset/icon/posts/post-card-view.svg";
+import postTableViewIcon from "../../../asset/icon/posts/post-table-view.svg";
+import reactionIcon from "../../../asset/icon/reactions/reaction.svg";
 
 export type PostCardItem = {
   id: string;
@@ -76,12 +76,12 @@ export function PostsPageView({ title, posts, activeView }: PostsPageViewProps) 
         <div className="posts-title-row">
           <h1 id="posts-page-title">{title}</h1>
           <div className="posts-toolbar">
-            <nav className="posts-view-tabs" aria-label="게시글 보기 방식">
+            <nav className="posts-view-tabs" aria-label="게시글 보기 범위">
               <Link className={activeView === "all" ? "is-active" : undefined} to="/posts">
                 전체 게시글
               </Link>
               <Link className={activeView === "mine" ? "is-active" : undefined} to="/posts/my">
-                사용자 전용 게시글
+                내 게시글
               </Link>
             </nav>
             <button
@@ -96,7 +96,7 @@ export function PostsPageView({ title, posts, activeView }: PostsPageViewProps) 
             </button>
           </div>
           <Link className="post-create-link" to="/posts/new">
-            새 게시글 작성
+            게시글 작성
           </Link>
         </div>
 
@@ -105,12 +105,12 @@ export function PostsPageView({ title, posts, activeView }: PostsPageViewProps) 
             <table className="posts-table">
               <thead>
                 <tr>
-                  <th scope="col">게시글 번호</th>
-                  <th scope="col">게시글 제목</th>
+                  <th scope="col">번호</th>
+                  <th scope="col">제목</th>
                   <th scope="col">작성자</th>
                   <th scope="col">조회수</th>
-                  <th scope="col">댓글 수</th>
-                  <th scope="col">리액션 수</th>
+                  <th scope="col">댓글</th>
+                  <th scope="col">반응</th>
                 </tr>
               </thead>
               <tbody>
@@ -144,9 +144,11 @@ export function PostsPageView({ title, posts, activeView }: PostsPageViewProps) 
           <div className="posts-list">
             {visiblePosts.map((post) => (
               <article className="post-card" key={post.id}>
-                <div className="post-image">
-                  <strong>{post.imageKey}</strong>
-                </div>
+                <Link className="post-image-link" to={`/posts/${post.id}`}>
+                  <div className="post-image">
+                    <strong>{post.imageKey}</strong>
+                  </div>
+                </Link>
                 <div className="post-body">
                   <h2>
                     <Link className="post-title-link" to={`/posts/${post.id}`}>

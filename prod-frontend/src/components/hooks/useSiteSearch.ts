@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { orderedProducts } from "../../features/orders/data/mockOrderRankings";
-import { products } from "../../features/products/data/mockProducts";
+import { orderedProducts } from "../../features/orders/constants/mockOrderRankings";
+import { products } from "../../features/products/constants/mockProducts";
 
 export function useSiteSearch() {
   const [searchText, setSearchText] = useState("");

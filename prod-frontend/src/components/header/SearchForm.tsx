@@ -1,4 +1,4 @@
-import searchIcon from "../../asset/icon/search.svg";
+import searchIcon from "../../asset/icon/common/search.svg";
 import { useSearchForm } from "../hooks/useSearchForm";
 
 type SearchFormProps = {

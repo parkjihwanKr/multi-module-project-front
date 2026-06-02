@@ -1,4 +1,4 @@
-import { orderedProducts } from "../data/mockOrderRankings";
+import { orderedProducts } from "../constants/mockOrderRankings";
 
 export default function OrderRankingSection() {
   return (

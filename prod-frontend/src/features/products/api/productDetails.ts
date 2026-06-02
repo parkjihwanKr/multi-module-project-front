@@ -1,4 +1,4 @@
-import { products } from "../data/mockProducts";
+import { products } from "../constants/mockProducts";
 import type { ProductSummary } from "../types";
 
 export type ProductReview = {
@@ -31,7 +31,7 @@ const productPrices: Record<string, number> = {
   "mini-speaker": 45900,
   "fresh-box": 18900,
   "emoji-smile-pack": 5900,
-  "meme-emoji-reaction": 7900,
+  "mememoji-reaction": 7900,
 };
 
 export async function getProductDetail(productId: string | undefined): Promise<ProductDetail | null> {
@@ -77,7 +77,7 @@ function createProductImageLabels(imageLabel: string): string[] {
 }
 
 function createProductTags(tag: string, kind: ProductSummary["kind"]): string[] {
-  const kindTag = kind === "memeEmoji" ? "#밈모지" : kind === "emoji" ? "#이모지" : "#라이프";
+  const kindTag = kind === "mememoji" ? "#밈모지" : kind === "emoji" ? "#이모지" : "#라이프";
   return Array.from(new Set([tag, kindTag, "#MemeCommerce", "#선물추천"])).slice(0, 5);
 }
 

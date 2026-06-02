@@ -65,6 +65,33 @@
   .post-card {
     grid-template-columns: 1fr;
   }
+
+  .promotion-summary-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .promotion-summary-strip > span.is-total-cost {
+    grid-column: 1 / -1;
+  }
+
+  .my-promotion-card-top {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .my-promotion-card-header {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 900px) {
+  .site-ad-layout {
+    display: block;
+  }
+
+  .site-side-ad {
+    display: none;
+  }
 }
 
 @media (max-width: 760px) {
@@ -152,7 +179,22 @@
   }
 
   .category-image {
-    width: 52px;
+    width: 48px;
+    height: 48px;
+    border: 1px solid #d8c4aa;
+    border-radius: 50%;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .category-icon {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    display: block;
   }
 
   .best-products,
@@ -168,7 +210,62 @@
     grid-template-columns: 1fr;
   }
 
+  .promotion-summary-strip,
+  .my-promotion-meta-section dl {
+    grid-template-columns: 1fr;
+  }
+
+  .promotion-summary-strip > span.is-total-cost {
+    grid-template-columns: 44px minmax(0, 1fr);
+    justify-content: stretch;
+  }
+
+  .my-promotion-meta-section dl div.is-product,
+  .my-promotion-meta-section dl div.is-fee {
+    grid-column: auto;
+  }
+
+  .my-promotion-card {
+    padding: 22px;
+  }
+
+  .my-promotion-card-top {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 14px;
+    text-align: center;
+  }
+
+  .my-promotion-card-copy {
+    text-align: center;
+  }
+
+  .my-promotion-card-header {
+    grid-column: auto;
+    justify-self: stretch;
+    justify-content: center;
+  }
+
+  .my-promotion-meta-section {
+    padding: 14px;
+  }
+
+  .my-promotion-meta-section dl div.is-product,
+  .my-promotion-meta-section dl div.is-fee {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .my-promotion-meta-section dl div.is-detail,
+  .my-promotion-meta-section dl div.is-detail:nth-of-type(3),
+  .my-promotion-meta-section dl div.is-detail:last-child {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+
   .product-detail-hero,
+  .promotion-detail-card dl,
   .product-detail-content {
     grid-template-columns: 1fr;
   }
@@ -189,6 +286,11 @@
 
   .promotion-form-section {
     padding-inline: 24px;
+  }
+
+  .promotion-price-guide,
+  .promotion-period-grid {
+    grid-template-columns: 1fr;
   }
 
   .cart-page-header {

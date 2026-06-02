@@ -361,7 +361,7 @@ button.header-icon-button {
 }
 
 .auth-shell-modal {
-  width: min(100%, 420px);
+  width: min(100%, 520px);
   max-height: calc(100vh - 48px);
   overflow: auto;
   padding: 22px;
@@ -723,5 +723,50 @@ button.header-icon-button {
   color: var(--muted);
   font-size: 14px;
   line-height: 1.45;
+}
+
+.modal-pagination {
+  display: inline-flex;
+  justify-self: center;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 6px;
+  background: var(--surface-warm);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.modal-pagination button {
+  min-width: 54px;
+  height: 30px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-family: var(--font-commerce);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.modal-pagination button:not(:disabled):hover,
+.modal-pagination button:not(:disabled):focus-visible {
+  color: #ffffff;
+  background: var(--accent);
+}
+
+.modal-pagination button:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+.modal-pagination span {
+  min-width: 48px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 900;
+  text-align: center;
 }
 

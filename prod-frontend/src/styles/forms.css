@@ -8,12 +8,50 @@
   padding: 48px clamp(24px, 6vw, 80px) 64px;
 }
 
-.promotion-form-section h1 {
+.promotion-form-header {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  text-align: center;
+}
+
+.promotion-form-title-row {
+  display: inline-grid;
+  grid-template-columns: 34px auto 34px;
+  align-items: center;
+  gap: 10px;
+}
+
+.promotion-form-title-row::before {
+  content: "";
+}
+
+.promotion-form-header h1 {
   margin: 0;
   color: var(--ink);
   font-family: var(--font-display);
   font-size: 26px;
-  text-align: center;
+}
+
+.promotion-form-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.promotion-guideline-button {
+  display: inline-grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+}
+
+.promotion-guideline-button img {
+  width: 24px;
+  height: 24px;
 }
 
 .promotion-form {
@@ -32,55 +70,198 @@
   color: var(--muted);
   font-family: var(--font-commerce);
   font-size: 13px;
+  font-weight: 700;
 }
 
 .promotion-form input,
+.promotion-form select,
 .promotion-form textarea {
   width: 100%;
+  min-height: auto;
   padding: 12px;
   color: var(--ink);
   background: var(--surface-warm);
   border: 1px solid var(--line);
   border-radius: 6px;
   outline: 0;
+  font: inherit;
+  font-weight: 500;
   resize: vertical;
 }
 
 .promotion-form input:focus,
+.promotion-form select:focus,
 .promotion-form textarea:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 4px rgb(72 56 42 / 10%);
 }
 
 .promotion-form button {
-  height: 44px;
+  min-height: 44px;
   color: #ffffff;
   background: var(--accent);
   border-radius: 6px;
+  font-size: 14px;
+  font-weight: 900;
 }
 
-.promotion-preview {
+.promotion-type-section {
+  display: grid;
+  gap: 6px;
+}
+
+.promotion-type-section-title {
+  color: var(--muted);
+  font-family: var(--font-commerce);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.promotion-price-guide {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.promotion-price-guide button {
+  display: grid;
+  gap: 4px;
+  min-height: 66px;
+  align-content: center;
+  padding: 14px;
+  color: var(--muted);
+  background: var(--surface-warm);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.promotion-price-guide button.is-active {
+  color: var(--accent-strong);
+  background: #fff7ed;
+  border-color: var(--accent);
+}
+
+.promotion-price-guide strong {
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.promotion-price-guide button span {
+  color: inherit;
+}
+
+.promotion-calculated-fee {
+  display: grid;
+  gap: 6px;
+  justify-items: end;
+  padding: 18px;
+  background: var(--surface-warm);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  text-align: right;
+}
+
+.promotion-calculated-fee span {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.promotion-calculated-fee strong {
+  color: var(--accent-strong);
+  font-family: var(--font-display);
+  font-size: 28px;
+}
+
+.promotion-calculated-fee small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.promotion-period-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 168px;
+  align-items: end;
+  gap: 12px;
+}
+
+.promotion-period-grid small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.promotion-period-check-button {
+  color: var(--accent-strong) !important;
+  background: #ffffff !important;
+  border: 1px solid var(--accent) !important;
+}
+
+.promotion-form-message {
+  margin: 0;
+  padding: 14px 16px;
+  color: var(--accent-strong);
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.promotion-guideline-modal,
+.promotion-register-confirm-modal {
+  display: grid;
+  gap: 14px;
+  color: var(--ink);
+}
+
+.promotion-guideline-modal ul {
   display: grid;
   gap: 8px;
-  min-height: 162px;
-  place-items: center;
-  padding: 24px;
-  color: #ffffff;
-  background: linear-gradient(135deg, var(--accent), var(--accent-soft));
-  border-radius: 8px;
-  text-align: center;
-  box-shadow: var(--shadow);
-}
-
-.promotion-preview strong {
-  font-family: var(--font-display);
-  font-size: 22px;
-}
-
-.promotion-preview p,
-.promotion-preview span {
   margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
   font-size: 14px;
+  line-height: 1.6;
+}
+
+.promotion-register-confirm-modal p,
+.promotion-register-confirm-modal strong {
+  margin: 0;
+}
+
+.promotion-register-confirm-modal p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.promotion-register-confirm-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.promotion-register-confirm-actions.is-single {
+  grid-template-columns: 1fr;
+}
+
+.promotion-register-confirm-actions button {
+  min-height: 42px;
+  border-radius: 6px;
+  font-weight: 900;
+}
+
+.promotion-register-confirm-actions button:first-child {
+  color: var(--accent-strong);
+  background: var(--surface-warm);
+  border: 1px solid var(--line);
+}
+
+.promotion-register-confirm-actions button:last-child {
+  color: #ffffff;
+  background: var(--accent);
 }
 
 .mememoji-preview strong {

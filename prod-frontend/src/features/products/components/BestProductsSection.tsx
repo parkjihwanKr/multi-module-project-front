@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { products } from "../data/mockProducts";
+import { products } from "../constants/mockProducts";
 
 function normalizeTag(tag: string) {
   return tag.replace(/^#/, "").toLowerCase();
