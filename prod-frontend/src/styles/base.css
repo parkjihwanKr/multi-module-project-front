@@ -40,6 +40,7 @@
   --font-body: "Gmarket Sans", system-ui, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
   --font-display: "Gmarket Sans", system-ui, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
   --font-commerce: "Gmarket Sans", system-ui, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+  --font-numeric: "Pretendard", system-ui, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
 }
 
 *,
@@ -64,6 +65,23 @@ body {
   letter-spacing: 0;
 }
 
+time,
+input[type="date"],
+input[type="datetime-local"],
+input[type="month"],
+input[type="number"],
+input[type="time"],
+input[type="week"],
+.comment-card-actions span,
+.comment-card-body time,
+.comment-reaction-dropdown-pages span,
+.product-review-actions span,
+.product-review-meta time {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
 a {
   color: inherit;
   text-decoration: none;
@@ -73,6 +91,11 @@ button,
 input,
 textarea {
   font: inherit;
+}
+
+input::placeholder,
+textarea::placeholder {
+  text-align: center;
 }
 
 button {
@@ -90,6 +113,10 @@ button {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+.sr-only-input {
+  text-align: center;
 }
 
 .page-shell {
@@ -178,6 +205,35 @@ button {
   font-family: var(--font-commerce);
   font-size: 13px;
   line-height: 1.35;
+}
+
+@media (max-width: 1180px) {
+  .site-ad-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .site-ad-content {
+    order: 1;
+  }
+
+  .site-side-ad {
+    position: static;
+    order: 2;
+    width: min(100% - 32px, 1180px);
+    min-height: 92px;
+    margin-right: auto;
+    margin-left: auto;
+    padding: 16px;
+  }
+
+  .site-side-ad-left {
+    margin-top: 24px;
+  }
+
+  .site-side-ad-right {
+    margin-top: 10px;
+    margin-bottom: 40px;
+  }
 }
 
 .site-header,

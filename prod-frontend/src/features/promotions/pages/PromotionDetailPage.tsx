@@ -5,7 +5,11 @@ import { getMyPromotions } from "../api/getMyPromotions";
 import type { GetPromotionResponse } from "../types";
 
 const statusLabels: Record<string, string> = {
+  REQUESTED: "프로모션 초안 전달",
+  PAYMENT_PENDING: "프로모션 결제 대기 중",
+  SCHEDULED: "예정 중",
   ACTIVE: "진행중",
+  ENDED: "프로모션 기간 종료",
   COMPLETED: "기간 만료",
   REVIEW_PENDING: "심사중",
   REJECTED: "반려",

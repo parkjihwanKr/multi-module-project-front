@@ -18,15 +18,29 @@ function SideAd({ side }: { side: "left" | "right" }) {
 }
 
 export default function SiteLayout({ children, topContent }: SiteLayoutProps) {
-  const { searchedProductCount, searchText, setSearchText, submitSearch, submittedKeyword } = useSiteSearch();
+  const {
+    searchedProductCount,
+    searchText,
+    selectedCategory,
+    selectedTag,
+    setSearchText,
+    setSelectedCategory,
+    setSelectedTag,
+    submitSearch,
+    submittedKeyword,
+  } = useSiteSearch();
 
   return (
     <main className="page-shell">
       <MainHeader
         searchText={searchText}
+        selectedCategory={selectedCategory}
+        selectedTag={selectedTag}
         submittedKeyword={submittedKeyword}
         searchedProductCount={searchedProductCount}
         onSearchTextChange={setSearchText}
+        onCategoryChange={setSelectedCategory}
+        onTagChange={setSelectedTag}
         onSearchSubmit={submitSearch}
       />
       {topContent}

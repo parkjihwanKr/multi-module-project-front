@@ -77,7 +77,7 @@ export function PostsPageView({ title, posts, activeView }: PostsPageViewProps) 
           <h1 id="posts-page-title">{title}</h1>
           <div className="posts-toolbar">
             <nav className="posts-view-tabs" aria-label="게시글 보기 범위">
-              <Link className={activeView === "all" ? "is-active" : undefined} to="/posts">
+              <Link className={activeView === "all" ? "is-active" : undefined} to="/posts/all">
                 전체 게시글
               </Link>
               <Link className={activeView === "mine" ? "is-active" : undefined} to="/posts/my">

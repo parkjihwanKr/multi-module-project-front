@@ -5,42 +5,47 @@ import guidelineIcon from "../../../asset/icon/common/guideline.svg";
 import detailCalendarIcon from "../../../asset/icon/promotion/detail-calendar.svg";
 import detailEditIcon from "../../../asset/icon/promotion/detail-edit.svg";
 import detailReasonIcon from "../../../asset/icon/promotion/detail-reason.svg";
-import productPreviewIcon from "../../../asset/icon/promotion/product-preview.svg";
 import promotionTagIcon from "../../../asset/icon/promotion/promotion-tag.svg";
 import summaryActiveIcon from "../../../asset/icon/promotion/summary-active.svg";
 import summaryAllIcon from "../../../asset/icon/promotion/summary-all.svg";
-import summaryCancelledIcon from "../../../asset/icon/promotion/summary-cancelled.svg";
 import summaryCostIcon from "../../../asset/icon/promotion/summary-cost.svg";
-import summaryExpiredIcon from "../../../asset/icon/promotion/summary-expired.svg";
+import summaryEndedIcon from "../../../asset/icon/promotion/summary-ended.svg";
+import summaryPaymentPendingIcon from "../../../asset/icon/promotion/summary-payment-pending.svg";
 import summaryRejectedIcon from "../../../asset/icon/promotion/summary-rejected.svg";
-import summaryReviewIcon from "../../../asset/icon/promotion/summary-review.svg";
+import summaryRequestedIcon from "../../../asset/icon/promotion/summary-requested.svg";
+import summaryScheduledIcon from "../../../asset/icon/promotion/summary-scheduled.svg";
 import HeaderModal from "../../../components/header/HeaderModal";
+import Pagination from "../../../components/Pagination";
 import SiteLayout from "../../../components/SiteLayout";
+import { deletePromotion as requestDeletePromotion } from "../api/deletePromotion";
 import { getMyPromotions } from "../api/getMyPromotions";
 import type { GetPromotionResponse } from "../types";
 
 const statusLabels: Record<string, string> = {
-  ACTIVE: "진행중",
-  COMPLETED: "기간 만료",
-  REVIEW_PENDING: "심사중",
-  REJECTED: "반려",
-  CANCELLED: "취소",
+  REQUESTED: "초안 전달",
+  PAYMENT_PENDING: "결제 대기 중",
+  SCHEDULED: "예정",
+  ACTIVE: "진행 중",
+  ENDED: "기간 종료",
+  REJECTED: "초안 거절",
 };
 
 const summaryStatusItems = [
+  { icon: summaryRequestedIcon, label: "초안 전달", status: "REQUESTED" },
+  { icon: summaryPaymentPendingIcon, label: "결제 대기 중", status: "PAYMENT_PENDING" },
+  { icon: summaryScheduledIcon, label: "예정", status: "SCHEDULED" },
   { icon: summaryActiveIcon, label: "진행 중", status: "ACTIVE" },
-  { icon: summaryExpiredIcon, label: "기간 만료", status: "COMPLETED" },
-  { icon: summaryRejectedIcon, label: "반려됨", status: "REJECTED" },
-  { icon: summaryReviewIcon, label: "심사 중", status: "REVIEW_PENDING" },
-  { icon: summaryCancelledIcon, label: "취소됨", status: "CANCELLED" },
+  { icon: summaryEndedIcon, label: "기간 종료", status: "ENDED" },
+  { icon: summaryRejectedIcon, label: "초안 거절", status: "REJECTED" },
 ] as const;
 
 const statusClassNames: Record<string, string> = {
+  REQUESTED: "is-requested",
+  PAYMENT_PENDING: "is-payment-pending",
+  SCHEDULED: "is-scheduled",
   ACTIVE: "is-active",
-  REVIEW_PENDING: "is-pending",
+  ENDED: "is-ended",
   REJECTED: "is-rejected",
-  CANCELLED: "is-cancelled",
-  COMPLETED: "is-completed",
 };
 
 const typeLabels: Record<string, string> = {
@@ -58,12 +63,18 @@ const cancelReasonLabels: Record<string, string> = {
 };
 
 const PROMOTIONS_PER_PAGE = 5;
-const registeredStatuses = new Set(["ACTIVE", "COMPLETED"]);
+const registeredStatuses = new Set(["SCHEDULED", "ACTIVE", "ENDED"]);
+const editableStatuses = new Set(["REQUESTED", "REJECTED"]);
+const deletableStatuses = new Set(["REQUESTED", "PAYMENT_PENDING", "REJECTED"]);
+const refundableStatuses = new Set(["SCHEDULED", "ACTIVE"]);
 
 export default function MyPromotionsPage() {
   const [promotions, setPromotions] = useState<GetPromotionResponse[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [isGuidelineOpen, setIsGuidelineOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<GetPromotionResponse | null>(null);
+  const [deleteErrorMessage, setDeleteErrorMessage] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     void getMyPromotions().then(setPromotions);
@@ -90,6 +101,34 @@ export default function MyPromotionsPage() {
   useEffect(() => {
     setCurrentPage((page) => Math.min(page, pageCount));
   }, [pageCount]);
+
+  const openDeleteConfirm = (promotion: GetPromotionResponse) => {
+    setDeleteErrorMessage("");
+    setDeleteTarget(promotion);
+  };
+
+  const closeDeleteConfirm = () => {
+    if (isDeleting) return;
+    setDeleteTarget(null);
+    setDeleteErrorMessage("");
+  };
+
+  const confirmDeletePromotion = async () => {
+    if (!deleteTarget) return;
+
+    setIsDeleting(true);
+    setDeleteErrorMessage("");
+
+    try {
+      await requestDeletePromotion(deleteTarget.id);
+      setPromotions((items) => items.filter((promotion) => promotion.id !== deleteTarget.id));
+      setDeleteTarget(null);
+    } catch {
+      setDeleteErrorMessage("프로모션 삭제에 실패했습니다. 잠시 후 다시 시도해주세요.");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   return (
     <SiteLayout>
@@ -124,34 +163,34 @@ export default function MyPromotionsPage() {
         <ul className="my-promotion-list" aria-label="나의 프로모션 목록">
           {paginatedPromotions.map((promotion) => (
             <li key={promotion.id} className="my-promotion-list-item">
-              {isRegisteredPromotion(promotion.status) ? (
-                <Link className="my-promotion-card-link" to={`/promotions/my/${promotion.id}`}>
-                  <PromotionCard promotion={promotion} isClickable />
-                </Link>
-              ) : (
-                <PromotionCard promotion={promotion} />
-              )}
+              <PromotionCard promotion={promotion} onDelete={openDeleteConfirm} />
             </li>
           ))}
         </ul>
 
         {pageCount > 1 && (
-          <nav className="my-promotion-pagination" aria-label="나의 프로모션 페이지">
-            {Array.from({ length: pageCount }, (_, index) => index + 1).map((page) => (
-              <button
-                key={page}
-                type="button"
-                className={page === currentPage ? "is-active" : undefined}
-                aria-current={page === currentPage ? "page" : undefined}
-                onClick={() => setCurrentPage(page)}
-              >
-                {page}
-              </button>
-            ))}
-          </nav>
+          <Pagination
+            ariaLabel="나의 프로모션 페이지 이동"
+            currentPage={currentPage}
+            totalPages={pageCount}
+            onPageChange={setCurrentPage}
+          />
         )}
       </section>
+
       {isGuidelineOpen && <PromotionGuidelineModal onClose={() => setIsGuidelineOpen(false)} />}
+      {deleteTarget && (
+        <PromotionConfirmModal
+          confirmLabel={isDeleting ? "삭제 중" : "예"}
+          labelledBy="promotion-delete-confirm-title"
+          message={`정말로 '${deleteTarget.title}'을 삭제하시겠습니까?`}
+          title="프로모션 삭제"
+          errorMessage={deleteErrorMessage}
+          isConfirmDisabled={isDeleting}
+          onCancel={closeDeleteConfirm}
+          onConfirm={() => void confirmDeletePromotion()}
+        />
+      )}
     </SiteLayout>
   );
 }
@@ -167,25 +206,84 @@ function PromotionGuidelineModal({ onClose }: { onClose: () => void }) {
       </header>
 
       <div className="promotion-guideline-modal">
-        <strong>등록 전 확인 사항</strong>
+        <strong>등록 후 확인 사항</strong>
         <ul>
-          <li>프로모션 상품명, 설명, 기간, 비용을 확인한 뒤 등록해주세요.</li>
-          <li>심사 중인 프로모션은 검토가 완료되기 전까지 실제 노출되지 않습니다.</li>
-          <li>진행 중 또는 기간 만료 상태의 프로모션은 상세 페이지에서 내용을 확인할 수 있습니다.</li>
-          <li>취소/반려 사유가 있는 경우 보완 후 다시 등록해주세요.</li>
+          <li>프로모션 상품명, 설명, 기간, 비용을 확인하고 등록하세요.</li>
+          <li>초안 전달 상태와 거절 상태의 프로모션은 수정할 수 있습니다.</li>
+          <li>초안 전달, 결제 대기, 거절 상태의 프로모션은 삭제할 수 있습니다.</li>
+          <li>예정 중은 결제가 끝났지만 시작일이 아직 오지 않은 상태입니다.</li>
+          <li>예정 중 또는 진행 중 상태에서는 환불 요청을 접수할 수 있습니다.</li>
+          <li>진행 중 환불은 이미 노출된 기간을 제외한 잔여 기간 기준으로 검토됩니다.</li>
         </ul>
       </div>
     </HeaderModal>
   );
 }
 
-function PromotionCard({ promotion, isClickable = false }: { promotion: GetPromotionResponse; isClickable?: boolean }) {
+type PromotionConfirmModalProps = {
+  confirmLabel?: string;
+  errorMessage?: string;
+  isConfirmDisabled?: boolean;
+  labelledBy: string;
+  message: string;
+  title: string;
+  onCancel: () => void;
+  onConfirm: () => void;
+};
+
+function PromotionConfirmModal({
+  confirmLabel = "예",
+  errorMessage,
+  isConfirmDisabled = false,
+  labelledBy,
+  message,
+  title,
+  onCancel,
+  onConfirm,
+}: PromotionConfirmModalProps) {
   return (
-    <article className={`my-promotion-card${isClickable ? " is-clickable" : ""}`}>
+    <HeaderModal labelledBy={labelledBy} onClose={onCancel}>
+      <header className="header-modal-header">
+        <h2 id={labelledBy}>{title}</h2>
+        <button type="button" aria-label={`${title} 모달 닫기`} onClick={onCancel}>
+          <img className="modal-close-icon" src={closeIcon} alt="" aria-hidden="true" />
+        </button>
+      </header>
+      <div className="promotion-confirm-modal">
+        <p>{message}</p>
+        {errorMessage && <span role="alert">{errorMessage}</span>}
+        <div className="promotion-confirm-actions">
+          <button type="button" disabled={isConfirmDisabled} onClick={onConfirm}>
+            {confirmLabel}
+          </button>
+          <button type="button" disabled={isConfirmDisabled} onClick={onCancel}>
+            아니오
+          </button>
+        </div>
+      </div>
+    </HeaderModal>
+  );
+}
+
+type PromotionCardProps = {
+  promotion: GetPromotionResponse;
+  onDelete: (promotion: GetPromotionResponse) => void;
+};
+
+function PromotionCard({ promotion, onDelete }: PromotionCardProps) {
+  const canViewDetail = isRegisteredPromotion(promotion.status);
+  const canEdit = editableStatuses.has(promotion.status);
+  const canDelete = deletableStatuses.has(promotion.status);
+  const canRefund = refundableStatuses.has(promotion.status);
+
+  return (
+    <article className="my-promotion-card">
       <div className="my-promotion-card-top">
         <img className="my-promotion-card-icon" src={promotionTagIcon} alt="" />
         <div className="my-promotion-card-copy">
-          <h2>{promotion.title}</h2>
+          <h2>
+            <Link to={`/products/${promotion.productId}`}>{promotion.title}</Link>
+          </h2>
           <p>{promotion.description}</p>
         </div>
         <div className="my-promotion-card-header">
@@ -204,7 +302,7 @@ function PromotionCard({ promotion, isClickable = false }: { promotion: GetPromo
           <div className="is-detail">
             <dt>
               <img src={detailReasonIcon} alt="" />
-              취소/반려 사유
+              취소/거절 사유
             </dt>
             <dd>{formatCancelReason(promotion.cancelReason)}</dd>
           </div>
@@ -233,6 +331,28 @@ function PromotionCard({ promotion, isClickable = false }: { promotion: GetPromo
           </div>
         </dl>
       </section>
+      <div className="my-promotion-actions" aria-label={`${promotion.title} 작업`}>
+        {canViewDetail && (
+          <Link className="my-promotion-action-link" to={`/promotions/my/${promotion.id}`}>
+            상세
+          </Link>
+        )}
+        {canEdit && (
+          <Link className="my-promotion-action-link" to={`/promotions/my/${promotion.id}/edit`}>
+            수정
+          </Link>
+        )}
+        {canRefund && (
+          <Link className="my-promotion-action-link is-refund" to={`/promotions/my/${promotion.id}/refund`}>
+            환불
+          </Link>
+        )}
+        {canDelete && (
+          <button type="button" className="is-deleted" onClick={() => onDelete(promotion)}>
+            삭제
+          </button>
+        )}
+      </div>
     </article>
   );
 }
@@ -261,5 +381,7 @@ function formatDate(value: string | null): string {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
-  }).format(new Date(value)).replace(/\.$/, "");
+  })
+    .format(new Date(value))
+    .replace(/\.$/, "");
 }

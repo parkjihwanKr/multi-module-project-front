@@ -1,9 +1,20 @@
-export type ProductSummary = {
-  id: string;
-  title: string;
+import type { ProductSummary as ProductCodeSummary } from "../constants/types";
+
+export type {
+  ProductCategoryCode,
+  ProductColorCode,
+  ProductSizeCode,
+  ProductStatusCode,
+  ProductTagCode,
+  ProductTags,
+  ProductTypeCode,
+} from "../constants/types";
+
+export type ProductKind = "product" | "emoji" | "mememoji";
+
+export type ProductSummary = ProductCodeSummary & {
   tag: string;
-  imageLabel: string;
-  kind: "product" | "emoji" | "mememoji";
+  kind: ProductKind;
 };
 
 export type ProductPageMode = "all" | "product" | "emoji" | "mememoji";

@@ -24,6 +24,7 @@ export const COGNITO_IDENTITY_PROVIDER_BY_AUTH_PROVIDER = {
 } as const;
 export const guestSession: AuthSession = {
   isLoggedIn: false,
+  nickname: "게스트 사용자",
   username: "게스트 사용자",
 };
 

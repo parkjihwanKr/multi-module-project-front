@@ -6,11 +6,13 @@ import foodIcon from "../../../asset/icon/categories/category-food.svg";
 import petIcon from "../../../asset/icon/categories/category-pet.svg";
 import sportsIcon from "../../../asset/icon/categories/category-sports.svg";
 import giftIcon from "../../../asset/icon/categories/category-gift.svg";
+import type { CategorySummary } from "../types";
 
-export const categories = [
+export const categories: CategorySummary[] = [
   {
     name: "패션",
     imageSrc: fashionIcon,
+    href: "/products/all?tag=street",
   },
   {
     name: "뷰티",

@@ -35,7 +35,7 @@ export default function CartItemList({
   return (
     <div className="cart-list-block">
       <div className="cart-list-toolbar" aria-label="장바구니 선택 관리">
-        <span>{visibleSelectedCount}개 선택</span>
+        <span>전체 선택 ({visibleSelectedCount}/{items.length})</span>
         <div className="cart-list-toolbar-actions">
           <button type="button" onClick={onSelectVisible}>
             <img src={checkIcon} alt="" aria-hidden="true" />
@@ -109,6 +109,10 @@ export default function CartItemList({
           );
         })}
       </ul>
+      <div className="cart-shipping-progress">
+        <div><strong>무료배송 혜택</strong><span>무료배송 상품을 추가로 담으면 더욱 알뜰하게 쇼핑할 수 있어요.</span></div>
+        <b>{formatCartPrice(items.reduce((total, item) => total + item.price * item.quantity, 0))}</b>
+      </div>
     </div>
   );
 }

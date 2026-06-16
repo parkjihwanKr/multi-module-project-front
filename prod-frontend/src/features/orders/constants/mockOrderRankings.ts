@@ -1,14 +1,14 @@
 import type { OrderRankingItem } from "../types";
 
 export const orderedProducts: OrderRankingItem[] = [
-  { id: "oversized-hoodie", title: "오버핏 후드", imageLabel: "HOOD" },
-  { id: "mini-keyboard", title: "미니 키보드", imageLabel: "KEY" },
-  { id: "aroma-candle", title: "아로마 캔들", imageLabel: "CANDLE" },
-  { id: "handmade-mug", title: "핸드메이드 머그", imageLabel: "MUG" },
-  { id: "wide-denim", title: "와이드 데님", imageLabel: "DENIM" },
-  { id: "wireless-earphones", title: "무선 이어폰", imageLabel: "EAR" },
-  { id: "skin-care-set", title: "스킨 케어 세트", imageLabel: "SKIN" },
-  { id: "travel-pouch", title: "트래블 파우치", imageLabel: "BAG" },
-  { id: "pet-toy-box", title: "펫 토이 박스", imageLabel: "PET" },
-  { id: "greek-yogurt", title: "그릭 요거트", imageLabel: "FOOD" },
+  { id: "daily-hoodie", title: "데일리 후드", imageLabel: "HOOD" },
+  { id: "meme-mug", title: "밈 머그컵", imageLabel: "MUG" },
+  { id: "sticker-pack", title: "스티커 팩", imageLabel: "STKR" },
+  { id: "mood-lamp", title: "무드 램프", imageLabel: "LAMP" },
+  { id: "desk-mat", title: "데스크 매트", imageLabel: "MAT" },
+  { id: "fresh-box", title: "프레시 박스", imageLabel: "FOOD" },
+  { id: "mini-speaker", title: "미니 스피커", imageLabel: "SOUND" },
+  { id: "canvas-bag", title: "캔버스 백", imageLabel: "BAG" },
+  { id: "key-ring", title: "키링", imageLabel: "KEY" },
+  { id: "tumbler", title: "텀블러", imageLabel: "CUP" },
 ];

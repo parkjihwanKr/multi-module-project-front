@@ -2,12 +2,12 @@ import { Link } from "react-router-dom";
 import Pagination from "../../../components/Pagination";
 import SiteLayout from "../../../components/SiteLayout";
 import HeaderModal from "../../../components/header/HeaderModal";
-import cartActiveIcon from "../../../asset/icon/cart/cart-active.svg";
 import cartIcon from "../../../asset/icon/cart/cart.svg";
 import closeIcon from "../../../asset/icon/common/close.svg";
 import { productPageTabs, productPageTitles } from "../constants/productPage";
-import { normalizeTag, useProductsPage } from "../hooks/useProductsPage";
+import { useProductsPage } from "../hooks/useProductsPage";
 import type { ProductPageMode } from "../types";
+import { getProductTagLabel, getProductTagPathValue } from "../utils/productDisplay";
 
 type ProductsPageProps = {
   mode?: ProductPageMode;
@@ -18,12 +18,15 @@ export default function ProductsPage({ mode = "all" }: ProductsPageProps) {
     addedProductIds,
     currentPage,
     pendingCartProduct,
+    pendingRemoveCartProduct,
     selectedTag,
     totalPages,
     visibleProducts,
     handleAddCart,
+    handleRemoveCart,
     setCurrentPage,
     setPendingCartProduct,
+    setPendingRemoveCartProduct,
   } = useProductsPage(mode);
 
   return (
@@ -49,11 +52,11 @@ export default function ProductsPage({ mode = "all" }: ProductsPageProps) {
                 <button
                   className={`product-cart-badge${isAdded ? " is-added" : ""}`}
                   type="button"
-                  onClick={() => setPendingCartProduct(product)}
-                  aria-label={`${product.title} 장바구니 담기`}
+                  onClick={() => (isAdded ? setPendingRemoveCartProduct(product) : setPendingCartProduct(product))}
+                  aria-label={isAdded ? `${product.title} 장바구니 제거` : `${product.title} 장바구니 담기`}
                   aria-pressed={isAdded}
                 >
-                  <img src={isAdded ? cartActiveIcon : cartIcon} alt="" aria-hidden="true" />
+                  <img src={cartIcon} alt="" aria-hidden="true" />
                 </button>
                 <Link className="product-card-link" to={`/products/${product.id}`}>
                   <div className="product-image" aria-hidden="true">
@@ -61,8 +64,8 @@ export default function ProductsPage({ mode = "all" }: ProductsPageProps) {
                   </div>
                   <h3>{product.title}</h3>
                 </Link>
-                <Link className="product-tag-link" to={`/products?tag=${encodeURIComponent(normalizeTag(product.tag))}`}>
-                  {product.tag}
+                <Link className="product-tag-link" to={`/products/all?tag=${encodeURIComponent(getProductTagPathValue(product))}`}>
+                  {getProductTagLabel(product)}
                 </Link>
               </article>
             );
@@ -91,6 +94,28 @@ export default function ProductsPage({ mode = "all" }: ProductsPageProps) {
                 </button>
                 <button type="button" onClick={() => setPendingCartProduct(null)}>
                   취소
+                </button>
+              </div>
+            </div>
+          </HeaderModal>
+        ) : null}
+        {pendingRemoveCartProduct ? (
+          <HeaderModal labelledBy="cart-remove-confirm-title" onClose={() => setPendingRemoveCartProduct(null)}>
+            <header className="header-modal-header">
+              <h2 id="cart-remove-confirm-title">장바구니 삭제</h2>
+              <button type="button" aria-label="장바구니 삭제 모달 닫기" onClick={() => setPendingRemoveCartProduct(null)}>
+                <img className="modal-close-icon" src={closeIcon} alt="" aria-hidden="true" />
+              </button>
+            </header>
+            <div className="header-modal-content">
+              <strong className="modal-center-message">{pendingRemoveCartProduct.title}</strong>
+              <span className="modal-center-message">해당 상품을 장바구니에서 제거하시겠습니까?</span>
+              <div className="modal-action-row">
+                <button type="button" onClick={() => void handleRemoveCart()}>
+                  예
+                </button>
+                <button type="button" onClick={() => setPendingRemoveCartProduct(null)}>
+                  아니오
                 </button>
               </div>
             </div>

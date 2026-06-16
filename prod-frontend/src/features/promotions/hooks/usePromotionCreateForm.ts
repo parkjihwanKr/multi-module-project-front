@@ -1,11 +1,14 @@
 import { type FormEvent, useMemo, useState } from "react";
-import { checkPromotionPeriodAvailability, type PromotionPeriodAvailabilityResponse } from "../api/checkPromotionPeriodAvailability";
+import {
+  checkPromotionPeriodAvailability,
+  type PromotionPeriodAvailabilityResponse,
+} from "../api/checkPromotionPeriodAvailability";
 import { registerPromotion } from "../api/registerPromotion";
 import { DAY_MS, DEFAULT_PROMOTION_TYPE, getPromotionTypeOption } from "../constants/promotionCreate";
 import type { PromotionType, RegisterPromotionRequest } from "../types";
 
 export type PromotionCreateForm = {
-  productId: string;
+  productIds: string[];
   type: PromotionType;
   title: string;
   description: string;
@@ -16,7 +19,7 @@ export type PromotionCreateForm = {
 const initialStartAt = nextPromotionStartAt(new Date());
 
 const initialForm: PromotionCreateForm = {
-  productId: "",
+  productIds: [],
   type: DEFAULT_PROMOTION_TYPE,
   title: "",
   description: "",
@@ -28,27 +31,57 @@ export function usePromotionCreateForm() {
   const [form, setForm] = useState<PromotionCreateForm>(initialForm);
   const [submitMessage, setSubmitMessage] = useState("");
   const [periodMessage, setPeriodMessage] = useState("");
+  const [periodAvailabilityModalMessage, setPeriodAvailabilityModalMessage] = useState("");
   const [periodValidationModalMessage, setPeriodValidationModalMessage] = useState("");
+  const [registrationErrorModalMessage, setRegistrationErrorModalMessage] = useState("");
   const [availability, setAvailability] = useState<PromotionPeriodAvailabilityResponse | null>(null);
-  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [isTermsAgreementOpen, setIsTermsAgreementOpen] = useState(false);
   const [isRegistrationBlockedOpen, setIsRegistrationBlockedOpen] = useState(false);
 
   const selectedPromotionType = getPromotionTypeOption(form.type);
-  const earliestStartDate = toDateInputValue(nextPromotionStartAt(new Date()));
+  const earliestStartDate = toDateInputValue(new Date());
   const periodValidation = useMemo(
-    () => getWeekPeriodValidation(form.startDate, form.endDate, earliestStartDate),
+    () => getPeriodValidation(form.startDate, form.endDate, earliestStartDate),
     [earliestStartDate, form.endDate, form.startDate],
   );
   const promotionDays = periodValidation.days;
   const promotionFee = selectedPromotionType.dailyFee * promotionDays;
   const isValidPeriod = periodValidation.isValid;
 
-  const updateForm = <K extends keyof PromotionCreateForm>(key: K, value: PromotionCreateForm[K]) => {
-    setForm((current) => ({ ...current, [key]: value }));
+  const resetAsyncState = () => {
     setSubmitMessage("");
     setPeriodMessage("");
+    setPeriodAvailabilityModalMessage("");
     setPeriodValidationModalMessage("");
+    setRegistrationErrorModalMessage("");
     setAvailability(null);
+  };
+
+  const updateForm = <K extends keyof PromotionCreateForm>(key: K, value: PromotionCreateForm[K]) => {
+    setForm((current) => ({ ...current, [key]: value }));
+    resetAsyncState();
+  };
+
+  const updateStartDate = (value: string) => {
+    resetAsyncState();
+
+    if (!isMonday(value)) {
+      setPeriodValidationModalMessage("시작일은 월요일로만 지정할 수 있습니다.");
+      return;
+    }
+
+    setForm((current) => ({ ...current, startDate: value }));
+  };
+
+  const updateEndDate = (value: string) => {
+    resetAsyncState();
+
+    if (!isSunday(value)) {
+      setPeriodValidationModalMessage("종료일은 일요일로만 지정할 수 있습니다.");
+      return;
+    }
+
+    setForm((current) => ({ ...current, endDate: value }));
   };
 
   const handleCheckPeriod = async () => {
@@ -63,15 +96,23 @@ export function usePromotionCreateForm() {
     }
 
     const nextAvailability = await requestPeriodAvailability(form);
+    const isAvailable = nextAvailability.available ?? nextAvailability.isAvailable ?? false;
 
     setAvailability(nextAvailability);
-    setPeriodMessage(
-      `${selectedPromotionType.label}는 같은 기간 내 최대 ${nextAvailability.limit}개까지 등록할 수 있습니다. 현재 ${nextAvailability.registeredCount}개 등록되어 있고 ${nextAvailability.remainingCount}개 추가 등록 가능합니다.`,
+    setPeriodAvailabilityModalMessage(
+      `${formatDateRange(form.startDate, form.endDate)} 기간은 프로모션 ${
+        isAvailable ? "가능 날짜입니다." : "불가능한 날짜입니다."
+      }`,
     );
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (!form.productIds.length) {
+      setSubmitMessage("프로모션을 적용할 상품을 한 개 이상 선택해 주세요.");
+      return;
+    }
 
     if (isRegistrationBlockedNow(new Date())) {
       setIsRegistrationBlockedOpen(true);
@@ -89,46 +130,59 @@ export function usePromotionCreateForm() {
     setAvailability(nextAvailability);
 
     if (!isAvailable) {
-      setSubmitMessage(`${selectedPromotionType.label}는 같은 기간 내 최대 ${nextAvailability.limit}개까지만 등록할 수 있습니다.`);
+      setPeriodAvailabilityModalMessage(`${formatDateRange(form.startDate, form.endDate)} 기간은 프로모션 불가능한 날짜입니다.`);
       return;
     }
 
-    setIsConfirmOpen(true);
+    setIsTermsAgreementOpen(true);
   };
 
-  const handleConfirmSubmit = async () => {
-    const request = toRegisterPromotionRequest(form, promotionFee);
-    await registerPromotion(request);
-    setIsConfirmOpen(false);
-    setSubmitMessage("프로모션 등록 요청이 준비되었습니다.");
+  const handleAgreeTermsSubmit = async (termsAgreed: boolean): Promise<boolean> => {
+    try {
+      const requests = form.productIds.map((productId) => toRegisterPromotionRequest(form, productId, promotionFee, termsAgreed));
+      await Promise.all(requests.map(registerPromotion));
+      setIsTermsAgreementOpen(false);
+      setSubmitMessage("프로모션 등록 요청이 완료되었습니다.");
+      return true;
+    } catch (error) {
+      setIsTermsAgreementOpen(false);
+      setRegistrationErrorModalMessage(getErrorMessage(error));
+      return false;
+    }
   };
 
   return {
     availability,
     earliestStartDate,
     form,
+    handleAgreeTermsSubmit,
     handleCheckPeriod,
-    handleConfirmSubmit,
     handleSubmit,
-    isConfirmOpen,
     isRegistrationBlockedOpen,
+    isTermsAgreementOpen,
     isValidPeriod,
+    periodAvailabilityModalMessage,
     periodMessage,
     periodValidationModalMessage,
     promotionDays,
     promotionFee,
+    registrationErrorModalMessage,
     selectedPromotionType,
-    setIsConfirmOpen,
     setIsRegistrationBlockedOpen,
+    setIsTermsAgreementOpen,
+    setPeriodAvailabilityModalMessage,
     setPeriodValidationModalMessage,
+    setRegistrationErrorModalMessage,
     submitMessage,
+    updateEndDate,
     updateForm,
+    updateStartDate,
   };
 }
 
 export function getRegisterNotice(type: PromotionType, promotionDays: number): string {
   const option = getPromotionTypeOption(type);
-  return `선택한 기간은 ${promotionDays}일 기준입니다. ${option.label}는 같은 기간 최대 ${option.registrationLimit}개까지 등록 가능하므로 최종 등록 전에 중복 수량을 확인합니다.`;
+  return `선택한 기간은 ${promotionDays}일 기준입니다. ${option.label}은 같은 기간 최대 ${option.registrationLimit}개까지 등록 가능하므로 최종 등록 전에 중복 수량을 확인합니다.`;
 }
 
 function requestPeriodAvailability(form: PromotionCreateForm): Promise<PromotionPeriodAvailabilityResponse> {
@@ -139,19 +193,25 @@ function requestPeriodAvailability(form: PromotionCreateForm): Promise<Promotion
   });
 }
 
-function toRegisterPromotionRequest(form: PromotionCreateForm, promotionFee: number): RegisterPromotionRequest {
+function toRegisterPromotionRequest(
+  form: PromotionCreateForm,
+  productId: string,
+  promotionFee: number,
+  termsAgreed: boolean,
+): RegisterPromotionRequest {
   return {
-    productId: form.productId.trim(),
+    productId,
     type: form.type,
     ...(form.title.trim() ? { title: form.title.trim() } : {}),
     ...(form.description.trim() ? { description: form.description.trim() } : {}),
     promotionFee: String(promotionFee),
     startAt: toStartAtIsoInstant(form.startDate),
     endAt: toEndAtIsoInstant(form.endDate),
+    termsAgreed,
   };
 }
 
-function getWeekPeriodValidation(
+function getPeriodValidation(
   startDate: string,
   endDate: string,
   earliestStartDate: string,
@@ -165,15 +225,15 @@ function getWeekPeriodValidation(
   }
 
   if (start.getTime() < earliestStart.getTime()) {
-    return { days: 0, isValid: false, message: "프로모션은 현재 기간 기준 다음 주 월요일 이후 날짜만 등록할 수 있습니다." };
+    return { days: 0, isValid: false, message: "프로모션 시작일은 오늘 이후 날짜만 선택할 수 있습니다." };
   }
 
   if (start.getDay() !== 1) {
-    return { days: 0, isValid: false, message: "시작일은 월요일만 선택할 수 있습니다." };
+    return { days: 0, isValid: false, message: "시작일은 월요일로만 지정할 수 있습니다." };
   }
 
   if (end.getDay() !== 0) {
-    return { days: 0, isValid: false, message: "종료일은 일요일만 선택할 수 있습니다." };
+    return { days: 0, isValid: false, message: "종료일은 일요일로만 지정할 수 있습니다." };
   }
 
   if (end.getTime() < start.getTime()) {
@@ -182,7 +242,7 @@ function getWeekPeriodValidation(
 
   const days = Math.floor((end.getTime() - start.getTime()) / DAY_MS) + 1;
   if (days % 7 !== 0) {
-    return { days: 0, isValid: false, message: "프로모션 기간은 월요일부터 일요일까지 일주일 단위로만 선택할 수 있습니다." };
+    return { days: 0, isValid: false, message: "프로모션 기간은 월요일부터 일요일까지 1주 단위로만 선택할 수 있습니다." };
   }
 
   return { days, isValid: true, message: "" };
@@ -224,6 +284,14 @@ function parseDateInputValue(value: string): Date | null {
   return new Date(year, month - 1, day);
 }
 
+function isMonday(value: string): boolean {
+  return parseDateInputValue(value)?.getDay() === 1;
+}
+
+function isSunday(value: string): boolean {
+  return parseDateInputValue(value)?.getDay() === 0;
+}
+
 function toStartAtIsoInstant(value: string): string {
   const date = parseDateInputValue(value);
   if (!date) return "";
@@ -233,5 +301,18 @@ function toStartAtIsoInstant(value: string): string {
 function toEndAtIsoInstant(value: string): string {
   const date = parseDateInputValue(value);
   if (!date) return "";
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 8, 59, 0, 0).toISOString();
+  const nextMonday = addDays(date, 1);
+  return new Date(nextMonday.getFullYear(), nextMonday.getMonth(), nextMonday.getDate(), 8, 59, 0, 0).toISOString();
+}
+
+function formatDateRange(startDate: string, endDate: string): string {
+  return `${startDate}~${endDate}`;
+}
+
+function getErrorMessage(error: unknown): string {
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+
+  return "프로모션 등록에 실패했습니다.";
 }

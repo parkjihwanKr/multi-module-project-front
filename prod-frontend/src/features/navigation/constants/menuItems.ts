@@ -1,5 +1,7 @@
 export const menuItems = [
   { label: "로그인", path: "/login" },
+  { label: "마이페이지", path: "/mypage" },
+  { label: "관리자", path: "/admin" },
   { label: "로그아웃", path: "/logout" },
   { label: "상품", path: "/products" },
   { label: "주문", path: "/orders" },

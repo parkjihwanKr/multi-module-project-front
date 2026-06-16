@@ -4,6 +4,7 @@ export type AuthProvider = (typeof AUTH_PROVIDER)[keyof typeof AUTH_PROVIDER];
 
 export type AuthSession = {
   isLoggedIn: boolean;
+  nickname?: string;
   username: string;
 };
 

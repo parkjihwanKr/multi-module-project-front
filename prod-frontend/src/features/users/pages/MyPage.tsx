@@ -1,0 +1,86 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import SiteLayout from "../../../components/SiteLayout";
+import { softDeleteMyUser } from "../api/softDeleteMyUser";
+import MyPageProfileHeader from "../components/MyPageProfileHeader";
+import MyPageRecentOrders from "../components/MyPageRecentOrders";
+import MyPageSecurityPanel from "../components/MyPageSecurityPanel";
+import MyPageSellerActivity from "../components/MyPageSellerActivity";
+import MyPageSellerBanner from "../components/MyPageSellerBanner";
+import MyPageSummary from "../components/MyPageSummary";
+import WithdrawUserModal from "../components/WithdrawUserModal";
+import { getMyInfo } from "../api/getMyInfo";
+import { mockMyInfo } from "../constants/mockMyInfo";
+import type { MyInfo } from "../types";
+
+export default function MyPage() {
+  const navigate = useNavigate();
+  const [myInfo, setMyInfo] = useState<MyInfo>(mockMyInfo);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isUsingMockData, setIsUsingMockData] = useState(true);
+  const [showAllOrders, setShowAllOrders] = useState(false);
+  const [isWithdrawModalOpen, setIsWithdrawModalOpen] = useState(false);
+  const [isWithdrawing, setIsWithdrawing] = useState(false);
+  const [withdrawMessage, setWithdrawMessage] = useState("");
+
+  useEffect(() => {
+    void getMyInfo()
+      .then((response) => {
+        setMyInfo(response);
+        setIsUsingMockData(false);
+      })
+      .catch(() => setIsUsingMockData(true))
+      .finally(() => setIsLoading(false));
+  }, []);
+
+  const handleWithdraw = async () => {
+    setIsWithdrawing(true);
+    setWithdrawMessage("");
+
+    try {
+      await softDeleteMyUser();
+      navigate("/login");
+    } catch {
+      setWithdrawMessage("회원 탈퇴 요청에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+    } finally {
+      setIsWithdrawing(false);
+    }
+  };
+
+  return (
+    <SiteLayout>
+      <section className="my-page" aria-labelledby="my-page-title">
+        {isLoading || isUsingMockData ? (
+          <div className="my-page-preview-notice">
+            <p>{isLoading ? "실제 회원 정보를 확인하는 동안 임시 데이터를 표시합니다." : "로그인 전 UI 확인을 위한 임시 데이터입니다."}</p>
+            <Link to="/login">로그인 페이지로 이동</Link>
+          </div>
+        ) : null}
+
+        <MyPageProfileHeader myInfo={myInfo} onWithdrawClick={() => setIsWithdrawModalOpen(true)} />
+        <MyPageSummary />
+
+        <div className="my-page-dashboard">
+          <div className="my-page-main-column">
+            <MyPageRecentOrders showAllOrders={showAllOrders} onToggleShowAll={() => setShowAllOrders((current) => !current)} />
+            <MyPageSellerBanner />
+          </div>
+
+          <aside className="my-page-side-column">
+            <MyPageSellerActivity />
+            <MyPageSecurityPanel />
+          </aside>
+        </div>
+      </section>
+
+      {isWithdrawModalOpen ? (
+        <WithdrawUserModal
+          isSubmitting={isWithdrawing}
+          message={withdrawMessage}
+          onClose={() => setIsWithdrawModalOpen(false)}
+          onConfirm={() => void handleWithdraw()}
+        />
+      ) : null}
+    </SiteLayout>
+  );
+}

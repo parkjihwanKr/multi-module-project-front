@@ -34,4 +34,35 @@ export type RegisterPromotionRequest = {
   promotionFee: string;
   startAt: string;
   endAt: string;
+  termsAgreed: boolean;
+};
+
+export type PromotionPeriodPerformance = {
+  startedAt: string;
+  endedAt: string;
+  viewCount: number;
+  orderCount: number;
+};
+
+export type PromotionComparedPerformance = PromotionPeriodPerformance & {
+  increasedViewCount: number;
+  increasedOrderCount: number;
+  increasedViewRate: string | null;
+  increasedOrderRate: string | null;
+};
+
+export type PromotionDailyPerformance = {
+  date: string;
+  viewCount: number;
+  orderCount: number;
+};
+
+export type GetPromotionPerformanceResponse = {
+  promotionId: string;
+  itemId: string;
+  itemType: string;
+  itemName: string;
+  promotionPeriod: PromotionPeriodPerformance;
+  comparedPeriod: PromotionComparedPerformance;
+  dailyPerformances: PromotionDailyPerformance[];
 };

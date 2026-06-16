@@ -1,39 +1,46 @@
-import { Link } from "react-router-dom";
-import closeIcon from "../../../asset/icon/common/close.svg";
+import { Link, useNavigate } from "react-router-dom";
 import SiteLayout from "../../../components/SiteLayout";
-import HeaderModal from "../../../components/header/HeaderModal";
+import benefitSafeIcon from "../../../asset/icon/products/benefit-safe.svg";
+import benefitShippingIcon from "../../../asset/icon/products/benefit-shipping.svg";
+import benefitTodayIcon from "../../../asset/icon/products/benefit-today.svg";
 import ProductDetails from "../components/ProductDetails";
 import ProductImage from "../components/ProductImage";
 import ProductOrder from "../components/ProductOrder";
-import ProductReviews from "../components/ProductReviews";
 import ProductSellerInfo from "../components/ProductSellerInfo";
-import { paymentProviders } from "../constants/paymentProviders";
 import { useProductDetailPage } from "../hooks/useProductDetailPage";
+import ProductBenefitSection from "../components/ProductBenefitSection";
 
 export default function ProductDetailPage() {
+  const navigate = useNavigate();
   const {
-    cartMessage,
     commentsByReview,
+    isCartAdded,
+    isCartToggling,
     isLoading,
-    isPaymentOpen,
     openInlineReactionId,
     openReplyCommentId,
     openReviewPanel,
-    paymentMessage,
+    myReactionIdsByTarget,
     product,
     quantity,
     reactionsByReview,
     repliesByComment,
     totalPrice,
-    handleAddCart,
+    handleCreateComment,
+    handleCreateReaction,
+    handleCreateReply,
+    handleDeleteComment,
+    handleDeleteReply,
+    handleEditComment,
+    handleEditReply,
+    handleToggleCart,
     handleToggleComments,
     handleToggleInlineReactions,
     handleToggleReactions,
+    handleToggleCommentReaction,
     handleToggleReplies,
     loadComments,
     loadReplies,
-    requestMockTossPayment,
-    setIsPaymentOpen,
     setOpenReviewPanel,
     setQuantity,
   } = useProductDetailPage();
@@ -51,24 +58,28 @@ export default function ProductDetailPage() {
         {product ? (
           <>
             <div className="product-detail-hero">
-              <ProductImage product={product} />
+              <ProductImage
+                product={product}
+                isCartAdded={isCartAdded}
+                isCartToggling={isCartToggling}
+                onToggleCart={() => void handleToggleCart()}
+              />
               <ProductOrder
                 product={product}
                 quantity={quantity}
                 totalPrice={totalPrice}
-                cartMessage={cartMessage}
                 onQuantityChange={setQuantity}
-                onAddCart={() => void handleAddCart()}
-                onOpenPayment={() => setIsPaymentOpen(true)}
+                onToggleCart={() => void handleToggleCart()}
+                onOpenPayment={() => navigate(`/checkout?productId=${product.id}&quantity=${quantity}`)}
               />
             </div>
+            <ProductBenefitSection />
             <section className="product-seller-block" aria-labelledby="product-seller-title">
               <h2 id="product-seller-title">판매자 정보</h2>
               <ProductSellerInfo seller={product.seller} />
             </section>
             <div className="product-detail-content">
-              <ProductDetails product={product} />
-              <ProductReviews
+              <ProductDetails
                 product={product}
                 openReviewPanel={openReviewPanel}
                 commentsByReview={commentsByReview}
@@ -76,6 +87,7 @@ export default function ProductDetailPage() {
                 reactionsByReview={reactionsByReview}
                 openReplyCommentId={openReplyCommentId}
                 openInlineReactionId={openInlineReactionId}
+                myReactionIdsByTarget={myReactionIdsByTarget}
                 onToggleComments={(reviewId) => void handleToggleComments(reviewId)}
                 onToggleReviewReactions={(reviewId) => void handleToggleReactions(reviewId)}
                 onToggleReplies={(commentId) => void handleToggleReplies(commentId)}
@@ -83,38 +95,17 @@ export default function ProductDetailPage() {
                 onLoadMoreComments={(reviewId, page) => void loadComments(reviewId, page)}
                 onLoadMoreReplies={(commentId, page) => void loadReplies(commentId, page)}
                 onCloseComments={() => setOpenReviewPanel(null)}
+                onCreateComment={(reviewId, content) => void handleCreateComment(reviewId, content)}
+                onCreateReaction={(targetId, targetType) => void handleCreateReaction(targetId, targetType)}
+                onToggleCommentReaction={(targetId, resource) => void handleToggleCommentReaction(targetId, resource)}
+                onCreateReply={(commentId, content) => void handleCreateReply(commentId, content)}
+                onEditComment={(commentId, content) => void handleEditComment(commentId, content)}
+                onDeleteComment={(commentId) => void handleDeleteComment(commentId)}
+                onEditReply={(commentId, replyId, content) => void handleEditReply(commentId, replyId, content)}
+                onDeleteReply={(commentId, replyId) => void handleDeleteReply(commentId, replyId)}
               />
             </div>
           </>
-        ) : null}
-        {isPaymentOpen && product ? (
-          <HeaderModal labelledBy="payment-provider-title" onClose={() => setIsPaymentOpen(false)}>
-            <header className="header-modal-header">
-              <h2 id="payment-provider-title">결제수단 선택</h2>
-              <button type="button" aria-label="결제수단 선택 모달 닫기" onClick={() => setIsPaymentOpen(false)}>
-                <img className="modal-close-icon" src={closeIcon} alt="" aria-hidden="true" />
-              </button>
-            </header>
-            <div className="payment-provider-grid">
-              {paymentProviders.map((provider) => (
-                <button
-                  type="button"
-                  key={provider.id}
-                  disabled={provider.disabled}
-                  onClick={() => {
-                    if (provider.id === "TOSS") {
-                      void requestMockTossPayment();
-                    }
-                  }}
-                >
-                  <img src={provider.icon} alt="" aria-hidden="true" />
-                  <span>{provider.label}</span>
-                  {provider.disabled ? <small>준비중</small> : <small>모의 결제</small>}
-                </button>
-              ))}
-            </div>
-            {paymentMessage ? <p className="payment-mock-message">{paymentMessage}</p> : null}
-          </HeaderModal>
         ) : null}
       </section>
     </SiteLayout>

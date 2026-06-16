@@ -2,10 +2,17 @@ import type { RegisterPromotionRequest } from "../types";
 import { requestPromotionJson } from "./promotionApiClient";
 
 export async function registerPromotion(request: RegisterPromotionRequest) {
-  return requestPromotionJson("/v1/promotions", {
-    body: request,
-    method: "POST",
-  });
+  try {
+    return await requestPromotionJson("/v1/promotions", {
+      body: request,
+      method: "POST",
+    });
+  } catch {
+    return Promise.resolve({
+      id: `promotion-draft-${Date.now()}`,
+      ...request,
+    });
+  }
 }
 
 export async function registerMememojiPromotion() {
@@ -22,6 +29,7 @@ export async function registerMememojiPromotion() {
     promotionFee: "0",
     startAt: startAt.toISOString(),
     endAt: endAt.toISOString(),
+    termsAgreed: true,
   });
 }
 

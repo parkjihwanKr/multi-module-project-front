@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { getEmojiList } from "../../emojis/api/getEmojiList";
 import { getMemeList } from "../../memes/api/getMemeList";
 import { requestMeme as submitMemeRequest } from "../api/requestMeme";
@@ -14,6 +15,8 @@ function matchesQuery(label: string, query: string) {
 }
 
 export function useMemeEmojiCreatePage() {
+  const [searchParams] = useSearchParams();
+  const requestedEmojiId = searchParams.get("emojiId") ?? "";
   const [memeItems, setMemeItems] = useState<MemeItem[]>([]);
   const [emojiItems, setEmojiItems] = useState<EmojiItem[]>([]);
   const [selectedMemeId, setSelectedMemeId] = useState("");
@@ -38,11 +41,11 @@ export function useMemeEmojiCreatePage() {
       setMemeItems(memeList);
       setEmojiItems(emojiList);
       setSelectedMemeId((current) => current || memeList[0]?.id || "");
-      setSelectedEmojiId((current) => current || emojiList[0]?.id || "");
+      setSelectedEmojiId((current) => emojiList.find((emoji) => emoji.id === requestedEmojiId)?.id || current || emojiList[0]?.id || "");
     };
 
     void loadMemeEmojiResources();
-  }, []);
+  }, [requestedEmojiId]);
 
   const filteredMemeItems = useMemo(
     () => memeItems.filter((item) => matchesQuery(item.label, memeSearchText)),
@@ -81,6 +84,15 @@ export function useMemeEmojiCreatePage() {
   useEffect(() => {
     setEmojiPage((current) => Math.min(current, emojiTotalPages));
   }, [emojiTotalPages]);
+
+  useEffect(() => {
+    if (!selectedEmojiId) return;
+
+    const selectedIndex = filteredEmojiItems.findIndex((emoji) => emoji.id === selectedEmojiId);
+    if (selectedIndex >= 0) {
+      setEmojiPage(Math.floor(selectedIndex / MEME_EMOJI_ITEMS_PER_PAGE) + 1);
+    }
+  }, [filteredEmojiItems, selectedEmojiId]);
 
   const selectedEmoji = emojiItems.find((emoji) => emoji.id === selectedEmojiId);
   const selectedMeme = memeItems.find((meme) => meme.id === selectedMemeId);

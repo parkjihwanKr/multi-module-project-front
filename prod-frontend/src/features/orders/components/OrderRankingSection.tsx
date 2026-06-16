@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { orderedProducts } from "../constants/mockOrderRankings";
 
 export default function OrderRankingSection() {
@@ -7,14 +8,10 @@ export default function OrderRankingSection() {
       <ol className="ranking-list">
         {orderedProducts.map((product, index) => (
           <li key={product.title}>
-            <a
-              className="ranking-toggle"
-              href={`/products/${product.id}`}
-              aria-label={`${product.title} 상품 페이지로 이동`}
-            >
+            <Link className="ranking-toggle" to={`/products/${product.id}`} aria-label={`${product.title} 상품 페이지로 이동`}>
               <span>{String(index + 1).padStart(2, "0")}</span>
               <strong>{product.title}</strong>
-            </a>
+            </Link>
           </li>
         ))}
       </ol>

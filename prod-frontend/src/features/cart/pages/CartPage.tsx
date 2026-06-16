@@ -1,17 +1,16 @@
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import Pagination from "../../../components/Pagination";
 import SiteLayout from "../../../components/SiteLayout";
 import CartItemList from "../components/CartItemList";
 import CartPageHeader from "../components/CartPageHeader";
-import CartPaymentModal from "../components/CartPaymentModal";
 import CartSummary from "../components/CartSummary";
 import CartDeleteConfirmModal from "../components/CartDeleteConfirmModal";
-import { formatCartPrice } from "../components/formatCartPrice";
 import { useCartPage } from "../hooks/useCartPage";
+import { products } from "../../products/constants/mockProducts";
 
 export default function CartPage() {
-  const [isPaymentOpen, setIsPaymentOpen] = useState(false);
-  const [paymentMessage, setPaymentMessage] = useState("");
+  const navigate = useNavigate();
   const [deleteConfirm, setDeleteConfirm] = useState<null | { count: number; onConfirm: () => void }>(null);
 
   const {
@@ -29,10 +28,6 @@ export default function CartPage() {
     updateQuantity,
     visibleCartItems,
   } = useCartPage();
-
-  const requestMockCartPayment = () => {
-    setPaymentMessage(`선택한 장바구니 상품 모의 결제가 준비되었습니다. 결제 금액 ${formatCartPrice(selectedPrice)}`);
-  };
 
   const visibleSelectedCount =
       selectedItemIds.filter((id) => visibleCartItems.some((item) => item.id === id)).length;
@@ -54,7 +49,7 @@ export default function CartPage() {
   return (
       <SiteLayout>
         <section className="cart-page" aria-labelledby="cart-page-title">
-          <CartPageHeader totalQuantity={totalQuantity} />
+          <CartPageHeader />
 
           <div className="cart-page-layout">
             <div className="cart-items-panel">
@@ -79,18 +74,21 @@ export default function CartPage() {
             <CartSummary
                 totalPrice={selectedPrice}
                 totalQuantity={selectedQuantity}
-                onOpenPayment={() => setIsPaymentOpen(true)}
+                onOpenPayment={() => navigate("/checkout?source=cart")}
             />
           </div>
 
-          {isPaymentOpen ? (
-              <CartPaymentModal
-                  paymentMessage={paymentMessage}
-                  totalPrice={selectedPrice}
-                  onClose={() => setIsPaymentOpen(false)}
-                  onMockPayment={requestMockCartPayment}
-              />
-          ) : null}
+          <section className="cart-recommendations" aria-labelledby="cart-recommendations-title">
+            <h2 id="cart-recommendations-title">이런 상품은 어때요?</h2>
+            <div>
+              {products.slice(0, 5).map((product, index) => (
+                <article key={product.id}>
+                  <Link to={`/products/${product.id}`}><span>{product.imageLabel}</span><strong>{product.title}</strong></Link>
+                  <small>{(9900 + index * 3000).toLocaleString("ko-KR")}원</small>
+                </article>
+              ))}
+            </div>
+          </section>
 
           {deleteConfirm ? (
               <CartDeleteConfirmModal

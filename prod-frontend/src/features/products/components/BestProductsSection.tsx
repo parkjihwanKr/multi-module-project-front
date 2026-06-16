@@ -1,9 +1,6 @@
 import { Link } from "react-router-dom";
 import { products } from "../constants/mockProducts";
-
-function normalizeTag(tag: string) {
-  return tag.replace(/^#/, "").toLowerCase();
-}
+import { getProductTagLabel, getProductTagPathValue } from "../utils/productDisplay";
 
 export default function BestProductsSection() {
   return (
@@ -18,8 +15,8 @@ export default function BestProductsSection() {
               </div>
               <h3>{product.title}</h3>
             </Link>
-            <Link className="product-tag-link" to={`/products?tag=${encodeURIComponent(normalizeTag(product.tag))}`}>
-              {product.tag}
+            <Link className="product-tag-link" to={`/products/all?tag=${encodeURIComponent(getProductTagPathValue(product))}`}>
+              {getProductTagLabel(product)}
             </Link>
           </article>
         ))}

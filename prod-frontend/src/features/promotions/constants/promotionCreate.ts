@@ -16,21 +16,21 @@ export const PROMOTION_TYPE_OPTIONS: PromotionTypeOption[] = [
     label: "메인 배너",
     dailyFee: 10_000,
     registrationLimit: 10,
-    description: "같은 기간 내 최대 10개, 1일 기준 10,000원",
+    description: "같은 기간 내 최대 10개\n1일 기준 10,000원",
   },
   {
     value: "CATEGORY_FEATURED",
     label: "카테고리 추천",
     dailyFee: 7_000,
     registrationLimit: 30,
-    description: "같은 기간 내 최대 30개, 1일 기준 7,000원",
+    description: "같은 기간 내 최대 30개\n1일 기준 7,000원",
   },
   {
     value: "SEARCH_BOOST",
     label: "검색 부스트",
     dailyFee: 5_000,
     registrationLimit: 50,
-    description: "같은 기간 내 최대 50개, 1일 기준 5,000원",
+    description: "같은 기간 내 최대 50개\n1일 기준 5,000원",
   },
 ];
 

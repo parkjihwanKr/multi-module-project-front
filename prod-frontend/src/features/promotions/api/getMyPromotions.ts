@@ -23,7 +23,7 @@ const myPromotions: GetPromotionResponse[] = [
     productId: "mood-lamp",
     userSub: "seller-sub-001",
     type: "CATEGORY_FEATURED",
-    status: "REVIEW_PENDING",
+    status: "REQUESTED",
     previousStatus: null,
     cancelReason: null,
     title: "무드 램프 추천 노출",
@@ -57,7 +57,7 @@ const myPromotions: GetPromotionResponse[] = [
     productId: "linen-shirt",
     userSub: "seller-sub-001",
     type: "CATEGORY_FEATURED",
-    status: "COMPLETED",
+    status: "ENDED",
     previousStatus: "ACTIVE",
     cancelReason: null,
     title: "린넨 셔츠 여름 추천",
@@ -74,9 +74,9 @@ const myPromotions: GetPromotionResponse[] = [
     productId: "hand-cream",
     userSub: "seller-sub-001",
     type: "MAIN_BANNER",
-    status: "CANCELLED",
+    status: "SCHEDULED",
     previousStatus: "REVIEW_PENDING",
-    cancelReason: "CANCELLED_BY_SELLER",
+    cancelReason: null,
     title: "핸드크림 메인 배너",
     description: "판매자 요청으로 메인 배너 프로모션 등록을 취소했습니다.",
     promotionFee: "49000",
@@ -107,4 +107,37 @@ const myPromotions: GetPromotionResponse[] = [
 
 export async function getMyPromotions(): Promise<GetPromotionResponse[]> {
   return Promise.resolve(myPromotions);
+}
+
+export function findMockPromotion(promotionId: string): GetPromotionResponse | null {
+  return myPromotions.find((promotion) => promotion.id === promotionId) ?? null;
+}
+
+export function patchMockPromotion(
+  promotionId: string,
+  patch: Partial<GetPromotionResponse>,
+): GetPromotionResponse | null {
+  const promotion = findMockPromotion(promotionId);
+
+  if (!promotion) {
+    return null;
+  }
+
+  Object.assign(promotion, patch, { updatedAt: new Date().toISOString() });
+  return promotion;
+}
+
+export function softDeleteMockPromotion(promotionId: string): void {
+  const promotion = findMockPromotion(promotionId);
+
+  if (!promotion) {
+    return;
+  }
+
+  Object.assign(promotion, {
+    deletedAt: new Date().toISOString(),
+    previousStatus: promotion.status,
+    status: "ENDED",
+    updatedAt: new Date().toISOString(),
+  });
 }

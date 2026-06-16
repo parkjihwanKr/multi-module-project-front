@@ -15,6 +15,7 @@ export type OrderItem = {
 
 export type SellerOrderItem = OrderItem & {
   buyerName: string;
+  buyerPhone: string;
   orderStatus: string;
 };
 

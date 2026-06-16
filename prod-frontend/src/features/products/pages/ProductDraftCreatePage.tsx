@@ -1,0 +1,253 @@
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import productBoxIcon from "../../../asset/icon/products/product-box.svg";
+import FormSection from "../../../components/FormSection";
+import SiteLayout from "../../../components/SiteLayout";
+import {
+  categoryLabels,
+  categoryOptions,
+  colorOptions,
+  CommerceSelect,
+  ProductFileUploadFields,
+  ProductTagSelector,
+  searchableOptions,
+  sizeOptions,
+  splitCsv,
+  type CertVisibilityOption,
+  type ProductTypeEditableCode,
+  type SearchableOption,
+  typeOptions,
+  visibilityOptions,
+} from "../components/ProductFormShared";
+import type { ProductCategoryCode, ProductColorCode, ProductSizeCode, ProductTagCode } from "../constants/types";
+
+type DraftForm = {
+  category: ProductCategoryCode;
+  certVisibility: CertVisibilityOption;
+  certificateKeys: string;
+  color: ProductColorCode;
+  description: string;
+  imageKeys: string;
+  name: string;
+  price: string;
+  quantity: string;
+  searchable: SearchableOption;
+  size: ProductSizeCode;
+  tags: ProductTagCode[];
+  type: ProductTypeEditableCode;
+};
+
+const initialForm: DraftForm = {
+  category: "GOODS",
+  certVisibility: "PRIVATE",
+  certificateKeys: "",
+  color: "BLACK",
+  description: "",
+  imageKeys: "",
+  name: "",
+  price: "",
+  quantity: "10",
+  searchable: "TRUE",
+  size: "M",
+  tags: ["DAILY", "GIFT"],
+  type: "GENERAL",
+};
+
+export default function ProductDraftCreatePage() {
+  const [form, setForm] = useState<DraftForm>(initialForm);
+  const [message, setMessage] = useState("");
+
+  const imageList = useMemo(() => splitCsv(form.imageKeys), [form.imageKeys]);
+  const certList = useMemo(() => splitCsv(form.certificateKeys), [form.certificateKeys]);
+  const previewName = form.name.trim() || "상품명을 입력해 주세요";
+  const previewDescription = form.description.trim() || "상품 설명을 입력하면 미리보기에 반영됩니다.";
+  const previewPrice = Number(form.price.replaceAll(",", "")) || 0;
+
+  const updateForm = <K extends keyof DraftForm>(key: K, value: DraftForm[K]) => {
+    setForm((current) => ({ ...current, [key]: value }));
+  };
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setMessage("상품 초안이 저장되었습니다. 나의 상품에서 계속 수정할 수 있습니다.");
+  };
+
+  return (
+    <SiteLayout>
+      <section className="promotion-create-page" aria-labelledby="product-draft-title">
+        <header className="promotion-create-header">
+          <div>
+            <p>상품 &gt; 나의 상품 초안 등록</p>
+            <div className="promotion-create-title-row">
+              <h1 id="product-draft-title">나의 상품 초안 등록</h1>
+            </div>
+          </div>
+        </header>
+
+        <form className="promotion-create-layout" onSubmit={handleSubmit}>
+          <div className="promotion-create-fields">
+            <FormSection number={1} title="기본 정보">
+              <label className="promotion-create-field">
+                <span>
+                  상품명 <b>*</b>
+                </span>
+                <div className="promotion-create-input-count">
+                  <input
+                    required
+                    maxLength={80}
+                    placeholder="상품명을 입력하세요"
+                    value={form.name}
+                    onChange={(event) => updateForm("name", event.target.value)}
+                  />
+                  <small>{form.name.length} / 80</small>
+                </div>
+              </label>
+              <label className="promotion-create-field">
+                <span>상품 설명</span>
+                <div className="promotion-create-input-count">
+                  <textarea
+                    maxLength={1000}
+                    rows={4}
+                    placeholder="상품 특징, 구성, 사용감을 입력하세요"
+                    value={form.description}
+                    onChange={(event) => updateForm("description", event.target.value)}
+                  />
+                  <small>{form.description.length} / 1000</small>
+                </div>
+              </label>
+              <div className="product-form-two-column">
+                <label>
+                  <span>카테고리</span>
+                  <CommerceSelect ariaLabel="상품 카테고리" options={categoryOptions} value={form.category} onChange={(value) => updateForm("category", value)} />
+                </label>
+                <label>
+                  <span>상품 유형</span>
+                  <CommerceSelect ariaLabel="상품 유형" options={typeOptions} value={form.type} onChange={(value) => updateForm("type", value)} />
+                </label>
+              </div>
+            </FormSection>
+
+            <FormSection number={2} title="상품 태그">
+              <div className="promotion-create-product-toolbar">
+                <span>
+                  상품 태그 <b>*</b>
+                </span>
+                <strong>{form.tags.length} / 3개 선택</strong>
+              </div>
+              <ProductTagSelector selectedTags={form.tags} onChange={(tags) => updateForm("tags", tags)} />
+              <p className="promotion-create-help">최소 1개, 최대 3개까지 선택할 수 있습니다.</p>
+            </FormSection>
+
+            <FormSection number={3} title="판매 정보">
+              <div className="product-form-two-column">
+                <label>
+                  <span>
+                    판매가 <b>*</b>
+                  </span>
+                  <input required inputMode="numeric" placeholder="12900" value={form.price} onChange={(event) => updateForm("price", event.target.value)} />
+                </label>
+                <label>
+                  <span>
+                    초기 수량 <b>*</b>
+                  </span>
+                  <input required inputMode="numeric" placeholder="10" value={form.quantity} onChange={(event) => updateForm("quantity", event.target.value)} />
+                </label>
+                <label>
+                  <span>색상</span>
+                  <CommerceSelect ariaLabel="상품 색상" options={colorOptions} value={form.color} onChange={(value) => updateForm("color", value)} />
+                </label>
+                <label>
+                  <span>사이즈</span>
+                  <CommerceSelect ariaLabel="상품 사이즈" options={sizeOptions} value={form.size} onChange={(value) => updateForm("size", value)} />
+                </label>
+              </div>
+            </FormSection>
+
+            <FormSection number={4} title="이미지 및 인증 자료">
+              <ProductFileUploadFields
+                certificateKeys={form.certificateKeys}
+                imageKeys={form.imageKeys}
+                onCertificateKeysChange={(value) => updateForm("certificateKeys", value)}
+                onImageKeysChange={(value) => updateForm("imageKeys", value)}
+              />
+              <label className="product-form-single-field">
+                <span>인증 자료 공개 설정</span>
+                <CommerceSelect
+                  ariaLabel="인증 자료 공개 설정"
+                  options={visibilityOptions}
+                  value={form.certVisibility}
+                  onChange={(value) => updateForm("certVisibility", value)}
+                />
+              </label>
+            </FormSection>
+
+            <FormSection number={5} title="검색 설정">
+              <label className="product-form-single-field">
+                <span>검색 노출</span>
+                <CommerceSelect ariaLabel="검색 노출" options={searchableOptions} value={form.searchable} onChange={(value) => updateForm("searchable", value)} />
+              </label>
+            </FormSection>
+          </div>
+
+          <aside className="promotion-create-sidebar">
+            <section className="promotion-create-preview">
+              <h2>상품 요약</h2>
+              <div className="product-form-preview-visual">
+                <img src={productBoxIcon} alt="" aria-hidden="true" />
+                <strong>{previewName}</strong>
+                <span>{categoryLabels[form.category]}</span>
+              </div>
+              <dl>
+                <div>
+                  <dt>설명</dt>
+                  <dd>{previewDescription}</dd>
+                </div>
+                <div>
+                  <dt>판매가</dt>
+                  <dd>{previewPrice ? `${previewPrice.toLocaleString("ko-KR")}원` : "입력 전"}</dd>
+                </div>
+                <div>
+                  <dt>초기 수량</dt>
+                  <dd>{form.quantity || "입력 전"}</dd>
+                </div>
+                <div>
+                  <dt>색상 / 사이즈</dt>
+                  <dd>
+                    {form.color} / {form.size}
+                  </dd>
+                </div>
+                <div>
+                  <dt>이미지</dt>
+                  <dd>{imageList.length ? `${imageList.length}개` : "입력 전"}</dd>
+                </div>
+                <div>
+                  <dt>인증 자료</dt>
+                  <dd>{certList.length ? `${certList.length}개` : "입력 전"}</dd>
+                </div>
+              </dl>
+              <div className="product-form-selected-tags">
+                {form.tags.map((tag) => (
+                  <span key={tag}>#{tag}</span>
+                ))}
+              </div>
+              <p className="promotion-create-notice">초안은 저장 후 나의 상품에서 이어서 수정할 수 있습니다.</p>
+            </section>
+            <button type="submit" className="promotion-create-submit">
+              초안 저장
+            </button>
+            {message ? (
+              <p className="promotion-form-message" role="status">
+                {message}
+              </p>
+            ) : null}
+            {message ? (
+              <Link className="product-form-secondary-action" to="/products/my">
+                나의 상품으로 이동
+              </Link>
+            ) : null}
+          </aside>
+        </form>
+      </section>
+    </SiteLayout>
+  );
+}

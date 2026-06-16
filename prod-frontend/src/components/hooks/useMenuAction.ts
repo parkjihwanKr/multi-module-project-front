@@ -1,14 +1,39 @@
 import { useState } from "react";
 import { checkLoginStatus, requestLogout } from "../../features/auth/api/authSession";
+import { getMyInfo } from "../../features/users/api/getMyInfo";
+import { mockMyInfo } from "../../features/users/constants/mockMyInfo";
 
 export type LogoutModalState = "closed" | "checking" | "confirm" | "notLoggedIn" | "error";
 
 export function useMenuAction() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [logoutModalState, setLogoutModalState] = useState<LogoutModalState>("closed");
   const [notReadyOpen, setNotReadyOpen] = useState(false);
 
   const closeLogoutModal = () => setLogoutModalState("closed");
+
+  const handleMenuToggle = async () => {
+    if (isMenuOpen) {
+      setIsMenuOpen(false);
+      return;
+    }
+
+    const nextLoggedIn = await checkLoginStatus();
+    setIsLoggedIn(nextLoggedIn);
+    if (nextLoggedIn) {
+      try {
+        const myInfo = await getMyInfo();
+        setIsAdmin(myInfo.role === "ADMIN");
+      } catch {
+        setIsAdmin(mockMyInfo.role === "ADMIN");
+      }
+    } else {
+      setIsAdmin(false);
+    }
+    setIsMenuOpen(true);
+  };
 
   const handleLogoutMenuClick = async () => {
     setIsMenuOpen(false);
@@ -21,6 +46,7 @@ export function useMenuAction() {
   const handleLogoutConfirm = async () => {
     try {
       await requestLogout();
+      setIsLoggedIn(false);
       closeLogoutModal();
     } catch {
       setLogoutModalState("error");
@@ -38,11 +64,13 @@ export function useMenuAction() {
     closeLogoutModal,
     handleLogoutConfirm,
     handleLogoutMenuClick,
+    handleMenuToggle,
+    isAdmin,
+    isLoggedIn,
     isMenuOpen,
     logoutModalState,
     logoutModalTitle,
     notReadyOpen,
-    setIsMenuOpen,
     setNotReadyOpen,
   };
 }

@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
+import type { OwnedReactionResource } from "../../../components/CommentReactionThread";
+import { guestSession } from "../../auth/api/authSession";
 import { addCartItem } from "../../cart/api/addCartItem";
+import { deleteCartItems } from "../../cart/api/deleteCartItems";
+import { createComment, createReply, deleteComment, deleteReply, patchComment, patchReply } from "../../posts/api/comments";
+import { createReaction, deleteReaction } from "../../posts/api/reactionActions";
 import {
   getProductReviewComments,
   getProductReviewReplies,
@@ -27,9 +32,11 @@ export function useProductDetailPage() {
   const [commentsByReview, setCommentsByReview] = useState<Record<string, CommentPage<ProductComment>>>({});
   const [repliesByComment, setRepliesByComment] = useState<Record<string, CommentPage<ProductReply>>>({});
   const [reactionsByReview, setReactionsByReview] = useState<Record<string, ProductReactionSummary[]>>({});
+  const [myReactionIdsByTarget, setMyReactionIdsByTarget] = useState<Record<string, string | undefined>>({});
   const [openReplyCommentId, setOpenReplyCommentId] = useState<string | null>(null);
   const [openInlineReactionId, setOpenInlineReactionId] = useState<string | null>(null);
-  const [cartMessage, setCartMessage] = useState("");
+  const [cartItemId, setCartItemId] = useState<string | null>(null);
+  const [isCartToggling, setIsCartToggling] = useState(false);
 
   useEffect(() => {
     setIsLoading(true);
@@ -37,15 +44,15 @@ export function useProductDetailPage() {
       setProduct(nextProduct);
       setIsLoading(false);
       setQuantity(1);
+      setCartItemId(null);
+      setMyReactionIdsByTarget({});
     });
   }, [productId]);
 
   const totalPrice = useMemo(() => (product ? product.price * quantity : 0), [product, quantity]);
 
   const requestMockTossPayment = async () => {
-    if (!product) {
-      return;
-    }
+    if (!product) return;
 
     const preparedOrder = await prepareMockTossPayment(product, quantity);
     const tossPaymentsFactory = (window as unknown as { TossPayments?: (clientKey: string) => any }).TossPayments;
@@ -64,20 +71,29 @@ export function useProductDetailPage() {
         });
         return;
       } catch {
-        // 모의 결제 화면에서는 실제 결제창 실패도 성공 안내로 대체합니다.
+        // Mock checkout falls back to an inline status message when the payment widget is unavailable.
       }
     }
 
     setPaymentMessage(`${preparedOrder.orderName} 모의 결제가 준비되었습니다. 결제 금액 ${preparedOrder.amount.toLocaleString("ko-KR")}원`);
   };
 
-  const handleAddCart = async () => {
-    if (!product) {
-      return;
-    }
+  const handleToggleCart = async () => {
+    if (!product) return;
 
-    await addCartItem(product);
-    setCartMessage(`${product.title} ${quantity}개가 장바구니에 담겼습니다.`);
+    setIsCartToggling(true);
+    try {
+      if (cartItemId) {
+        await deleteCartItems([cartItemId]);
+        setCartItemId(null);
+        return;
+      }
+
+      const item = await addCartItem(product, quantity);
+      setCartItemId(item.id);
+    } finally {
+      setIsCartToggling(false);
+    }
   };
 
   const loadComments = async (reviewId: string, page = 0) => {
@@ -146,11 +162,143 @@ export function useProductDetailPage() {
     }
   };
 
+  const handleCreateComment = async (reviewId: string, content: string) => {
+    const response = await createComment(reviewId, content);
+    const nextComment: ProductComment = {
+      id: response.id ?? `${reviewId}-comment-${Date.now()}`,
+      nickname: getSessionNickname(),
+      content,
+      replyCount: 0,
+    };
+
+    setCommentsByReview((current) => {
+      const currentPage = current[reviewId] ?? { hasNext: false, items: [], page: 0 };
+      return {
+        ...current,
+        [reviewId]: {
+          ...currentPage,
+          items: [...currentPage.items, nextComment],
+        },
+      };
+    });
+    setOpenReviewPanel({ reviewId, type: "comments" });
+  };
+
+  const handleCreateReply = async (commentId: string, content: string) => {
+    const response = await createReply(commentId, content);
+    const nextReply: ProductReply = {
+      id: response.id ?? `${commentId}-reply-${Date.now()}`,
+      nickname: getSessionNickname(),
+      content,
+      createdAt: new Date().toISOString(),
+      replyCount: 0,
+    };
+
+    setRepliesByComment((current) => {
+      const currentPage = current[commentId] ?? { hasNext: false, items: [], page: 0 };
+      return {
+        ...current,
+        [commentId]: {
+          ...currentPage,
+          items: [...currentPage.items, nextReply],
+        },
+      };
+    });
+    setOpenReplyCommentId(commentId);
+  };
+
+  const handleEditComment = async (commentId: string, content: string) => {
+    const previous = commentsByReview;
+    setCommentsByReview((current) => updateCommentContentByReview(current, commentId, content));
+    try {
+      await patchComment(commentId, content);
+    } catch {
+      setCommentsByReview(previous);
+    }
+  };
+
+  const handleDeleteComment = async (commentId: string) => {
+    const previousComments = commentsByReview;
+    const previousReplies = repliesByComment;
+    setCommentsByReview((current) => removeCommentByReview(current, commentId));
+    setRepliesByComment((current) => {
+      const { [commentId]: _removed, ...next } = current;
+      return next;
+    });
+    if (openReplyCommentId === commentId) setOpenReplyCommentId(null);
+
+    try {
+      await deleteComment(commentId);
+    } catch {
+      setCommentsByReview(previousComments);
+      setRepliesByComment(previousReplies);
+    }
+  };
+
+  const handleEditReply = async (commentId: string, replyId: string, content: string) => {
+    const previous = repliesByComment;
+    setRepliesByComment((current) => updateReplyContent(current, commentId, replyId, content));
+    try {
+      await patchReply(commentId, replyId, content);
+    } catch {
+      setRepliesByComment(previous);
+    }
+  };
+
+  const handleDeleteReply = async (commentId: string, replyId: string) => {
+    const previousReplies = repliesByComment;
+    const previousComments = commentsByReview;
+    setRepliesByComment((current) => removeReply(current, commentId, replyId));
+    setCommentsByReview((current) => decrementReplyCount(current, commentId));
+
+    try {
+      await deleteReply(commentId, replyId);
+    } catch {
+      setRepliesByComment(previousReplies);
+      setCommentsByReview(previousComments);
+    }
+  };
+
+  const handleCreateReaction = async (targetId: string, targetType: "COMMENT" | "REVIEW") => {
+    await createReaction({ emojiId: "emoji-1", targetId, targetType });
+    setReactionsByReview((current) => ({
+      ...current,
+      [targetId]: incrementReaction(current[targetId], { id: "emoji-1", label: "좋아요", symbol: "👍", type: "emoji" }),
+    }));
+  };
+
+  const handleToggleCommentReaction = async (targetId: string, resource: OwnedReactionResource) => {
+    const existingReactionId = myReactionIdsByTarget[targetId];
+
+    if (existingReactionId) {
+      await deleteReaction(existingReactionId);
+      setMyReactionIdsByTarget((current) => ({ ...current, [targetId]: undefined }));
+      setReactionsByReview((current) => ({
+        ...current,
+        [targetId]: decrementReaction(current[targetId], resource.symbol),
+      }));
+      return;
+    }
+
+    const response = await createReaction({
+      ...(resource.type === "emoji" ? { emojiId: resource.id } : { memeEmojiId: resource.id }),
+      targetId,
+      targetType: "COMMENT",
+    });
+    setMyReactionIdsByTarget((current) => ({ ...current, [targetId]: response.id }));
+    setReactionsByReview((current) => ({
+      ...current,
+      [targetId]: incrementReaction(current[targetId], resource),
+    }));
+  };
+
   return {
-    cartMessage,
+    isCartAdded: Boolean(cartItemId),
+    isCartToggling,
     commentsByReview,
     isLoading,
     isPaymentOpen,
+    myReactionIdsByTarget,
     openInlineReactionId,
     openReplyCommentId,
     openReviewPanel,
@@ -160,7 +308,15 @@ export function useProductDetailPage() {
     reactionsByReview,
     repliesByComment,
     totalPrice,
-    handleAddCart,
+    handleCreateComment,
+    handleCreateReaction,
+    handleCreateReply,
+    handleDeleteComment,
+    handleDeleteReply,
+    handleEditComment,
+    handleEditReply,
+    handleToggleCart,
+    handleToggleCommentReaction,
     handleToggleComments,
     handleToggleInlineReactions,
     handleToggleReactions,
@@ -172,4 +328,97 @@ export function useProductDetailPage() {
     setOpenReviewPanel,
     setQuantity,
   };
+}
+
+function getSessionNickname() {
+  return guestSession.nickname ?? guestSession.username;
+}
+
+function updateCommentContentByReview(
+  pages: Record<string, CommentPage<ProductComment>>,
+  commentId: string,
+  content: string,
+) {
+  return Object.fromEntries(
+    Object.entries(pages).map(([reviewId, page]) => [
+      reviewId,
+      {
+        ...page,
+        items: page.items.map((comment) => (comment.id === commentId ? { ...comment, content } : comment)),
+      },
+    ]),
+  );
+}
+
+function removeCommentByReview(pages: Record<string, CommentPage<ProductComment>>, commentId: string) {
+  return Object.fromEntries(
+    Object.entries(pages).map(([reviewId, page]) => [
+      reviewId,
+      {
+        ...page,
+        items: page.items.filter((comment) => comment.id !== commentId),
+      },
+    ]),
+  );
+}
+
+function updateReplyContent(
+  pages: Record<string, CommentPage<ProductReply>>,
+  commentId: string,
+  replyId: string,
+  content: string,
+) {
+  const page = pages[commentId];
+  if (!page) return pages;
+
+  return {
+    ...pages,
+    [commentId]: {
+      ...page,
+      items: page.items.map((reply) => (reply.id === replyId ? { ...reply, content } : reply)),
+    },
+  };
+}
+
+function removeReply(pages: Record<string, CommentPage<ProductReply>>, commentId: string, replyId: string) {
+  const page = pages[commentId];
+  if (!page) return pages;
+
+  return {
+    ...pages,
+    [commentId]: {
+      ...page,
+      items: page.items.filter((reply) => reply.id !== replyId),
+    },
+  };
+}
+
+function decrementReplyCount(pages: Record<string, CommentPage<ProductComment>>, commentId: string) {
+  return Object.fromEntries(
+    Object.entries(pages).map(([reviewId, page]) => [
+      reviewId,
+      {
+        ...page,
+        items: page.items.map((comment) =>
+          comment.id === commentId ? { ...comment, replyCount: Math.max(0, comment.replyCount - 1) } : comment,
+        ),
+      },
+    ]),
+  );
+}
+
+function incrementReaction(items: ProductReactionSummary[] = [], resource: OwnedReactionResource): ProductReactionSummary[] {
+  const emoji = resource.symbol;
+  const hasReaction = items.some((reaction) => reaction.emoji === emoji);
+  if (hasReaction) {
+    return items.map((reaction) => (reaction.emoji === emoji ? { ...reaction, count: reaction.count + 1 } : reaction));
+  }
+
+  return [{ emoji, count: 1 }, ...items];
+}
+
+function decrementReaction(items: ProductReactionSummary[] = [], emoji: string): ProductReactionSummary[] {
+  return items
+    .map((reaction) => (reaction.emoji === emoji ? { ...reaction, count: Math.max(0, reaction.count - 1) } : reaction))
+    .filter((reaction) => reaction.count > 0);
 }

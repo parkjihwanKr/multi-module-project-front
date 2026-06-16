@@ -2,10 +2,13 @@ export type ProductComment = {
   id: string;
   nickname: string;
   content: string;
+  createdAt?: string;
   replyCount: number;
 };
 
-export type ProductReply = Omit<ProductComment, "replyCount">;
+export type ProductReply = Omit<ProductComment, "replyCount"> & {
+  replyCount?: number;
+};
 
 export type CommentPage<T> = {
   items: T[];
@@ -16,7 +19,7 @@ export type CommentPage<T> = {
 const PAGE_SIZE = 10;
 
 const commentContents = [
-  "색감이 은은해서 좋아요.",
+  "실물 색감이 리뷰보다 조금 더 차분하게 느껴졌어요.",
   "패키징도 선물용으로 괜찮네요.",
   "실사용 후기 감사합니다.",
   "사진보다 실제 톤이 더 차분해 보여요.",
@@ -55,7 +58,7 @@ const replyContents = [
 ];
 
 const commentNicknames = [
-  "민지",
+  "서윤",
   "서연님",
   "하늘색감",
   "따뜻한후기",
@@ -100,6 +103,7 @@ function createComments(reviewId: string): ProductComment[] {
     id: `${reviewId}-comment-${index + 1}`,
     nickname: commentNicknames[index],
     content,
+    createdAt: new Date(2026, 4, 20, 13, 46 - index * 11).toISOString(),
     replyCount: index < 5 ? 2 : 0,
   }));
 }
@@ -113,6 +117,8 @@ function createReplies(commentId: string): ProductReply[] {
     id: `${commentId}-reply-${index + 1}`,
     nickname: replyNicknames[replyStart + index],
     content,
+    createdAt: new Date(2026, 4, 20, 13, 24 - index * 9).toISOString(),
+    replyCount: 0,
   }));
 }
 

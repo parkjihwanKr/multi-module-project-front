@@ -65,6 +65,7 @@ export default function PromotionSection() {
       promotionFee: "0",
       startAt: startAt.toISOString(),
       endAt: endAt.toISOString(),
+      termsAgreed: true,
     });
   };
 

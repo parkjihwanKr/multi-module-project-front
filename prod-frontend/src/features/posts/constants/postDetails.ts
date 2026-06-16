@@ -1,9 +1,12 @@
 import type { PostCardItem } from "../pages/PostsPage";
+import { ownedReactionResources } from "../../../components/comment-thread/constants";
 import { allPosts } from "../pages/PostsPage";
 import { userPosts } from "../pages/UserPostsPage";
 import type { CommentPage, PostComment, PostDetail, PostReaction, PostReply } from "../types";
 
 const POST_IMAGE_COUNT = 10;
+const CREATE_TEST_BODY =
+  "게시글 목록 최상단에 고정된 테스트 글입니다. 이미지, 본문, 게시글 반응, 댓글과 대댓글을 함께 확인할 수 있습니다. ".repeat(8);
 
 function createPostImages(key: string, count = POST_IMAGE_COUNT) {
   return Array.from({ length: count }, (_, index) => ({
@@ -15,12 +18,28 @@ function createPostImages(key: string, count = POST_IMAGE_COUNT) {
 
 const topPostDetails: Record<string, Omit<PostDetail, keyof PostCardItem>> = {
   "create-test-v1": {
-    body: "게시글 목록 최상단에 고정된 테스트 글입니다. 이미지, 본문, 게시글 반응, 댓글과 대댓글을 함께 확인할 수 있습니다.",
+    body: CREATE_TEST_BODY,
     images: createPostImages("IDEAS"),
     reactions: [
+      ...ownedReactionResources.map((resource, index) => ({
+        label: resource.label,
+        emoji: resource.symbol,
+        image: resource.image,
+        resourceId: resource.id,
+        resourceType: resource.type,
+        count: index + 1,
+      })),
       { label: "좋아요", emoji: "👍", count: 18 },
       { label: "웃겨요", emoji: "😄", count: 11 },
       { label: "유용해요", emoji: "💡", count: 9 },
+      { label: "축하", emoji: "🎉", count: 7 },
+      { label: "불", emoji: "🔥", count: 6 },
+      { label: "별", emoji: "⭐", count: 5 },
+      { label: "박수", emoji: "👏", count: 4 },
+      { label: "체크", emoji: "✅", count: 4 },
+      { label: "하트", emoji: "❤️", count: 3 },
+      { label: "눈", emoji: "👀", count: 3 },
+      { label: "아이디어", emoji: "💡", count: 2 },
     ],
     comments: [
       {
@@ -41,6 +60,14 @@ const topPostDetails: Record<string, Omit<PostDetail, keyof PostCardItem>> = {
         reactionCount: 4,
         replyCount: 1,
         replies: [{ id: "reply-3", author: "notice_bot", body: "추후 실제 API 데이터와 연결할 수 있는 형태입니다.", reactionCount: 1 }],
+      },
+      {
+        id: "create-test-v1-mock-comment",
+        author: "mock_reviewer",
+        body: "게시글 생성 테스트 v1 흐름을 확인하기 위한 mock 댓글입니다.",
+        reactionCount: 1,
+        replyCount: 1,
+        replies: [{ id: "create-test-v1-mock-reply", author: "mock_reply_user", body: "mock 답글도 한 단계만 노출되도록 넣었습니다.", reactionCount: 1 }],
       },
     ],
   },
@@ -68,6 +95,14 @@ const topPostDetails: Record<string, Omit<PostDetail, keyof PostCardItem>> = {
         reactionCount: 2,
         replyCount: 0,
         replies: [],
+      },
+      {
+        id: "my-first-post-mock-comment",
+        author: "mock_friend",
+        body: "첫 번째 밈모지 기록 화면 확인용 mock 댓글입니다.",
+        reactionCount: 1,
+        replyCount: 1,
+        replies: [{ id: "my-first-post-mock-reply", author: "me", body: "mock 답글도 같이 확인할 수 있게 추가했습니다.", reactionCount: 1 }],
       },
     ],
   },
@@ -107,7 +142,7 @@ export function getPostDetail(postId?: string): PostDetail | null {
   return detail ? { ...post, ...detail } : buildFallbackDetail(post);
 }
 
-export async function getPostCommentPage(postId: string, page = 0, pageSize = 2): Promise<CommentPage<PostComment>> {
+export async function getPostCommentPage(postId: string, page = 0, pageSize = 20): Promise<CommentPage<PostComment>> {
   const detail = getPostDetail(postId);
   const comments = detail?.comments ?? [];
   const startIndex = page * pageSize;
@@ -119,7 +154,7 @@ export async function getPostCommentPage(postId: string, page = 0, pageSize = 2)
   };
 }
 
-export async function getPostReplyPage(commentId: string, page = 0, pageSize = 2): Promise<CommentPage<PostReply>> {
+export async function getPostReplyPage(commentId: string, page = 0, pageSize = 20): Promise<CommentPage<PostReply>> {
   const detail = [...allPosts, ...userPosts]
     .map((post) => getPostDetail(post.id))
     .find((item): item is PostDetail => Boolean(item?.comments.some((comment) => comment.id === commentId)));
