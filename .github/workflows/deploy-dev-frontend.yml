@@ -19,12 +19,13 @@ permissions:
 
 env:
   # ===== 환경 변수 (필요 시 secrets.*로 바꿔도 동작) =====
-  S3_BUCKET: ${{ secrets.S3_BUCKET }}                 # ex) baegobiseu.com
+  S3_BUCKET: ${{ secrets.DEV_S3_BUCKET || secrets.S3_BUCKET }}                 # ex) baegobiseu.com
   AWS_REGION: ${{ secrets.AWS_REGION }}               # ex) ap-northeast-2
-  CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} # optional
-  CUSTOM_DOMAINS: ${{ secrets.CUSTOM_DOMAINS }}       # optional: "baegobiseu.com,www.baegobiseu.com"
+  AWS_ROLE_TO_ASSUME: ${{ secrets.DEV_AWS_ROLE_TO_ASSUME || secrets.AWS_ROLE_TO_ASSUME }}
+  CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.DEV_CLOUDFRONT_DISTRIBUTION_ID || secrets.CLOUDFRONT_DISTRIBUTION_ID }} # optional
+  CUSTOM_DOMAINS: ${{ secrets.DEV_CUSTOM_DOMAINS || secrets.CUSTOM_DOMAINS }}       # optional: "dev.baegobiseu.com"
   HOSTED_ZONE_ID: ${{ secrets.HOSTED_ZONE_ID }}       # optional: Route53 Hosted Zone ID
-  ACM_CERT_ARN: ${{ secrets.ACM_CERT_ARN }}           # optional (us-east-1)
+  ACM_CERT_ARN: ${{ secrets.DEV_ACM_CERT_ARN || secrets.ACM_CERT_ARN }}           # optional (us-east-1)
   APP_PREFIX: "/dev"                                  # "/prod"로 바꾸면 /prod 경로로 배포
 
 jobs:
@@ -78,7 +79,7 @@ jobs:
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+          role-to-assume: ${{ env.AWS_ROLE_TO_ASSUME }}
           aws-region: ${{ env.AWS_REGION }}
           role-session-name: github-actions-deploy-frontend
 
@@ -122,14 +123,17 @@ jobs:
             fi
           fi
 
-          # (b) 동일 REST_ORIGIN 쓰는 기존 배포 검색
-          CF_ID="$(aws cloudfront list-distributions \
-            --query "DistributionList.Items[?Origins.Items[?DomainName=='$REST_ORIGIN']].Id | [0]" \
-            --output text || true)"
-          if [[ "$CF_ID" != "None" && -n "$CF_ID" ]]; then
-            echo "Found CF by REST origin: $CF_ID"
-            echo "CF_DIST_ID=$CF_ID" >> "$GITHUB_ENV"
-            exit 0
+          # (b) 같은 S3 origin은 dev/prod가 공유할 수 있으므로 alias 기준으로만 기존 배포 검색
+          if [[ -n "${CUSTOM_DOMAINS:-}" ]]; then
+            PRIMARY_ALIAS="$(echo "$CUSTOM_DOMAINS" | cut -d',' -f1 | xargs | tr '[:upper:]' '[:lower:]')"
+            CF_ID="$(aws cloudfront list-distributions \
+              --query "DistributionList.Items[?Aliases.Items[?@=='$PRIMARY_ALIAS']].Id | [0]" \
+              --output text || true)"
+            if [[ "$CF_ID" != "None" && -n "$CF_ID" ]]; then
+              echo "Found CF by alias ${PRIMARY_ALIAS}: $CF_ID"
+              echo "CF_DIST_ID=$CF_ID" >> "$GITHUB_ENV"
+              exit 0
+            fi
           fi
 
           echo "No CloudFront found. Creating a new distribution (temp minimal)."
@@ -255,21 +259,35 @@ jobs:
           CF_DESC="$(aws cloudfront get-distribution --id "$CF_DIST_ID")"
           CF_ARN="$(echo "$CF_DESC" | jq -r '.Distribution.ARN')"
 
-          cat > bucket-policy.json <<JSON
-          {
-            "Version": "2012-10-17",
-            "Statement": [
-              {
-                "Sid": "AllowCloudFrontOACRead",
-                "Effect": "Allow",
-                "Principal": { "Service": "cloudfront.amazonaws.com" },
-                "Action": "s3:GetObject",
-                "Resource": "arn:aws:s3:::${S3_BUCKET}/*",
-                "Condition": { "StringEquals": { "AWS:SourceArn": "${CF_ARN}" } }
-              }
-            ]
-          }
-          JSON
+          PREFIX_NAME="${APP_PREFIX#/}"
+          POLICY_SID="AllowCloudFrontOACRead-${PREFIX_NAME}"
+
+          jq -n \
+            --arg sid "$POLICY_SID" \
+            --arg bucket "$S3_BUCKET" \
+            --arg cf_arn "$CF_ARN" \
+            '{
+              Sid: $sid,
+              Effect: "Allow",
+              Principal: { Service: "cloudfront.amazonaws.com" },
+              Action: "s3:GetObject",
+              Resource: ("arn:aws:s3:::" + $bucket + "/*"),
+              Condition: { StringEquals: { "AWS:SourceArn": $cf_arn } }
+            }' > oac-statement.json
+
+          if aws s3api get-bucket-policy --bucket "$S3_BUCKET" --query Policy --output text > current-bucket-policy.json 2>/dev/null; then
+            jq --arg sid "$POLICY_SID" --slurpfile stmt oac-statement.json '
+              .Statement = (
+                ((.Statement // []) | if type == "array" then . else [.] end)
+                | map(select(.Sid != $sid)) + [$stmt[0]]
+              )
+            ' current-bucket-policy.json > bucket-policy.json
+          else
+            jq --slurpfile stmt oac-statement.json '{
+              Version: "2012-10-17",
+              Statement: [$stmt[0]]
+            }' > bucket-policy.json
+          fi
 
           aws s3api put-bucket-policy --bucket "$S3_BUCKET" --policy file://bucket-policy.json
 
