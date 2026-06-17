@@ -23,7 +23,7 @@ env:
   AWS_REGION: ${{ secrets.AWS_REGION }}               # ex) ap-northeast-2
   AWS_ROLE_TO_ASSUME: ${{ secrets.PROD_AWS_ROLE_TO_ASSUME || secrets.AWS_ROLE_TO_ASSUME }}
   CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.PROD_CLOUDFRONT_DISTRIBUTION_ID }} # optional
-  CUSTOM_DOMAINS: ${{ secrets.PROD_CUSTOM_DOMAINS }}       # optional: "memeowhub.com,www.memeowhub.com"
+  CUSTOM_DOMAINS: ${{ secrets.PROD_CUSTOM_DOMAINS }}       # optional: "prod.memeowhub.com"
   HOSTED_ZONE_ID: ${{ secrets.HOSTED_ZONE_ID }}       # optional: Route53 Hosted Zone ID
   ACM_CERT_ARN: ${{ secrets.ACM_CERT_ARN }}           # optional (us-east-1)
   APP_PREFIX: "/prod"                                  # /prod 경로로 배포
@@ -394,6 +394,8 @@ jobs:
           CF_DESC="$(aws cloudfront get-distribution --id "$CF_DIST_ID")"
           CF_DOMAIN="$(echo "$CF_DESC" | jq -r '.Distribution.DomainName')"
           CF_HOSTED_ZONE_ID="Z2FDTNDATAQYW2"
+          ZONE_NAME="$(aws route53 get-hosted-zone --id "$HZ" --query 'HostedZone.Name' --output text | sed 's/\.$//' | tr '[:upper:]' '[:lower:]')"
+          echo "Hosted zone name = '$ZONE_NAME'"
 
           # 3) 도메인 정제(스킴/경로/공백 제거, 소문자화)
           IFS=',' read -ra DOMAINS_RAW <<< "${CUSTOM_DOMAINS}"
@@ -403,6 +405,11 @@ jobs:
             [ -z "$d" ] && continue
             d="${d#http://}"; d="${d#https://}"; d="${d%%/*}"; d="${d%.}"
             if [[ "$d" =~ ^(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)+$ ]]; then
+              if [[ "$d" != "$ZONE_NAME" && "$d" != *".${ZONE_NAME}" ]]; then
+                echo "ERROR: CUSTOM_DOMAINS contains '$d', but HOSTED_ZONE_ID points to '$ZONE_NAME'."
+                echo "Use a hosted zone for '$d' or set PROD_CUSTOM_DOMAINS to a domain under '$ZONE_NAME'."
+                exit 1
+              fi
               DOMAINS+=("$d")
             else
               echo "Skip invalid domain literal: '$d'"
