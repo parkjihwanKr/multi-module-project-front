@@ -1,17 +1,17 @@
 name: Deploy dev-frontend to S3 + CloudFront (/dev, OAC + HTTPS)
 
-on:
-  push:
-    branches: [ master ]
-    paths:
-      - "dev-frontend/**"
-      - ".github/workflows/deploy-dev-frontend.yml"
-  pull_request:
-   branches: [ master ]
-   paths:
-    - "dev-frontend/**"
-    - ".github/workflows/deploy-dev-frontend.yml"
-  workflow_dispatch:
+#on:
+#  push:
+#    branches: [ master ]
+#    paths:
+#      - "dev-frontend/**"
+#      - ".github/workflows/deploy-dev-frontend.yml"
+#  pull_request:
+#   branches: [ master ]
+#   paths:
+#    - "dev-frontend/**"
+#    - ".github/workflows/deploy-dev-frontend.yml"
+#  workflow_dispatch:
 
 permissions:
   contents: read
