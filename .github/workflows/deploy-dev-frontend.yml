@@ -5,12 +5,12 @@ on:
     branches: [ master ]
     paths:
       - "dev-frontend/**"
-      - ".github/workflows/deploy-frontend.yml"
+      - ".github/workflows/deploy-dev-frontend.yml"
   pull_request:
    branches: [ master ]
    paths:
     - "dev-frontend/**"
-    - ".github/workflows/deploy-frontend.yml"
+    - ".github/workflows/deploy-dev-frontend.yml"
   workflow_dispatch:
 
 permissions:
@@ -146,7 +146,7 @@ jobs:
                   "Id": "temp-origin",
                   "DomainName": "example.com",
                   "CustomOriginConfig": {
-                    "HTTPPort": 80, 
+                    "HTTPPort": 80,
                     "HTTPSPort": 443,
                     "OriginProtocolPolicy": "http-only"
                   }
