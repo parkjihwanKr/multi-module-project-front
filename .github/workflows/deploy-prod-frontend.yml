@@ -115,23 +115,64 @@ jobs:
         run: |
           set -euo pipefail
 
-          # (a) 입력 배포 ID가 유효하면 사용
+          enable_cf_distribution() {
+            local dist_id="$1"
+            local raw etag cfg enabled
+
+            raw="$(aws cloudfront get-distribution-config --id "$dist_id")"
+            etag="$(echo "$raw" | jq -r '.ETag')"
+            cfg="$(echo "$raw" | jq -r '.DistributionConfig')"
+            enabled="$(echo "$cfg" | jq -r '.Enabled')"
+
+            if [[ "$enabled" != "true" ]]; then
+              echo "CloudFront distribution $dist_id is disabled. Enabling it."
+              echo "$cfg" | jq '.Enabled = true' > enable-dist-config.json
+              aws cloudfront update-distribution \
+                --id "$dist_id" \
+                --if-match "$etag" \
+                --distribution-config file://enable-dist-config.json
+            else
+              echo "CloudFront distribution $dist_id is already enabled."
+            fi
+
+            echo "CF_DIST_ID=$dist_id" >> "$GITHUB_ENV"
+          }
+
+          # (a) 입력 배포 ID가 유효하면 사용하고, 비활성화 상태면 활성화
           if [[ -n "${CLOUDFRONT_DISTRIBUTION_ID:-}" ]]; then
             if aws cloudfront get-distribution --id "$CLOUDFRONT_DISTRIBUTION_ID" > cloudfront-distribution.json 2> cloudfront-distribution.err; then
-              echo "CF_DIST_ID=$CLOUDFRONT_DISTRIBUTION_ID" >> "$GITHUB_ENV"
+              enable_cf_distribution "$CLOUDFRONT_DISTRIBUTION_ID"
               exit 0
             fi
           fi
 
-          # (b) 같은 S3 origin은 dev/prod가 공유할 수 있으므로 alias 기준으로만 기존 배포 검색
+          # (b) 같은 S3 origin은 dev/prod가 공유할 수 있으므로 alias 또는 /prod SPA error page 기준으로 기존 배포 검색
           if [[ -n "${CUSTOM_DOMAINS:-}" ]]; then
             PRIMARY_ALIAS="$(echo "$CUSTOM_DOMAINS" | cut -d',' -f1 | xargs | tr '[:upper:]' '[:lower:]')"
-            CF_ID="$(aws cloudfront list-distributions \
-              --query "DistributionList.Items[?Aliases.Items[?@=='$PRIMARY_ALIAS']].Id | [0]" \
-              --output text || true)"
+            ERR_PAGE_FOR_PREFIX="${APP_PREFIX%/}/index.html"
+            aws cloudfront list-distributions --output json > cloudfront-distributions.json
+            CF_ID="$(jq -r \
+              --arg alias "$PRIMARY_ALIAS" \
+              --arg origin "$REST_ORIGIN" \
+              --arg err "$ERR_PAGE_FOR_PREFIX" \
+              '
+                (.DistributionList.Items // [])
+                | map(select(
+                    (((.Aliases.Items // []) | map(ascii_downcase) | index($alias)) != null)
+                    or
+                    (
+                      ((.Origins.Items // []) | map(.DomainName) | index($origin) != null)
+                      and
+                      ((.CustomErrorResponses.Items // []) | map(.ResponsePagePath) | index($err) != null)
+                    )
+                  ))
+                | sort_by(.LastModifiedTime // "")
+                | last
+                | .Id // empty
+              ' cloudfront-distributions.json)"
             if [[ "$CF_ID" != "None" && -n "$CF_ID" ]]; then
-              echo "Found CF by alias ${PRIMARY_ALIAS}: $CF_ID"
-              echo "CF_DIST_ID=$CF_ID" >> "$GITHUB_ENV"
+              echo "Found reusable CloudFront distribution for ${PRIMARY_ALIAS} or ${ERR_PAGE_FOR_PREFIX}: $CF_ID"
+              enable_cf_distribution "$CF_ID"
               exit 0
             fi
           fi
