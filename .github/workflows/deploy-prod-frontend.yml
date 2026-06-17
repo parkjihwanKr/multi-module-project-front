@@ -23,7 +23,7 @@ env:
   AWS_REGION: ${{ secrets.AWS_REGION }}               # ex) ap-northeast-2
   AWS_ROLE_TO_ASSUME: ${{ secrets.PROD_AWS_ROLE_TO_ASSUME || secrets.AWS_ROLE_TO_ASSUME }}
   CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.PROD_CLOUDFRONT_DISTRIBUTION_ID }} # optional
-  CUSTOM_DOMAINS: "prod-baegobiseu.com"
+  CUSTOM_DOMAINS: ${{ secrets.PROD_CUSTOM_DOMAINS }}       # optional: "baegobiseu.com,www.baegobiseu.com"
   HOSTED_ZONE_ID: ${{ secrets.HOSTED_ZONE_ID }}       # optional: Route53 Hosted Zone ID
   ACM_CERT_ARN: ${{ secrets.ACM_CERT_ARN }}           # optional (us-east-1)
   APP_PREFIX: "/prod"                                  # /prod 경로로 배포
