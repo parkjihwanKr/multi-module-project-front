@@ -21,7 +21,7 @@ import SellerProductOrdersPage from "./features/orders/pages/SellerProductOrders
 import SellerProductReviewsPage from "./features/orders/pages/SellerProductReviewsPage";
 import UserProductOrdersPage from "./features/orders/pages/UserProductOrdersPage";
 import CheckoutPage from "./features/orders/pages/CheckoutPage";
-import MemeCommerceGuidePage from "./features/posts/pages/MemeCommerceGuidePage";
+import MeMeowHubGuidePage from "./features/posts/pages/MeMeowHubGuidePage";
 import PostCreatePage from "./features/posts/pages/PostCreatePage";
 import PostDetailPage from "./features/posts/pages/PostDetailPage";
 import PostImagePage from "./features/posts/pages/PostImagePage";
@@ -87,7 +87,7 @@ export default function App() {
         <Route path="/posts/all" element={<PostsPage />} />
         <Route path="/posts/my" element={<UserPostsPage />} />
         <Route path="/posts/new" element={<PostCreatePage />} />
-        <Route path="/posts/memecommerce-guide" element={<MemeCommerceGuidePage />} />
+        <Route path="/posts/memeowhub-guide" element={<MeMeowHubGuidePage />} />
         <Route path="/posts/:postId/image" element={<PostImagePage />} />
         <Route path="/posts/:postId" element={<PostDetailPage />} />
         <Route path="/products" element={<ProductHubPage />} />

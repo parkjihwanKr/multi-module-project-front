@@ -108,7 +108,7 @@ function toProductDetail(response: ProductDetailsApiResponse): ProductDetail {
     detail: response.description || "상품 상세 설명이 준비 중입니다.",
     status: response.status ?? "UNKNOWN",
     category,
-    ownerNickname: response.ownerNickname ?? "MemeCommerce 셀러",
+    ownerNickname: response.ownerNickname ?? "MeMeowHub 셀러",
     createdAt: response.createdAt ?? "",
     updatedAt: response.updatedAt ?? response.createdAt ?? "",
     certificates: response.certificatesToString ?? [],
@@ -118,10 +118,10 @@ function toProductDetail(response: ProductDetailsApiResponse): ProductDetail {
     certVisibility: response.certVisibility,
     viewCount: response.viewCount,
     seller: {
-      name: response.ownerNickname ?? "MemeCommerce 셀러",
+      name: response.ownerNickname ?? "MeMeowHub 셀러",
       rating: 4.8,
       responseRate: 97,
-      shippedFrom: "MemeCommerce 물류센터",
+      shippedFrom: "MeMeowHub 물류센터",
     },
     tags: createApiProductTags(category, response.status, response.ownerNickname),
     reviews: createMockReviews(response.id),
@@ -143,10 +143,10 @@ function getMockProductDetail(productId: string): ProductDetail | null {
   return {
     ...product,
     price: productPrices[product.id] ?? 12900,
-    detail: `${product.title}는 MemeCommerce 감성을 담은 상품입니다. 일상에서 가볍게 즐기기 좋도록 구성했습니다.`,
+    detail: `${product.title}는 MeMeowHub 감성을 담은 상품입니다. 일상에서 가볍게 즐기기 좋도록 구성했습니다.`,
     status: "ON_SALE",
     category: product.kind.toUpperCase(),
-    ownerNickname: "MemeCommerce 셀러",
+    ownerNickname: "MeMeowHub 셀러",
     createdAt: new Date(2026, 5, 5).toISOString(),
     updatedAt: new Date(2026, 5, 5).toISOString(),
     certificates: isFreshBox ? ["origin-certificate.pdf", "freshness-report.pdf", "seller-license.pdf"] : [],
@@ -156,12 +156,12 @@ function getMockProductDetail(productId: string): ProductDetail | null {
     certVisibility: isFreshBox,
     viewCount: 1248,
     seller: {
-      name: "MemeCommerce 셀러",
+      name: "MeMeowHub 셀러",
       rating: 4.8,
       responseRate: 97,
       shippedFrom: "서울 물류센터",
     },
-    tags: createApiProductTags(product.kind.toUpperCase(), "ON_SALE", "MemeCommerce"),
+    tags: createApiProductTags(product.kind.toUpperCase(), "ON_SALE", "MeMeowHub"),
     reviews: createMockReviews(product.id),
   };
 }
@@ -180,7 +180,7 @@ function createApiProductTags(category: string | null, status: string | null, ow
   return Array.from(new Set([
     category ? `#${category}` : "#PRODUCT",
     status ? `#${status}` : "#ON_SALE",
-    ownerNickname ? `#${ownerNickname}` : "#MemeCommerce",
+    ownerNickname ? `#${ownerNickname}` : "#MeMeowHub",
   ])).slice(0, 4);
 }
 
@@ -216,6 +216,6 @@ export async function prepareMockTossPayment(product: ProductDetail, quantity: n
     orderId: `mock-order-${product.id}-${Date.now()}`,
     orderName: product.title,
     amount: product.price * quantity,
-    customerName: "MemeCommerce 고객",
+    customerName: "MeMeowHub 고객",
   });
 }

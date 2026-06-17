@@ -56,7 +56,7 @@ export function useProductDetailPage() {
 
     const preparedOrder = await prepareMockTossPayment(product, quantity);
     const tossPaymentsFactory = (window as unknown as { TossPayments?: (clientKey: string) => any }).TossPayments;
-    const clientKey = import.meta.env.VITE_TOSS_CLIENT_KEY || "test_ck_mock_memecommerce";
+    const clientKey = import.meta.env.VITE_TOSS_CLIENT_KEY || "test_ck_mock_memeowhub";
 
     if (typeof tossPaymentsFactory === "function") {
       try {

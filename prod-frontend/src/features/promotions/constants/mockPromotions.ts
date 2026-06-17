@@ -2,10 +2,10 @@ import type { PromotionBanner } from "../types";
 
 export const promotionBanners: PromotionBanner[] = [
   {
-    id: "memecommerce-guide",
+    id: "memeowhub-guide",
     title: "사용 가이드 라인",
     description: "처음 방문했다면 사용 흐름을 먼저 확인해 보세요.",
-    href: "/posts/memecommerce-guide",
+    href: "/posts/memeowhub-guide",
     variant: "primary",
   },
   {

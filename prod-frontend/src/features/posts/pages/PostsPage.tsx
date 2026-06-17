@@ -25,7 +25,7 @@ const TABLE_POSTS_PER_PAGE = 20;
 export const allPosts: PostCardItem[] = [
   { id: "create-test-v1", title: "게시글 생성 테스트 v1", imageKey: "IDEAS", commentCount: 12, reactionCount: 38, author: "meme_admin", viewCount: 184 },
   { id: "all-post-v1", title: "전체 게시글 생성 v1", imageKey: "NOTICE", commentCount: 7, reactionCount: 24, author: "notice_bot", viewCount: 132 },
-  { id: "launch-guide", title: "MemeCommerce 사용 가이드", imageKey: "GUIDE", commentCount: 18, reactionCount: 55, author: "guide_master", viewCount: 419 },
+  { id: "launch-guide", title: "MeMeowHub 사용 가이드", imageKey: "GUIDE", commentCount: 18, reactionCount: 55, author: "guide_master", viewCount: 419 },
   { id: "new-product-line", title: "신규 상품 라인업 안내", imageKey: "SHOP", commentCount: 9, reactionCount: 31, author: "product_team", viewCount: 208 },
   { id: "emoji-open", title: "커스텀 이모지 오픈 소식", imageKey: "EMOJI", commentCount: 15, reactionCount: 44, author: "emoji_lab", viewCount: 276 },
   { id: "event-week", title: "이번 주 이벤트 안내", imageKey: "EVENT", commentCount: 6, reactionCount: 20, author: "event_manager", viewCount: 97 },

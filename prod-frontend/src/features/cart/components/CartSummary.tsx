@@ -46,7 +46,7 @@ export default function CartSummary({ totalPrice, totalQuantity, onOpenPayment }
       </section>
       <section className="cart-summary-safe">
         <strong>안전한 쇼핑</strong>
-        <p>MemeCommerce는 안전거래를 위해 최신 보안 시스템을 적용하고 있습니다.</p>
+        <p>MeMeowHub는 안전거래를 위해 최신 보안 시스템을 적용하고 있습니다.</p>
       </section>
     </aside>
   );

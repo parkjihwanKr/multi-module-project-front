@@ -1,5 +1,5 @@
 import styles from "./Footer.module.css";
 
 export default function Footer() {
-  return <div className={styles.wrap}>© 2025 MemeCommerce Dev Panel</div>;
+  return <div className={styles.wrap}>© 2025 MeMeowHub Dev Panel</div>;
 }
