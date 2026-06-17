@@ -81,7 +81,7 @@ jobs:
         with:
           role-to-assume: ${{ env.AWS_ROLE_TO_ASSUME }}
           aws-region: ${{ env.AWS_REGION }}
-          role-session-name: github-actions-deploy-frontend
+          role-session-name: github-actions-deploy-prod-frontend
 
       - name: Install AWS CLI & jq
         run: |
@@ -117,7 +117,7 @@ jobs:
 
           # (a) 입력 배포 ID가 유효하면 사용
           if [[ -n "${CLOUDFRONT_DISTRIBUTION_ID:-}" ]]; then
-            if aws cloudfront get-distribution --id "$CLOUDFRONT_DISTRIBUTION_ID" >/dev/null 2>&1; then
+            if aws cloudfront get-distribution --id "$CLOUDFRONT_DISTRIBUTION_ID" > cloudfront-distribution.json 2> cloudfront-distribution.err; then
               echo "CF_DIST_ID=$CLOUDFRONT_DISTRIBUTION_ID" >> "$GITHUB_ENV"
               exit 0
             fi
@@ -275,7 +275,7 @@ jobs:
               Condition: { StringEquals: { "AWS:SourceArn": $cf_arn } }
             }' > oac-statement.json
 
-          if aws s3api get-bucket-policy --bucket "$S3_BUCKET" --output json > get-bucket-policy.json 2>/dev/null; then
+          if aws s3api get-bucket-policy --bucket "$S3_BUCKET" --output json > get-bucket-policy.json 2> get-bucket-policy.err; then
             jq -r '.Policy' get-bucket-policy.json | jq '.' > current-bucket-policy.json
             jq --arg sid "$POLICY_SID" --slurpfile stmt oac-statement.json '
               .Statement = (
@@ -284,14 +284,22 @@ jobs:
               )
             ' current-bucket-policy.json > bucket-policy.json
           else
-            jq --slurpfile stmt oac-statement.json '{
+            jq -n --slurpfile stmt oac-statement.json '{
               Version: "2012-10-17",
               Statement: [$stmt[0]]
             }' > bucket-policy.json
           fi
-          jq '.' bucket-policy.json >/dev/null
+          jq -e '
+            if type == "object" and has("Version") and (.Statement | type == "array") then
+              .
+            else
+              error("bucket-policy.json must be a JSON object with Version and Statement array")
+            end
+          ' bucket-policy.json > bucket-policy.validated.json
+          jq -c '.' bucket-policy.validated.json > bucket-policy.compact.json
 
-          aws s3api put-bucket-policy --bucket "$S3_BUCKET" --policy file://bucket-policy.json
+          POLICY_JSON="$(cat bucket-policy.compact.json)"
+          aws s3api put-bucket-policy --bucket "$S3_BUCKET" --policy "$POLICY_JSON"
 
           aws s3api put-public-access-block --bucket "$S3_BUCKET" --public-access-block-configuration \
             '{
@@ -445,7 +453,7 @@ jobs:
               --change-batch file://change-batch.json
           done
 
-      # 9) CF 캐시 무효화 (/dev/index.html)
+      # 9) CF 캐시 무효화 (/prod/index.html)
       - name: Invalidate CloudFront (prefix index.html)
         run: |
           PATH_TO_INVALIDATE="${APP_PREFIX%/}/index.html"   # "/prod" -> "/prod/index.html"
