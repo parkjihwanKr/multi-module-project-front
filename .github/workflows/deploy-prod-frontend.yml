@@ -6,11 +6,6 @@ on:
     paths:
       - "prod-frontend/**"
       - ".github/workflows/deploy-prod-frontend.yml"
-  pull_request:
-   branches: [ master ]
-   paths:
-    - "prod-frontend/**"
-    - ".github/workflows/deploy-prod-frontend.yml"
   workflow_dispatch:
 
 permissions:
