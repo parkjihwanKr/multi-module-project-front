@@ -275,7 +275,8 @@ jobs:
               Condition: { StringEquals: { "AWS:SourceArn": $cf_arn } }
             }' > oac-statement.json
 
-          if aws s3api get-bucket-policy --bucket "$S3_BUCKET" --query Policy --output text > current-bucket-policy.json 2>/dev/null; then
+          if aws s3api get-bucket-policy --bucket "$S3_BUCKET" --output json > get-bucket-policy.json 2>/dev/null; then
+            jq -r '.Policy' get-bucket-policy.json | jq '.' > current-bucket-policy.json
             jq --arg sid "$POLICY_SID" --slurpfile stmt oac-statement.json '
               .Statement = (
                 ((.Statement // []) | if type == "array" then . else [.] end)
@@ -288,6 +289,7 @@ jobs:
               Statement: [$stmt[0]]
             }' > bucket-policy.json
           fi
+          jq '.' bucket-policy.json >/dev/null
 
           aws s3api put-bucket-policy --bucket "$S3_BUCKET" --policy file://bucket-policy.json
 
