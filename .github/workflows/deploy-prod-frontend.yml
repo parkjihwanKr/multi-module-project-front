@@ -19,11 +19,11 @@ permissions:
 
 env:
   # ===== 환경 변수 (필요 시 secrets.*로 바꿔도 동작) =====
-  S3_BUCKET: ${{ secrets.PROD_S3_BUCKET || secrets.S3_BUCKET }}                 # ex) baegobiseu.com
+  S3_BUCKET: ${{ secrets.PROD_S3_BUCKET || secrets.S3_BUCKET }}                 # ex) memeowhub.com
   AWS_REGION: ${{ secrets.AWS_REGION }}               # ex) ap-northeast-2
   AWS_ROLE_TO_ASSUME: ${{ secrets.PROD_AWS_ROLE_TO_ASSUME || secrets.AWS_ROLE_TO_ASSUME }}
   CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.PROD_CLOUDFRONT_DISTRIBUTION_ID }} # optional
-  CUSTOM_DOMAINS: ${{ secrets.PROD_CUSTOM_DOMAINS }}       # optional: "baegobiseu.com,www.baegobiseu.com"
+  CUSTOM_DOMAINS: ${{ secrets.PROD_CUSTOM_DOMAINS }}       # optional: "memeowhub.com,www.memeowhub.com"
   HOSTED_ZONE_ID: ${{ secrets.HOSTED_ZONE_ID }}       # optional: Route53 Hosted Zone ID
   ACM_CERT_ARN: ${{ secrets.ACM_CERT_ARN }}           # optional (us-east-1)
   APP_PREFIX: "/prod"                                  # /prod 경로로 배포
@@ -307,6 +307,12 @@ jobs:
             echo "ACM_CERT_ARN not provided. Skipping viewer HTTPS cert attach."
             echo "ACM_READY=false" >> "$GITHUB_ENV"
             exit 0
+          fi
+          CERT_REGION="$(echo "$ACM_CERT_ARN" | cut -d: -f4)"
+          if [[ "$CERT_REGION" != "us-east-1" ]]; then
+            echo "CloudFront requires an ACM certificate in us-east-1, but ACM_CERT_ARN is in ${CERT_REGION}."
+            echo "Issue or import a certificate in us-east-1 that covers ${CUSTOM_DOMAINS}."
+            exit 1
           fi
           STATUS="$(aws acm describe-certificate --region us-east-1 --certificate-arn "$ACM_CERT_ARN" \
                     --query 'Certificate.Status' --output text || true)"

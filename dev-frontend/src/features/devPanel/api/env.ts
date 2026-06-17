@@ -1,10 +1,10 @@
-export const DEV_API_GATEWAY = "https://api.dev.baegobiseu.com";
+export const DEV_API_GATEWAY = "https://api.prod.memeowhub.com ";
 export const COGNITO_DOMAIN = "https://dev.auth.ap-northeast-2.amazoncognito.com";
 export const COGNITO_CLIENT_ID = "3cl5co374t00o6nuurgiu4qco0";
 
 // 엔드포인트 경로 집합
 export const ENDPOINTS = {
-  home: "https://dev.baegobiseu.com/",
+  home: "https://prod.memeowhub.com /",
   myInfo: "v1/users/me",
   presign: "v1/users/proof/presign",
   myRole: "v1/users/me/role",
@@ -29,11 +29,11 @@ export const ENDPOINTS = {
 
   orders: "v1/orders/one",
   payments: "v1/payments",
-  callback: "https://api.dev.baegobiseu.com/v1/auth/callback",
-  cdn: "https://cdn.dev.baegobiseu.com",
+  callback: "https://api.prod.memeowhub.com /v1/auth/callback",
+  cdn: "https://cdn.prod.memeowhub.com ",
 };
 
-export const COOKIE_DOMAIN = ".baegobiseu.com";
+export const COOKIE_DOMAIN = ".memeowhub.com";
 
 export const METHOD = {
   get: "GET", post: "POST", patch: "PATCH", delete: "DELETE", update: "UPDATE", put: "PUT"

@@ -1,7 +1,7 @@
 import type { AuthSession } from "../types";
 import { AUTH_PROVIDER } from "../constants/authConstants";
 
-const DEFAULT_API_GATEWAY = "https://api.dev.baegobiseu.com";
+const DEFAULT_API_GATEWAY = "https://api.prod.memeowhub.com ";
 // TODO: backend Cognito UserPool Hosted UI domain으로 교체한다.
 const DEFAULT_COGNITO_DOMAIN = "https://todo-cognito-domain.auth.ap-northeast-2.amazoncognito.com";
 // TODO: backend에서 사용하는 Cognito App Client ID로 교체한다.
