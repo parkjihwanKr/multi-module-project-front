@@ -17,7 +17,7 @@ export default function MainFooter() {
           <dl className="footer-business">
             <div>
               <dt>상호명</dt>
-              <dd>밈커머스 주식회사</dd>
+              <dd>밈커머스 주식 회사</dd>
             </div>
             <div>
               <dt>대표자</dt>
@@ -43,7 +43,7 @@ export default function MainFooter() {
             </div>
             <div>
               <dt>이메일</dt>
-              <dd>support@memecommerce.example</dd>
+              <dd>support@memeowhub.example</dd>
             </div>
             <div>
               <dt>고객센터</dt>
@@ -57,8 +57,8 @@ export default function MainFooter() {
         </section>
 
         <div className="footer-bottom">
-          <p>호스팅서비스제공자: MemeCommerce Cloud</p>
-          <small>© 2026. MemeCommerce Inc. All rights reserved.</small>
+          <p>호스팅서비스제공자: MeMeowHub Cloud</p>
+          <small>© 2026. MeMeowHub Inc. All rights reserved.</small>
         </div>
       </div>
     </footer>

@@ -1,52 +1,37 @@
-import { useState } from "react";
-import {
-  deleteReadNotifications,
-  markAllNotificationsRead,
-} from "../../features/notifications/api/notificationActions";
-import type { NotificationItem } from "../../features/notifications/types";
+import { useEffect, useMemo, useState } from "react";
+import checkIcon from "../../asset/icon/common/check.svg";
+import closeIcon from "../../asset/icon/common/close.svg";
+import trashIcon from "../../asset/icon/common/trash.svg";
 import HeaderModal from "./HeaderModal";
+import ModalPagination from "./ModalPagination";
+import { useNotificationAction } from "../hooks/useNotificationAction";
 
-const initialNotifications: NotificationItem[] = [
-  {
-    id: 1,
-    title: "주문이 접수됐어요",
-    message: "데일리 후드 주문이 정상적으로 접수되었습니다.",
-    read: false,
-  },
-  {
-    id: 2,
-    title: "장바구니 상품 가격이 내려갔어요",
-    message: "웃참 실패 머그컵이 오늘만 10% 할인 중입니다.",
-    read: false,
-  },
-  {
-    id: 3,
-    title: "새 쿠폰이 도착했어요",
-    message: "오늘 자정까지 사용할 수 있는 10% 쿠폰을 확인해보세요.",
-    read: true,
-  },
-];
+const MODAL_ITEMS_PER_PAGE = 15;
 
 export default function NotificationAction() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [notifications, setNotifications] = useState(initialNotifications);
+  const { handleDeleteRead, handleMarkAllRead, isOpen, notifications, setIsOpen } = useNotificationAction();
+  const [currentPage, setCurrentPage] = useState(1);
+  const totalPages = Math.max(1, Math.ceil(notifications.length / MODAL_ITEMS_PER_PAGE));
+  const shouldPaginate = notifications.length > MODAL_ITEMS_PER_PAGE;
 
-  const handleMarkAllRead = () => {
-    setNotifications((currentNotifications) => {
-      void markAllNotificationsRead(currentNotifications);
-      return currentNotifications.map((notification) => ({
-        ...notification,
-        read: true,
-      }));
-    });
-  };
+  const visibleNotifications = useMemo(() => {
+    if (!shouldPaginate) {
+      return notifications;
+    }
 
-  const handleDeleteRead = () => {
-    setNotifications((currentNotifications) => {
-      void deleteReadNotifications(currentNotifications);
-      return currentNotifications.filter((notification) => !notification.read);
-    });
-  };
+    const startIndex = (currentPage - 1) * MODAL_ITEMS_PER_PAGE;
+    return notifications.slice(startIndex, startIndex + MODAL_ITEMS_PER_PAGE);
+  }, [currentPage, notifications, shouldPaginate]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setCurrentPage(1);
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    setCurrentPage((page) => Math.min(page, totalPages));
+  }, [totalPages]);
 
   return (
     <>
@@ -65,22 +50,22 @@ export default function NotificationAction() {
           <header className="header-modal-header">
             <h2 id="alarm-modal-title">나에게 온 알림</h2>
             <button type="button" aria-label="알림 닫기" onClick={() => setIsOpen(false)}>
-              ×
+              <img className="modal-close-icon" src={closeIcon} alt="" aria-hidden="true" />
             </button>
           </header>
           <div className="notification-toolbar" aria-label="알림 관리">
             <button type="button" onClick={handleMarkAllRead} aria-label="알림 모두 읽음 요청">
-              <span className="read-action-icon" aria-hidden="true" />
+              <img className="notification-action-icon" src={checkIcon} alt="" aria-hidden="true" />
               모두 읽음
             </button>
             <button type="button" onClick={handleDeleteRead} aria-label="읽은 알림 전체 삭제 요청">
-              <span className="delete-action-icon" aria-hidden="true" />
+              <img className="notification-action-icon" src={trashIcon} alt="" aria-hidden="true" />
               읽은 알림 삭제
             </button>
           </div>
           <ul className="alarm-list">
             {notifications.length > 0 ? (
-              notifications.map((notification) => (
+              visibleNotifications.map((notification) => (
                 <li className={notification.read ? "is-read" : undefined} key={notification.id}>
                   <strong>{notification.title}</strong>
                   <span>{notification.message}</span>
@@ -93,6 +78,14 @@ export default function NotificationAction() {
               </li>
             )}
           </ul>
+          {shouldPaginate ? (
+            <ModalPagination
+              ariaLabel="알림 모달 페이지 이동"
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+            />
+          ) : null}
         </HeaderModal>
       ) : null}
     </>

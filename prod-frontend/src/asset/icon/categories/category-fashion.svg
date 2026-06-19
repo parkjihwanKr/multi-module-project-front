@@ -1,0 +1,29 @@
+<svg width="72" height="72" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" role="img">
+  <defs>
+    <style>
+      .bg { fill: transparent; stroke: #d8c4aa; stroke-width: 2; }
+      .dark { fill: none; stroke: #211f1c; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+      .brown { fill: none; stroke: #9a7557; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+      .soft-fill { fill: #ead8c3; stroke: none; }
+    </style>
+    <clipPath id="fashion-icon-clip">
+      <circle cx="80" cy="80" r="60"/>
+    </clipPath>
+  </defs>
+
+  <circle class="bg" cx="80" cy="80" r="68"/>
+
+  <g clip-path="url(#fashion-icon-clip)">
+    <path class="brown" d="M80 42c0-6 9-6 9 0 0 4-4 7-9 10v8"/>
+    <path class="dark" d="M48 75l32-18 32 18"/>
+
+    <path class="soft-fill" d="M60 78l20 18 20-18 20 12-7 30H47l-7-30 20-12z"/>
+    <path class="dark" d="M60 78l20 18 20-18"/>
+    <path class="dark" d="M60 78l-18 14 10 22 14-10v20h28"/>
+    <path class="dark" d="M100 78l18 14-10 22-14-10v20H66"/>
+
+    <path class="brown" d="M70 79l10 17 10-17"/>
+    <path class="brown" d="M80 96v21"/>
+    <path class="brown" d="M67 124h26"/>
+  </g>
+</svg>

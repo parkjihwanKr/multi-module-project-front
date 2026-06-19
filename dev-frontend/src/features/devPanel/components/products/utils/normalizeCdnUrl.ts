@@ -4,10 +4,10 @@ export function normalizeCdnUrl(input?: string | null): string | null {
 
   const base =
       (import.meta as any)?.env?.VITE_PUBLIC_ASSET_BASE?.trim() ||
-      "https://dev.baegobiseu.com";
+      "https://prod.memeowhub.com ";
 
   const isCdnHost = (h: string) =>
-      /(^|\.)baegobiseu\.com$/i.test(h) ||
+      /(^|\.)memeowhub\.com$/i.test(h) ||
       /cloudfront\.net$/i.test(h) ||
       /^cdn\./i.test(h);
 

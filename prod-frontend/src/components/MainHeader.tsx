@@ -7,17 +7,25 @@ import UserAction from "./header/UserAction";
 
 type MainHeaderProps = {
   searchText: string;
+  selectedCategory: string;
+  selectedTag: string;
   submittedKeyword: string;
   searchedProductCount: number;
   onSearchTextChange: (value: string) => void;
+  onCategoryChange: (value: string) => void;
+  onTagChange: (value: string) => void;
   onSearchSubmit: () => void;
 };
 
 export default function MainHeader({
   searchText,
+  selectedCategory,
+  selectedTag,
   submittedKeyword,
   searchedProductCount,
   onSearchTextChange,
+  onCategoryChange,
+  onTagChange,
   onSearchSubmit,
 }: MainHeaderProps) {
   return (
@@ -27,9 +35,13 @@ export default function MainHeader({
       <div className="header-row">
         <SearchForm
           searchText={searchText}
+          selectedCategory={selectedCategory}
+          selectedTag={selectedTag}
           submittedKeyword={submittedKeyword}
           searchedProductCount={searchedProductCount}
           onSearchTextChange={onSearchTextChange}
+          onCategoryChange={onCategoryChange}
+          onTagChange={onTagChange}
           onSearchSubmit={onSearchSubmit}
         />
 

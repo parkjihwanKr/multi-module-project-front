@@ -1,0 +1,249 @@
+﻿@font-face {
+  font-family: "Gmarket Sans";
+  src: url("../asset/font/GmarketSansLight.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Gmarket Sans";
+  src: url("../asset/font/GmarketSansMedium.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Gmarket Sans";
+  src: url("../asset/font/GmarketSansBold.woff2") format("woff2");
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --accent: #8b6a4f;
+  --accent-strong: #6f523d;
+  --accent-soft: #c4a489;
+  --gold: #a77b50;
+  --lemon: #efe3d2;
+  --cream: #f5eee5;
+  --surface: #fbf7f1;
+  --surface-warm: #eee2d3;
+  --ink: #211f1c;
+  --muted: #756d62;
+  --line: #d9cab7;
+  --chrome: #f4efe7;
+  --neon-mint: #b89a78;
+  --space-ink: #211f1c;
+  --shadow: 0 18px 44px rgb(72 56 42 / 14%);
+  --font-body: "Gmarket Sans", system-ui, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+  --font-display: "Gmarket Sans", system-ui, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+  --font-commerce: "Gmarket Sans", system-ui, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+  --font-numeric: "Pretendard", system-ui, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-width: 320px;
+  background: #fbf7f1;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+time,
+input[type="date"],
+input[type="datetime-local"],
+input[type="month"],
+input[type="number"],
+input[type="time"],
+input[type="week"],
+.comment-card-actions span,
+.comment-card-body time,
+.comment-reaction-dropdown-pages span,
+.product-review-actions span,
+.product-review-meta time {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+input::placeholder,
+textarea::placeholder {
+  text-align: center;
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sr-only-input {
+  text-align: center;
+}
+
+.page-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100vh;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgb(251 247 241 / 90%) 0, rgb(239 228 214 / 86%) 360px, rgb(251 247 241 / 94%) 760px),
+    url("../asset/image/meme-commeerce-background-image.png") center top / cover fixed,
+    #fbf7f1;
+}
+
+.page-shell::before,
+.page-shell::after {
+  position: absolute;
+  z-index: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.page-shell::before {
+  display: none;
+}
+
+.page-shell::after {
+  display: none;
+}
+
+.site-ad-layout {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(96px, 140px) minmax(0, 1fr) minmax(96px, 140px);
+  gap: clamp(12px, 2vw, 24px);
+  width: 100%;
+  align-items: start;
+}
+
+.site-ad-content {
+  min-width: 0;
+}
+
+.site-side-ad {
+  position: sticky;
+  top: 110px;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 8px;
+  min-height: 420px;
+  margin-top: 42px;
+  padding: 18px 12px;
+  color: var(--muted);
+  background: rgb(251 247 241 / 84%);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 12px 28px rgb(72 56 42 / 8%);
+  text-align: center;
+}
+
+.site-side-ad-left {
+  margin-left: clamp(12px, 2vw, 28px);
+}
+
+.site-side-ad-right {
+  margin-right: clamp(12px, 2vw, 28px);
+}
+
+.site-side-ad span {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  color: #ffffff;
+  background: var(--accent);
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-size: 13px;
+}
+
+.site-side-ad strong {
+  color: var(--ink);
+  font-family: var(--font-commerce);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+@media (max-width: 1180px) {
+  .site-ad-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .site-ad-content {
+    order: 1;
+  }
+
+  .site-side-ad {
+    position: static;
+    order: 2;
+    width: min(100% - 32px, 1180px);
+    min-height: 92px;
+    margin-right: auto;
+    margin-left: auto;
+    padding: 16px;
+  }
+
+  .site-side-ad-left {
+    margin-top: 24px;
+  }
+
+  .site-side-ad-right {
+    margin-top: 10px;
+    margin-bottom: 40px;
+  }
+}
+
+.site-header,
+.promotion,
+.categories,
+.best-products,
+.order-ranking,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+

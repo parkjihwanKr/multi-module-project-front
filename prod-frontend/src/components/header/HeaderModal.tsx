@@ -1,5 +1,6 @@
-import { useEffect, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useHeaderModal } from "../hooks/useHeaderModal";
 
 type HeaderModalProps = {
   children: ReactNode;
@@ -8,21 +9,12 @@ type HeaderModalProps = {
 };
 
 export default function HeaderModal({ children, labelledBy, onClose }: HeaderModalProps) {
-  useEffect(() => {
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-
-    window.addEventListener("keydown", handleEscape);
-    return () => window.removeEventListener("keydown", handleEscape);
-  }, [onClose]);
+  useHeaderModal(onClose);
 
   return createPortal(
     <div className="header-modal-backdrop" role="presentation" onClick={onClose}>
       <section
-        className="header-modal"
+        className="auth-shell auth-shell-modal header-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}

@@ -12,7 +12,7 @@ export const toPublicUrl = (key?: string | null) => {
       const u = new URL(key);
       // CDN/앱 도메인이면 /public/ 제거
       const isCdn =
-          /(^|\.)baegobiseu\.com$/i.test(u.hostname) ||
+          /(^|\.)memeowhub\.com$/i.test(u.hostname) ||
           /cloudfront\.net$/i.test(u.hostname) ||
           /^cdn\./i.test(u.hostname);
       if (isCdn) u.pathname = u.pathname.replace(/^\/+public\//, "/");

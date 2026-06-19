@@ -1,79 +1,103 @@
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import Pagination from "../../../components/Pagination";
 import SiteLayout from "../../../components/SiteLayout";
-import { getCartItems } from "../api/getCartItems";
-import type { CartItem } from "../types";
-
-const formatPrice = (price: number) => `${price.toLocaleString("ko-KR")}원`;
+import CartItemList from "../components/CartItemList";
+import CartPageHeader from "../components/CartPageHeader";
+import CartSummary from "../components/CartSummary";
+import CartDeleteConfirmModal from "../components/CartDeleteConfirmModal";
+import { useCartPage } from "../hooks/useCartPage";
+import { products } from "../../products/constants/mockProducts";
 
 export default function CartPage() {
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const navigate = useNavigate();
+  const [deleteConfirm, setDeleteConfirm] = useState<null | { count: number; onConfirm: () => void }>(null);
 
-  useEffect(() => {
-    void getCartItems().then(setCartItems);
-  }, []);
+  const {
+    currentPage,
+    clearVisibleSelectedItems,
+    deleteVisibleSelectedItems,
+    selectedItemIds,
+    selectedPrice,
+    selectedQuantity,
+    selectVisibleItems,
+    setCurrentPage,
+    toggleSelectedItem,
+    totalPages,
+    totalQuantity,
+    updateQuantity,
+    visibleCartItems,
+  } = useCartPage();
 
-  const totalQuantity = useMemo(
-    () => cartItems.reduce((total, item) => total + item.quantity, 0),
-    [cartItems],
-  );
+  const visibleSelectedCount =
+      selectedItemIds.filter((id) => visibleCartItems.some((item) => item.id === id)).length;
 
-  const totalPrice = useMemo(
-    () => cartItems.reduce((total, item) => total + item.price * item.quantity, 0),
-    [cartItems],
-  );
+  const openDeleteConfirm = (count: number, onConfirm: () => void) => {
+    if (count === 0) return;
+    setDeleteConfirm({ count, onConfirm });
+  };
+
+  const closeDeleteConfirm = () => {
+    setDeleteConfirm(null);
+  };
+
+  const confirmDelete = () => {
+    deleteConfirm?.onConfirm();
+    setDeleteConfirm(null);
+  };
 
   return (
-    <SiteLayout>
-      <section className="cart-page" aria-labelledby="cart-page-title">
-        <header className="cart-page-header">
-          <div>
-            <h1 id="cart-page-title">장바구니</h1>
-            <p>구매하려고 담아둔 밈 상품을 한 번에 확인해보세요.</p>
-          </div>
-          <strong>{totalQuantity}개 상품</strong>
-        </header>
+      <SiteLayout>
+        <section className="cart-page" aria-labelledby="cart-page-title">
+          <CartPageHeader />
 
-        <div className="cart-page-layout">
-          <ul className="cart-page-list">
-            {cartItems.map((item) => (
-              <li key={item.id}>
-                <div className="cart-page-thumb" aria-hidden="true">
-                  {item.name.slice(0, 1)}
-                </div>
-                <div>
-                  <strong>{item.name}</strong>
-                  <span>{item.option}</span>
-                </div>
-                <p>{item.quantity}개</p>
-                <b>{formatPrice(item.price * item.quantity)}</b>
-              </li>
-            ))}
-          </ul>
+          <div className="cart-page-layout">
+            <div className="cart-items-panel">
+              <CartItemList
+                  items={visibleCartItems}
+                  selectedItemIds={selectedItemIds}
+                  onClearVisibleSelected={clearVisibleSelectedItems}
+                  onDeleteSelected={() => openDeleteConfirm(visibleSelectedCount, () => void deleteVisibleSelectedItems())}
+                  onQuantityChange={updateQuantity}
+                  onSelectVisible={selectVisibleItems}
+                  onToggleSelected={toggleSelectedItem}
+              />
 
-          <aside className="cart-summary" aria-label="장바구니 결제 요약">
-            <h2>결제 요약</h2>
-            <dl>
-              <div>
-                <dt>상품 수량</dt>
-                <dd>{totalQuantity}개</dd>
-              </div>
-              <div>
-                <dt>상품 금액</dt>
-                <dd>{formatPrice(totalPrice)}</dd>
-              </div>
-              <div>
-                <dt>배송비</dt>
-                <dd>무료</dd>
-              </div>
-            </dl>
-            <div className="cart-summary-total">
-              <span>예상 결제 금액</span>
-              <strong>{formatPrice(totalPrice)}</strong>
+              <Pagination
+                  ariaLabel="장바구니 페이지 이동"
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={setCurrentPage}
+              />
             </div>
-            <button type="button">주문하기</button>
-          </aside>
-        </div>
-      </section>
-    </SiteLayout>
+
+            <CartSummary
+                totalPrice={selectedPrice}
+                totalQuantity={selectedQuantity}
+                onOpenPayment={() => navigate("/checkout?source=cart")}
+            />
+          </div>
+
+          <section className="cart-recommendations" aria-labelledby="cart-recommendations-title">
+            <h2 id="cart-recommendations-title">이런 상품은 어때요?</h2>
+            <div>
+              {products.slice(0, 5).map((product, index) => (
+                <article key={product.id}>
+                  <Link to={`/products/${product.id}`}><span>{product.imageLabel}</span><strong>{product.title}</strong></Link>
+                  <small>{(9900 + index * 3000).toLocaleString("ko-KR")}원</small>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          {deleteConfirm ? (
+              <CartDeleteConfirmModal
+                  count={deleteConfirm.count}
+                  onClose={closeDeleteConfirm}
+                  onConfirm={confirmDelete}
+              />
+          ) : null}
+        </section>
+      </SiteLayout>
   );
 }

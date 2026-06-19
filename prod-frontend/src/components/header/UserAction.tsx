@@ -1,33 +1,27 @@
-import { useState } from "react";
-import { requestLogout } from "../../features/auth/api/authSession";
+import closeIcon from "../../asset/icon/common/close.svg";
 import HeaderModal from "./HeaderModal";
 import LoginAction from "./LoginAction";
+import { useUserAction } from "../hooks/useUserAction";
 
 export default function UserAction() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [showLoginAction, setShowLoginAction] = useState(false);
-  const [username, setUsername] = useState("게스트 사용자");
-
-  const handleLogout = async () => {
-    const session = await requestLogout();
-    setIsLoggedIn(session.isLoggedIn);
-    setUsername(session.username);
-    setShowLoginAction(false);
-  };
-
-  const handleLoginComplete = (nextUsername: string) => {
-    setIsLoggedIn(true);
-    setUsername(nextUsername);
-    setShowLoginAction(false);
-  };
+  const {
+    errorMessage,
+    handleLogout,
+    handleProviderLogin,
+    isLoggedIn,
+    isOpen,
+    setIsOpen,
+    setShowLoginAction,
+    showLoginAction,
+    username,
+  } = useUserAction();
 
   return (
     <>
       <button
         className="header-icon-button"
         type="button"
-        aria-label="유저"
+        aria-label="사용자"
         aria-expanded={isOpen}
         aria-controls="user-modal"
         onClick={() => setIsOpen(true)}
@@ -37,17 +31,17 @@ export default function UserAction() {
       {isOpen ? (
         <HeaderModal labelledBy="user-modal-title" onClose={() => setIsOpen(false)}>
           <header className="header-modal-header">
-            <h2 id="user-modal-title">내 정보</h2>
-            <button type="button" aria-label="유저 모달 닫기" onClick={() => setIsOpen(false)}>
-              ×
+            <h2 id="user-modal-title">회원 정보</h2>
+            <button type="button" aria-label="사용자 모달 닫기" onClick={() => setIsOpen(false)}>
+              <img className="modal-close-icon" src={closeIcon} alt="" aria-hidden="true" />
             </button>
           </header>
           <div className="header-modal-content">
-            <strong>{username}</strong>
+            <strong className="user-session-name">{username}</strong>
             <span>
               {isLoggedIn
                 ? "로그아웃하면 현재 기기의 사용자 세션이 종료됩니다."
-                : "로그인하면 주문, 북마크, 리뷰를 이어서 관리할 수 있어요."}
+                : "로그인하면 주문, 장바구니를 이어서 관리할 수 있습니다."}
             </span>
             <div className="modal-action-row">
               <button type="button" onClick={() => setShowLoginAction(true)} aria-label="로그인 요청">
@@ -59,7 +53,8 @@ export default function UserAction() {
                 로그아웃
               </button>
             </div>
-            {showLoginAction && !isLoggedIn ? <LoginAction onLoginComplete={handleLoginComplete} /> : null}
+            {errorMessage ? <p className="header-modal-error">{errorMessage}</p> : null}
+            {showLoginAction && !isLoggedIn ? <LoginAction onProviderLogin={handleProviderLogin} /> : null}
           </div>
         </HeaderModal>
       ) : null}
