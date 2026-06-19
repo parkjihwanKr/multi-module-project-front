@@ -13,15 +13,14 @@ permissions:
   id-token: write  # OIDC AssumeRole
 
 env:
-  # ===== 환경 변수 (필요 시 secrets.*로 바꿔도 동작) =====
   S3_BUCKET: ${{ secrets.PROD_S3_BUCKET || secrets.S3_BUCKET }}                 # ex) memeowhub.com
-  AWS_REGION: ${{ secrets.AWS_REGION }}               # ex) ap-northeast-2
+  AWS_REGION: ${{ secrets.AWS_REGION }}                                         # ex) ap-northeast-2
   AWS_ROLE_TO_ASSUME: ${{ secrets.PROD_AWS_ROLE_TO_ASSUME || secrets.AWS_ROLE_TO_ASSUME }}
-  CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.PROD_CLOUDFRONT_DISTRIBUTION_ID }} # optional
-  CUSTOM_DOMAINS: ${{ secrets.PROD_CUSTOM_DOMAINS }}       # optional: "prod.memeowhub.com"
-  HOSTED_ZONE_ID: ${{ secrets.HOSTED_ZONE_ID }}       # optional: Route53 Hosted Zone ID
-  ACM_CERT_ARN: ${{ secrets.ACM_CERT_ARN }}           # optional (us-east-1)
-  APP_PREFIX: "/prod"                                  # /prod 경로로 배포
+  CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.PROD_CLOUDFRONT_DISTRIBUTION_ID }}    # optional
+  CUSTOM_DOMAINS: ${{ secrets.PROD_CUSTOM_DOMAINS }}                            # optional: "prod.memeowhub.com"
+  HOSTED_ZONE_ID: ${{ secrets.HOSTED_ZONE_ID }}                                 # optional: Route53 Hosted Zone ID
+  ACM_CERT_ARN: ${{ secrets.ACM_CERT_ARN }}                                     # optional (us-east-1)
+  APP_PREFIX: "/prod"                                                           # /prod 경로로 배포
 
 jobs:
   build:
@@ -250,21 +249,14 @@ jobs:
           ETAG="$(echo "$RAW" | jq -r '.ETag')"
           CFG="$(echo "$RAW" | jq -r '.DistributionConfig')"
 
-          # 오리진 0의 OriginPath와 APP_PREFIX 비교
-          ORIGIN_PATH="$(echo "$CFG" | jq -r '.Origins.Items[0].OriginPath // ""')"
           PREFIX_TRIMMED="${APP_PREFIX#/}"     # "/prod" -> "prod"
           PREFIX_SLASHED="/${PREFIX_TRIMMED}"  # "prod" -> "/prod"
-
-          # ResponsePagePath는 "배포 루트 기준". OriginPath가 /prod면 "/index.html", 아니면 "/prod/index.html"
-          if [ "$ORIGIN_PATH" = "$PREFIX_SLASHED" ]; then
-            ERR_PAGE="/index.html"
-          else
-            ERR_PAGE="${PREFIX_SLASHED%/}/index.html"
-          fi
+          ERR_PAGE="/index.html"
 
           # S3 REST + OAC로 전환
-          CFG="$(echo "$CFG" | jq --arg dom "$REST_ORIGIN" --arg oac "$CF_OAC_ID" '
+          CFG="$(echo "$CFG" | jq --arg dom "$REST_ORIGIN" --arg oac "$CF_OAC_ID" --arg origin_path "$PREFIX_SLASHED" '
             .Origins.Items[0].DomainName = $dom
+            | .Origins.Items[0].OriginPath = $origin_path
             | .Origins.Items[0] += { "S3OriginConfig": { "OriginAccessIdentity": "" } }
             | .Origins.Items[0].OriginAccessControlId = $oac
             | del(.Origins.Items[0].CustomOriginConfig)
@@ -492,7 +484,6 @@ jobs:
       # 9) CF 캐시 무효화 (/prod/index.html)
       - name: Invalidate CloudFront (prefix index.html)
         run: |
-          PATH_TO_INVALIDATE="${APP_PREFIX%/}/index.html"   # "/prod" -> "/prod/index.html"
           aws cloudfront create-invalidation \
             --distribution-id "$CF_DIST_ID" \
-            --paths "$PATH_TO_INVALIDATE"
+            --paths "/" "/index.html" "/assets/*"
