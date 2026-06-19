@@ -17,10 +17,34 @@ export async function getMyInfo(): Promise<MyInfo> {
   }
 
   const payload = (await response.json()) as StandardResponse<MyInfo>;
+  const data = unwrapStandardResponse(payload);
 
-  if (!payload.ok || !payload.data) {
+  if (!data) {
     throw new Error("Get my info failed: invalid response");
   }
 
-  return payload.data;
+  return data;
+}
+
+function unwrapStandardResponse<T>(payload: StandardResponse<T> | StandardResponse<StandardResponse<T>>): T | null {
+  if (!payload.ok || !payload.data) {
+    return null;
+  }
+
+  const nested = payload.data as T | StandardResponse<T>;
+  if (isStandardResponse(nested)) {
+    return nested.ok ? nested.data : null;
+  }
+
+  return nested;
+}
+
+function isStandardResponse<T>(value: T | StandardResponse<T>): value is StandardResponse<T> {
+  return Boolean(
+    value &&
+      typeof value === "object" &&
+      "ok" in value &&
+      "statusCode" in value &&
+      "data" in value,
+  );
 }

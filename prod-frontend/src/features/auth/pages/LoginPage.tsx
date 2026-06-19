@@ -11,7 +11,7 @@ export default function LoginPage() {
     <SiteLayout>
       <section className="login-page" aria-labelledby="login-page-title">
         <div className="auth-shell auth-shell-page login-page-panel">
-          <h1 id="login-page-title">로그인</h1>
+          <h1 id="login-page-title">OAUTH 2.0 로그인</h1>
           <LoginAction onProviderLogin={handleProviderLogin} />
         </div>
       </section>

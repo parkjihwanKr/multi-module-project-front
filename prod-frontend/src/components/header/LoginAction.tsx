@@ -1,7 +1,7 @@
 import googleIcon from "../../asset/icon/auth/google.png";
 import kakaoIcon from "../../asset/icon/auth/kakaotalk.png";
 import naverIcon from "../../asset/icon/auth/naver101.png";
-import type { AuthProvider } from "../../features/auth/api/authSession";
+import type {AuthProvider} from "../../features/auth/api/authSession";
 
 type LoginProvider = {
   id: AuthProvider;
@@ -38,7 +38,7 @@ const providers: LoginProvider[] = [
 export default function LoginAction({ onProviderLogin }: LoginActionProps) {
   return (
     <section className="oauth-login" aria-label="OAuth2 로그인">
-      <strong>다른 계정으로 로그인</strong>
+      <strong>다른 계정으로 로그인 </strong>
       <p>이어서 사용할 계정을 선택해 주세요.</p>
       <div className="oauth-provider-list">
         {providers.map((provider) => (

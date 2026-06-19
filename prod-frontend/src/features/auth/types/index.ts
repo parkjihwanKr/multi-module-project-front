@@ -6,6 +6,7 @@ export type AuthSession = {
   isLoggedIn: boolean;
   nickname?: string;
   username: string;
+  sessionId?: string;
 };
 
 export type StandardResponse<T> = {
@@ -19,4 +20,12 @@ export type RefreshResponse = {
   sessionId: string;
   refreshTtlSec: number;
   cookieDomain?: string;
+};
+
+export type AuthUserResponse = {
+  name: string;
+  nickname: string;
+  phoneNumber: string;
+  address: string;
+  email: string;
 };

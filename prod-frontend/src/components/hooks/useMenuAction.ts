@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { checkLoginStatus, requestLogout } from "../../features/auth/api/authSession";
+import { requestAuthSession, requestLogout } from "../../features/auth/api/authSession";
 import { getMyInfo } from "../../features/users/api/getMyInfo";
 import { mockMyInfo } from "../../features/users/constants/mockMyInfo";
 
@@ -20,9 +20,9 @@ export function useMenuAction() {
       return;
     }
 
-    const nextLoggedIn = await checkLoginStatus();
-    setIsLoggedIn(nextLoggedIn);
-    if (nextLoggedIn) {
+    const session = await requestAuthSession();
+    setIsLoggedIn(session.isLoggedIn);
+    if (session.isLoggedIn) {
       try {
         const myInfo = await getMyInfo();
         setIsAdmin(myInfo.role === "ADMIN");
@@ -39,8 +39,8 @@ export function useMenuAction() {
     setIsMenuOpen(false);
     setLogoutModalState("checking");
 
-    const isLoggedIn = await checkLoginStatus();
-    setLogoutModalState(isLoggedIn ? "confirm" : "notLoggedIn");
+    const session = await requestAuthSession();
+    setLogoutModalState(session.isLoggedIn ? "confirm" : "notLoggedIn");
   };
 
   const handleLogoutConfirm = async () => {

@@ -5,8 +5,8 @@ export default function BrandLogo() {
     <a className="brand" href="/" aria-label="MeMeowHub 홈">
       <img className="brand-logo" src={logoImage} alt="" aria-hidden="true" />
       <span className="brand-wordmark">
-        <strong>MEMECOMMERCE</strong>
-        <small>MARKET</small>
+        <strong>MEMEOWHUB</strong>
+        <small>HUB</small>
       </span>
     </a>
   );
