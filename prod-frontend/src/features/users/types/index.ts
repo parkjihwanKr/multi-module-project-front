@@ -1,12 +1,28 @@
 import type { UserRole } from "./role";
 
+export type UserGender = "MALE" | "FEMALE" | "OTHER";
+
 export type MyInfo = {
   name: string;
   nickname: string;
   phoneNumber: string;
   address: string;
   email: string;
+  gender?: UserGender;
   role?: UserRole;
+};
+
+export type PatchMyInfoRequest = {
+  name: string;
+  gender: UserGender;
+  nickname: string;
+  phoneNumber: string;
+  address: string;
+  email: string;
+};
+
+export type PatchMyInfoResponse = MyInfo & {
+  gender: UserGender;
 };
 
 export type MyPageOrderHistory = {

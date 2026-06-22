@@ -11,12 +11,21 @@ export default function MenuAction() {
     handleLogoutConfirm,
     handleLogoutMenuClick,
     handleMenuToggle,
+    isAdmin,
+    isLoggedIn,
     isMenuOpen,
     logoutModalState,
     logoutModalTitle,
     notReadyOpen,
     setNotReadyOpen,
   } = useMenuAction();
+
+  const visibleMenuItems = menuItems.filter((item) => {
+    if (item.path === "/login") return !isLoggedIn;
+    if (item.path === "/logout" || item.path === "/mypage") return isLoggedIn;
+    if (item.path === "/admin") return isLoggedIn && isAdmin;
+    return true;
+  });
 
   return (
     <div className="menu-wrap">
@@ -32,7 +41,7 @@ export default function MenuAction() {
       </button>
       {isMenuOpen ? (
         <nav id="main-menu" className="menu-panel" aria-label="사용자 메뉴">
-          {menuItems.map((item) =>
+          {visibleMenuItems.map((item) =>
             item.path === "/logout" ? (
               <button type="button" key={item.path} onClick={() => void handleLogoutMenuClick()}>
                 {item.label}

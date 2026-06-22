@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { requestLogout } from "../../features/auth/api/authSession";
+import { useAuth } from "../../features/auth/hooks/useAuth";
+import { ACCESS_TOKEN_ROLE_CLAIM } from "../../features/auth/api/jwtClaims";
 
 export type LogoutModalState = "closed" | "confirm" | "error";
 
 export function useMenuAction() {
+  const { authStatus, claims, logout, user } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [logoutModalState, setLogoutModalState] = useState<LogoutModalState>("closed");
   const [notReadyOpen, setNotReadyOpen] = useState(false);
@@ -19,7 +21,7 @@ export function useMenuAction() {
 
   const handleLogoutConfirm = async () => {
     try {
-      await requestLogout();
+      await logout();
       closeLogoutModal();
     } catch {
       setLogoutModalState("error");
@@ -31,6 +33,10 @@ export function useMenuAction() {
     handleLogoutConfirm,
     handleLogoutMenuClick,
     handleMenuToggle,
+    isAdmin: ["ADMIN", "ROLE_ADMIN"].includes(
+      String(claims[ACCESS_TOKEN_ROLE_CLAIM] ?? claims.role ?? user?.role ?? ""),
+    ),
+    isLoggedIn: authStatus === "authenticated",
     isMenuOpen,
     logoutModalState,
     logoutModalTitle: "로그 아웃",

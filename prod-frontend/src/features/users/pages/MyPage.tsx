@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import SiteLayout from "../../../components/SiteLayout";
+import { useAuth } from "../../auth/hooks/useAuth";
 import { getMyPage } from "../api/getMyPage";
 import { softDeleteMyUser } from "../api/softDeleteMyUser";
 import MyPageProfileHeader from "../components/MyPageProfileHeader";
@@ -15,6 +16,7 @@ import type { MyPageResponse } from "../types";
 
 export default function MyPage() {
   const navigate = useNavigate();
+  const { authorize } = useAuth();
   const [myPage, setMyPage] = useState<MyPageResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isUsingMockData, setIsUsingMockData] = useState(true);
@@ -24,7 +26,7 @@ export default function MyPage() {
   const [withdrawMessage, setWithdrawMessage] = useState("");
 
   useEffect(() => {
-    void getMyPage()
+    void authorize(getMyPage)
       .then((response) => {
         if (!response.name?.trim()) {
           navigate("/mypage/profile/edit", { replace: true });
@@ -36,7 +38,7 @@ export default function MyPage() {
       })
       .catch(() => setIsUsingMockData(true))
       .finally(() => setIsLoading(false));
-  }, [navigate]);
+  }, [authorize, navigate]);
 
   const myInfo = myPage ?? mockMyInfo;
   const summaryValues = myPage
@@ -54,7 +56,7 @@ export default function MyPage() {
     setWithdrawMessage("");
 
     try {
-      await softDeleteMyUser();
+      await authorize(softDeleteMyUser);
       navigate("/login");
     } catch {
       setWithdrawMessage("회원 탈퇴 요청에 실패했습니다. 잠시 후 다시 시도해 주세요.");

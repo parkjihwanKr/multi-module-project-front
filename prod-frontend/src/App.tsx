@@ -3,6 +3,7 @@ import AdminBlockedPage from "./features/admin/pages/AdminBlockedPage";
 import CartPage from "./features/cart/pages/CartPage";
 import LoginPage from "./features/auth/pages/LoginPage";
 import AuthenticatedRoute from "./features/auth/components/AuthenticatedRoute";
+import AuthProvider from "./features/auth/components/AuthProvider";
 import MainPage from "./features/home/pages/MainPage";
 import CustomMemeEmojiHubPage from "./features/memeemojis/pages/CustomMemeEmojiHubPage";
 import MemeEmojiAnalyticsPage from "./features/memeemojis/pages/MemeEmojiAnalyticsPage";
@@ -49,8 +50,9 @@ import ProfileEditPage from "./features/users/pages/ProfileEditPage";
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
         <Route path="/" element={<MainPage />} />
         <Route path="/admin" element={<AdminBlockedPage />} />
         <Route path="/admin/bug-reports" element={<AdminBlockedPage />} />
@@ -126,7 +128,8 @@ export default function App() {
         <Route path="/custom-emojis/my/:packId" element={<MemeEmojiPackPage />} />
         <Route path="/custom-emojis/my/:packId/refund" element={<MemeEmojiRefundPage />} />
         <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </BrowserRouter>
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }

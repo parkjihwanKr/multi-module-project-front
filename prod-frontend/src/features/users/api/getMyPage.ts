@@ -1,19 +1,21 @@
 import { API_GATEWAY } from "../../auth/api/authConfig";
 import { REQUEST_CREDENTIALS } from "../../auth/constants/authConstants";
 import type { StandardResponse } from "../../auth/types";
+import { HttpError } from "../../auth/api/HttpError";
 import type { MyPageResponse } from "../types";
 
-export async function getMyPage(): Promise<MyPageResponse> {
+export async function getMyPage(accessToken: string): Promise<MyPageResponse> {
   const response = await fetch(new URL("/v1/my-page", API_GATEWAY), {
     method: "GET",
     credentials: REQUEST_CREDENTIALS.INCLUDE,
     headers: {
       Accept: "application/json",
+      Authorization: `Bearer ${accessToken}`,
     },
   });
 
   if (!response.ok) {
-    throw new Error(`Get my page failed: ${response.status} ${response.statusText}`);
+    throw new HttpError(`Get my page failed: ${response.status} ${response.statusText}`, response.status);
   }
 
   const payload = (await response.json()) as StandardResponse<MyPageResponse>;

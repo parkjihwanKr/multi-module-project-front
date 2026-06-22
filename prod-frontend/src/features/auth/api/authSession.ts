@@ -1,7 +1,6 @@
 import {
   AUTH_LOGIN_URL,
   AUTH_LOGOUT_URL,
-  AUTH_MY_INFO_URL,
   AUTH_REFRESH_URL,
   guestSession,
 } from "./authConfig";
@@ -9,16 +8,13 @@ import { AUTH_PROVIDER, HTTP_METHOD, REQUEST_CREDENTIALS } from "../constants/au
 import type {
   AuthProvider,
   AuthSession,
-  AuthUserResponse,
   RefreshResponse,
   StandardResponse,
 } from "../types";
 export type { AuthProvider, AuthSession } from "../types";
 export { guestSession } from "./authConfig";
 
-export type AuthSessionRequestOptions = {
-  includeMyInfo?: boolean;
-};
+let authSessionRequest: Promise<AuthSession> | null = null;
 
 export function getLoginRedirectUrl(provider: AuthProvider = AUTH_PROVIDER.KAKAO): string {
   const url = new URL(AUTH_LOGIN_URL);
@@ -43,13 +39,22 @@ export async function checkLoginStatus(): Promise<boolean> {
   return session.isLoggedIn;
 }
 
-export async function requestAuthSession(
-  { includeMyInfo = false }: AuthSessionRequestOptions = {},
-): Promise<AuthSession> {
+export function requestAuthSession(): Promise<AuthSession> {
+  if (authSessionRequest) {
+    return authSessionRequest;
+  }
+
+  authSessionRequest = loadAuthSession().finally(() => {
+    authSessionRequest = null;
+  });
+
+  return authSessionRequest;
+}
+
+async function loadAuthSession(): Promise<AuthSession> {
   try {
     const refreshResponse = await requestRefreshSession();
-    const userResponse = includeMyInfo ? await requestMyInfo() : undefined;
-    return toAuthSession(refreshResponse, userResponse);
+    return toAuthSession(refreshResponse);
   } catch {
     return guestSession;
   }
@@ -83,26 +88,11 @@ async function requestRefreshSession(): Promise<RefreshResponse> {
   return data;
 }
 
-export async function requestMyInfo(): Promise<AuthUserResponse> {
-  const payload = await requestJson<StandardResponse<AuthUserResponse>>(AUTH_MY_INFO_URL, {
-    method: HTTP_METHOD.GET,
-    credentials: REQUEST_CREDENTIALS.INCLUDE,
-  });
-
-  const data = unwrapStandardResponse(payload);
-
-  if (!data) {
-    throw new Error("Get my info failed: invalid response");
-  }
-
-  return data;
-}
-
-function toAuthSession(refresh: RefreshResponse, user?: AuthUserResponse): AuthSession {
+function toAuthSession(refresh: RefreshResponse): AuthSession {
   return {
-    isLoggedIn: Boolean(refresh.sessionId),
-    nickname: user?.nickname ?? guestSession.nickname,
-    username: user?.nickname || user?.name || user?.email || guestSession.username,
+    isLoggedIn: Boolean(refresh.sessionId && refresh.accessToken),
+    nickname: guestSession.nickname,
+    username: guestSession.username,
     sessionId: refresh.sessionId,
     accessToken: refresh.accessToken,
   };

@@ -2,29 +2,31 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   type AuthProvider,
-  guestSession,
   requestLogin,
-  requestLogout,
 } from "../../features/auth/api/authSession";
+import { useAuth } from "../../features/auth/hooks/useAuth";
 import { getMyInfo } from "../../features/users/api/getMyInfo";
 
 export function useUserAction() {
   const navigate = useNavigate();
+  const { authStatus, authorize, logout, setUser, username } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(guestSession.isLoggedIn);
-  const [isCheckingSession, setIsCheckingSession] = useState(false);
+  const [isLoadingUser, setIsLoadingUser] = useState(false);
   const [showLoginAction, setShowLoginAction] = useState(false);
-  const [username, setUsername] = useState(guestSession.username);
   const [errorMessage, setErrorMessage] = useState("");
 
   const handleOpen = async () => {
     setIsOpen(true);
-    setIsCheckingSession(true);
     setShowLoginAction(false);
     setErrorMessage("");
 
+    if (authStatus !== "authenticated") {
+      return;
+    }
+
+    setIsLoadingUser(true);
     try {
-      const myInfo = await getMyInfo();
+      const myInfo = await authorize(getMyInfo);
 
       if (!myInfo.name?.trim()) {
         setIsOpen(false);
@@ -32,14 +34,11 @@ export function useUserAction() {
         return;
       }
 
-      setIsLoggedIn(true);
-      setUsername(myInfo.nickname?.trim() || myInfo.name);
+      setUser(myInfo);
     } catch {
-      setIsLoggedIn(false);
-      setUsername(guestSession.username);
       setErrorMessage("회원 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
     } finally {
-      setIsCheckingSession(false);
+      setIsLoadingUser(false);
     }
   };
 
@@ -47,9 +46,7 @@ export function useUserAction() {
     setErrorMessage("");
 
     try {
-      const session = await requestLogout();
-      setIsLoggedIn(session.isLoggedIn);
-      setUsername(guestSession.username);
+      await logout();
       setShowLoginAction(false);
     } catch {
       setErrorMessage("로그아웃에 실패했습니다. 잠시 후 다시 시도해 주세요.");
@@ -69,8 +66,8 @@ export function useUserAction() {
     handleLogout,
     handleOpen,
     handleProviderLogin,
-    isCheckingSession,
-    isLoggedIn,
+    isCheckingSession: authStatus === "checking" || isLoadingUser,
+    isLoggedIn: authStatus === "authenticated",
     isOpen,
     setIsOpen,
     setShowLoginAction,
