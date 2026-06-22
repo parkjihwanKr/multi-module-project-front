@@ -16,6 +16,10 @@ import type {
 export type { AuthProvider, AuthSession } from "../types";
 export { guestSession } from "./authConfig";
 
+export type AuthSessionRequestOptions = {
+  includeMyInfo?: boolean;
+};
+
 export function getLoginRedirectUrl(provider: AuthProvider = AUTH_PROVIDER.KAKAO): string {
   const url = new URL(AUTH_LOGIN_URL);
   url.searchParams.set("provider", provider);
@@ -39,10 +43,12 @@ export async function checkLoginStatus(): Promise<boolean> {
   return session.isLoggedIn;
 }
 
-export async function requestAuthSession(): Promise<AuthSession> {
+export async function requestAuthSession(
+  { includeMyInfo = false }: AuthSessionRequestOptions = {},
+): Promise<AuthSession> {
   try {
     const refreshResponse = await requestRefreshSession();
-    const userResponse = await requestMyInfo();
+    const userResponse = includeMyInfo ? await requestMyInfo() : undefined;
     return toAuthSession(refreshResponse, userResponse);
   } catch {
     return guestSession;
@@ -77,7 +83,7 @@ async function requestRefreshSession(): Promise<RefreshResponse> {
   return data;
 }
 
-async function requestMyInfo(): Promise<AuthUserResponse> {
+export async function requestMyInfo(): Promise<AuthUserResponse> {
   const payload = await requestJson<StandardResponse<AuthUserResponse>>(AUTH_MY_INFO_URL, {
     method: HTTP_METHOD.GET,
     credentials: REQUEST_CREDENTIALS.INCLUDE,
@@ -92,11 +98,11 @@ async function requestMyInfo(): Promise<AuthUserResponse> {
   return data;
 }
 
-function toAuthSession(refresh: RefreshResponse, user: AuthUserResponse): AuthSession {
+function toAuthSession(refresh: RefreshResponse, user?: AuthUserResponse): AuthSession {
   return {
     isLoggedIn: Boolean(refresh.sessionId),
-    nickname: user.nickname,
-    username: user.nickname || user.name || user.email,
+    nickname: user?.nickname ?? guestSession.nickname,
+    username: user?.nickname || user?.name || user?.email || guestSession.username,
     sessionId: refresh.sessionId,
   };
 }
