@@ -3,13 +3,13 @@ import { REQUEST_CREDENTIALS } from "../../auth/constants/authConstants";
 import type { StandardResponse } from "../../auth/types";
 import type { MyInfo } from "../types";
 
-export async function getMyInfo(accessToken: string): Promise<MyInfo> {
+export async function getMyInfo(accessToken?: string): Promise<MyInfo> {
   const response = await fetch(new URL("/v1/users/me", API_GATEWAY), {
     method: "GET",
     credentials: REQUEST_CREDENTIALS.INCLUDE,
     headers: {
       Accept: "application/json",
-      Authorization: `Bearer ${accessToken}`,
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
     },
   });
 

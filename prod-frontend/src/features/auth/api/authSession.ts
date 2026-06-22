@@ -104,6 +104,7 @@ function toAuthSession(refresh: RefreshResponse, user?: AuthUserResponse): AuthS
     nickname: user?.nickname ?? guestSession.nickname,
     username: user?.nickname || user?.name || user?.email || guestSession.username,
     sessionId: refresh.sessionId,
+    accessToken: refresh.accessToken,
   };
 }
 

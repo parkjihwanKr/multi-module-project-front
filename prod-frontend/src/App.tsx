@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import AdminBlockedPage from "./features/admin/pages/AdminBlockedPage";
 import CartPage from "./features/cart/pages/CartPage";
 import LoginPage from "./features/auth/pages/LoginPage";
+import AuthenticatedRoute from "./features/auth/components/AuthenticatedRoute";
 import MainPage from "./features/home/pages/MainPage";
 import CustomMemeEmojiHubPage from "./features/memeemojis/pages/CustomMemeEmojiHubPage";
 import MemeEmojiAnalyticsPage from "./features/memeemojis/pages/MemeEmojiAnalyticsPage";
@@ -69,8 +70,10 @@ export default function App() {
         />
         <Route path="/meme-emojis/new" element={<MemeEmojiCreatePage />} />
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/mypage" element={<MyPage />} />
-        <Route path="/mypage/profile/edit" element={<ProfileEditPage />} />
+        <Route element={<AuthenticatedRoute />}>
+          <Route path="/mypage" element={<MyPage />} />
+          <Route path="/mypage/profile/edit" element={<ProfileEditPage />} />
+        </Route>
         <Route path="/403" element={<ForbiddenPage />} />
         <Route path="/logout" element={<MenuLinkedPage title="로그아웃" description="로그아웃 처리 페이지입니다." />} />
         <Route path="/orders" element={<OrderHubPage />} />

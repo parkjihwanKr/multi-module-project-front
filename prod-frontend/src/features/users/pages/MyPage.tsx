@@ -26,12 +26,17 @@ export default function MyPage() {
   useEffect(() => {
     void getMyInfo()
       .then((response) => {
+        if (!response.name?.trim()) {
+          navigate("/mypage/profile/edit", { replace: true });
+          return;
+        }
+
         setMyInfo(response);
         setIsUsingMockData(false);
       })
       .catch(() => setIsUsingMockData(true))
       .finally(() => setIsLoading(false));
-  }, []);
+  }, [navigate]);
 
   const handleWithdraw = async () => {
     setIsWithdrawing(true);

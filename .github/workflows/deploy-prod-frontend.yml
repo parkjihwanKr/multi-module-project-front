@@ -1,6 +1,11 @@
 name: Deploy prod-frontend to S3 + CloudFront (/prod, OAC + HTTPS)
 
 on:
+  pull_request:
+    branches: [ master ]
+    paths:
+      - "prod-frontend/**"
+      - ".github/workflows/deploy-prod-frontend.yml"
   push:
     branches: [ master ]
     paths:
