@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import SiteLayout from "../../../components/SiteLayout";
+import { getMyPage } from "../api/getMyPage";
 import { softDeleteMyUser } from "../api/softDeleteMyUser";
 import MyPageProfileHeader from "../components/MyPageProfileHeader";
 import MyPageRecentOrders from "../components/MyPageRecentOrders";
@@ -9,13 +10,12 @@ import MyPageSellerActivity from "../components/MyPageSellerActivity";
 import MyPageSellerBanner from "../components/MyPageSellerBanner";
 import MyPageSummary from "../components/MyPageSummary";
 import WithdrawUserModal from "../components/WithdrawUserModal";
-import { getMyInfo } from "../api/getMyInfo";
 import { mockMyInfo } from "../constants/mockMyInfo";
-import type { MyInfo } from "../types";
+import type { MyPageResponse } from "../types";
 
 export default function MyPage() {
   const navigate = useNavigate();
-  const [myInfo, setMyInfo] = useState<MyInfo>(mockMyInfo);
+  const [myPage, setMyPage] = useState<MyPageResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isUsingMockData, setIsUsingMockData] = useState(true);
   const [showAllOrders, setShowAllOrders] = useState(false);
@@ -24,19 +24,30 @@ export default function MyPage() {
   const [withdrawMessage, setWithdrawMessage] = useState("");
 
   useEffect(() => {
-    void getMyInfo()
+    void getMyPage()
       .then((response) => {
         if (!response.name?.trim()) {
           navigate("/mypage/profile/edit", { replace: true });
           return;
         }
 
-        setMyInfo(response);
+        setMyPage(response);
         setIsUsingMockData(false);
       })
       .catch(() => setIsUsingMockData(true))
       .finally(() => setIsLoading(false));
   }, [navigate]);
+
+  const myInfo = myPage ?? mockMyInfo;
+  const summaryValues = myPage
+    ? ([
+        myPage.orderSummaryHistorySnapshot.totalCount,
+        myPage.myCartTotalCount,
+        myPage.myProductTotalCount,
+        myPage.myPromotionTotalCount,
+        myPage.myEmojiTotalCount + myPage.myMemeEmojiTotalCount,
+      ] as const)
+    : undefined;
 
   const handleWithdraw = async () => {
     setIsWithdrawing(true);
@@ -63,16 +74,20 @@ export default function MyPage() {
         ) : null}
 
         <MyPageProfileHeader myInfo={myInfo} onWithdrawClick={() => setIsWithdrawModalOpen(true)} />
-        <MyPageSummary />
+        <MyPageSummary values={summaryValues} />
 
         <div className="my-page-dashboard">
           <div className="my-page-main-column">
-            <MyPageRecentOrders showAllOrders={showAllOrders} onToggleShowAll={() => setShowAllOrders((current) => !current)} />
+            <MyPageRecentOrders
+              histories={myPage?.orderSummaryHistorySnapshot.histories}
+              showAllOrders={showAllOrders}
+              onToggleShowAll={() => setShowAllOrders((current) => !current)}
+            />
             <MyPageSellerBanner />
           </div>
 
           <aside className="my-page-side-column">
-            <MyPageSellerActivity />
+            <MyPageSellerActivity productCount={myPage?.myProductTotalCount} />
             <MyPageSecurityPanel />
           </aside>
         </div>

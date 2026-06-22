@@ -11,21 +11,12 @@ export default function MenuAction() {
     handleLogoutConfirm,
     handleLogoutMenuClick,
     handleMenuToggle,
-    isAdmin,
-    isLoggedIn,
     isMenuOpen,
     logoutModalState,
     logoutModalTitle,
     notReadyOpen,
     setNotReadyOpen,
   } = useMenuAction();
-
-  const visibleMenuItems = menuItems.filter((item) => {
-    if (item.path === "/login") return !isLoggedIn;
-    if (item.path === "/logout" || item.path === "/mypage") return isLoggedIn;
-    if (item.path === "/admin") return isLoggedIn && isAdmin;
-    return true;
-  });
 
   return (
     <div className="menu-wrap">
@@ -41,7 +32,7 @@ export default function MenuAction() {
       </button>
       {isMenuOpen ? (
         <nav id="main-menu" className="menu-panel" aria-label="사용자 메뉴">
-          {visibleMenuItems.map((item) =>
+          {menuItems.map((item) =>
             item.path === "/logout" ? (
               <button type="button" key={item.path} onClick={() => void handleLogoutMenuClick()}>
                 {item.label}
@@ -75,7 +66,6 @@ export default function MenuAction() {
             </button>
           </header>
           <div className="header-modal-content">
-            {logoutModalState === "checking" ? <span>로그인 상태를 확인하고 있습니다.</span> : null}
             {logoutModalState === "confirm" ? (
               <>
                 <span>로그아웃하시겠습니까?</span>
@@ -88,9 +78,6 @@ export default function MenuAction() {
                   </button>
                 </div>
               </>
-            ) : null}
-            {logoutModalState === "notLoggedIn" ? (
-              <span className="modal-center-message">현재 로그인하지 않은 상태입니다.</span>
             ) : null}
             {logoutModalState === "error" ? (
               <p className="header-modal-error">로그아웃에 실패했습니다. 잠시 후 다시 시도해 주세요.</p>

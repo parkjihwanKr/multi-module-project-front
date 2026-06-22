@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import {
   type AuthProvider,
   guestSession,
-  requestAuthSession,
   requestLogin,
   requestLogout,
 } from "../../features/auth/api/authSession";
@@ -24,17 +23,8 @@ export function useUserAction() {
     setShowLoginAction(false);
     setErrorMessage("");
 
-    const session = await requestAuthSession();
-    setIsLoggedIn(session.isLoggedIn);
-
-    if (!session.isLoggedIn) {
-      setUsername(guestSession.username);
-      setIsCheckingSession(false);
-      return;
-    }
-
     try {
-      const myInfo = await getMyInfo(session.accessToken);
+      const myInfo = await getMyInfo();
 
       if (!myInfo.name?.trim()) {
         setIsOpen(false);
@@ -42,8 +32,10 @@ export function useUserAction() {
         return;
       }
 
+      setIsLoggedIn(true);
       setUsername(myInfo.nickname?.trim() || myInfo.name);
     } catch {
+      setIsLoggedIn(false);
       setUsername(guestSession.username);
       setErrorMessage("회원 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
     } finally {
