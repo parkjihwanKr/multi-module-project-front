@@ -4416,21 +4416,8 @@ button.hub-card {
   gap: 14px;
   width: min(420px, calc(100vw - 40px));
   padding: 34px 32px 30px;
+  justify-items: center;
   text-align: center;
-}
-
-.my-page-withdraw-badge {
-  justify-self: center;
-  display: inline-flex;
-  min-height: 28px;
-  align-items: center;
-  padding: 0 12px;
-  border-radius: 999px;
-  color: #9f2735;
-  background: #fff0f2;
-  border: 1px solid #f2c8cf;
-  font-size: 12px;
-  font-weight: 900;
 }
 
 .my-page-withdraw-modal h2 {
@@ -4447,6 +4434,10 @@ button.hub-card {
 }
 
 .my-page-withdraw-modal .modal-action-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: min(100%, 280px);
   margin-top: 6px;
 }
 
@@ -7725,7 +7716,9 @@ button.hub-card {
   z-index: 2147483647;
   display: grid;
   gap: 6px;
-  min-width: 300px;
+  width: min(300px, calc(100vw - 32px));
+  min-width: 0;
+  box-sizing: border-box;
   padding: 10px;
   background: #fffaf5;
   border: 1px solid #e3cbb4;
@@ -7764,6 +7757,7 @@ button.hub-card {
 .commerce-action-dropdown .comment-reaction-picker > button span {
   min-width: 0;
   line-height: 1;
+  overflow-wrap: anywhere;
 }
 
 .commerce-action-dropdown > button:hover,
@@ -7784,7 +7778,8 @@ button.hub-card {
 .commerce-action-dropdown .comment-reaction-dropdown {
   right: 0;
   z-index: 10002;
-  width: 380px;
+  width: min(380px, calc(100vw - 48px));
+  max-width: calc(100vw - 48px);
 }
 
 .commerce-action-dropdown .comment-reaction-dropdown ul {

@@ -9,7 +9,7 @@ type ConfirmActionButtonsProps = {
 export default function ConfirmActionButtons({
   onCancel,
   onConfirm,
-  cancelLabel = "아니요",
+  cancelLabel = "아니오",
   confirmDisabled = false,
   confirmLabel = "예",
 }: ConfirmActionButtonsProps) {
