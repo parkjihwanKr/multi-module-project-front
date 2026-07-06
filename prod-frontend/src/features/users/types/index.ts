@@ -23,6 +23,11 @@ export type PatchMyInfoResponse = MyInfo & {
   gender: UserGender;
 };
 
+export type CheckNicknameResponse = {
+  nickname: string;
+  available: boolean;
+};
+
 export type MyPageOrderHistory = {
   id: string;
   orderedSub: string;

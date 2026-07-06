@@ -4413,16 +4413,31 @@ button.hub-card {
 
 .my-page-withdraw-modal {
   display: grid;
-  gap: 16px;
+  gap: 14px;
   width: min(420px, calc(100vw - 40px));
-  padding: 34px;
+  padding: 34px 32px 30px;
   text-align: center;
+}
+
+.my-page-withdraw-badge {
+  justify-self: center;
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: #9f2735;
+  background: #fff0f2;
+  border: 1px solid #f2c8cf;
+  font-size: 12px;
+  font-weight: 900;
 }
 
 .my-page-withdraw-modal h2 {
   margin: 0;
   font-family: var(--font-display);
   font-size: 22px;
+  line-height: 1.35;
 }
 
 .my-page-withdraw-modal p {
@@ -4431,11 +4446,29 @@ button.hub-card {
   line-height: 1.6;
 }
 
-.my-page-withdraw-modal > div {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 4px;
+.my-page-withdraw-modal .modal-action-row {
+  margin-top: 6px;
+}
+
+.my-page-withdraw-modal .modal-action-row button:first-child {
+  background: #b84049;
+  border-color: #b84049;
+}
+
+.my-page-withdraw-modal .modal-action-row button:first-child:hover,
+.my-page-withdraw-modal .modal-action-row button:first-child:focus-visible {
+  background: #9f2735;
+  border-color: #9f2735;
+}
+
+.my-page-withdraw-modal .modal-action-row button:disabled {
+  cursor: wait;
+  opacity: 0.62;
+}
+
+.my-page-withdraw-status {
+  color: #9f2735;
+  font-weight: 800;
 }
 
 .my-page-seller-card {
@@ -4671,8 +4704,37 @@ button.hub-card {
   box-shadow: 0 0 0 3px rgb(139 106 79 / 12%);
 }
 
+.profile-edit-nickname {
+  align-content: start;
+}
+
+.profile-edit-nickname-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.profile-edit-nickname-row .commerce-action-button {
+  min-width: 92px;
+  min-height: 44px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.profile-edit-nickname-status {
+  color: #517744;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.45;
+}
+
+.profile-edit-nickname-status.is-error {
+  color: #b84049;
+}
+
 .profile-edit-address,
-.profile-edit-page form button,
+.profile-edit-page form > button,
 .profile-edit-page form p {
   grid-column: 1 / -1;
 }
@@ -5010,7 +5072,7 @@ button.hub-card {
   text-align: center;
 }
 
-.profile-edit-page form button {
+.profile-edit-page form > button {
   min-height: 44px;
   color: #fff;
   background: linear-gradient(135deg, var(--accent), var(--accent-strong));
@@ -5084,6 +5146,14 @@ button.hub-card {
     grid-template-columns: 1fr;
   }
 
+  .profile-edit-nickname-row {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-edit-nickname-row .commerce-action-button {
+    width: 100%;
+  }
+
   .product-discovery-title-row,
   .profile-edit-page > header,
   .checkout-title-row {
@@ -5114,7 +5184,7 @@ button.hub-card {
     display: none;
   }
 
-  .my-page-withdraw-modal > div {
+  .my-page-withdraw-modal .modal-action-row {
     grid-template-columns: 1fr;
   }
 }

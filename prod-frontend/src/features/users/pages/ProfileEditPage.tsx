@@ -1,7 +1,10 @@
 import { type FormEvent, useEffect, useState } from "react";
+import CommerceActionButton from "../../../components/CommerceActionButton";
 import { Link } from "react-router-dom";
 import SiteLayout from "../../../components/SiteLayout";
+import { ACCESS_TOKEN_USER_ID_CLAIM } from "../../auth/api/jwtClaims";
 import { useAuth } from "../../auth/hooks/useAuth";
+import { checkNickname } from "../api/checkNickname";
 import { getMyInfo } from "../api/getMyInfo";
 import { patchMyInfo } from "../api/patchMyInfo";
 import type { MyInfo, PatchMyInfoRequest, UserGender } from "../types";
@@ -10,6 +13,7 @@ type EditableUserGender = Exclude<UserGender, "OTHER">;
 type ProfileForm = Omit<PatchMyInfoRequest, "gender"> &
   Pick<MyInfo, "name" | "email"> & { gender: EditableUserGender | "" };
 type ProfileField = keyof PatchMyInfoRequest;
+type NicknameCheckState = "idle" | "checking" | "available" | "error";
 
 const PROFILE_CLAIM_KEYS: Record<ProfileField, readonly string[]> = {
   gender: ["gender"],
@@ -38,6 +42,8 @@ export default function ProfileEditPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState("");
+  const [nicknameCheckState, setNicknameCheckState] = useState<NicknameCheckState>("idle");
+  const [nicknameCheckMessage, setNicknameCheckMessage] = useState("");
 
   useEffect(() => {
     void authorize(getMyInfo)
@@ -102,6 +108,37 @@ export default function ProfileEditPage() {
 
   const updateField = (field: keyof ProfileForm, value: string) => {
     setForm((current) => ({ ...current, [field]: value }));
+    if (field === "nickname") {
+      setNicknameCheckState("idle");
+      setNicknameCheckMessage("");
+    }
+  };
+
+  const handleCheckNickname = async () => {
+    const nickname = form.nickname.trim();
+    if (!nickname) {
+      setNicknameCheckState("error");
+      setNicknameCheckMessage("닉네임을 입력한 뒤 중복 체크를 진행해 주세요.");
+      return;
+    }
+
+    const userId = claimAsString(claims[ACCESS_TOKEN_USER_ID_CLAIM]) || claimAsString(claims.sub);
+    if (!userId) {
+      setNicknameCheckState("error");
+      setNicknameCheckMessage("사용자 정보를 확인할 수 없습니다. 다시 로그인 후 시도해 주세요.");
+      return;
+    }
+
+    setNicknameCheckState("checking");
+    setNicknameCheckMessage("");
+    try {
+      const response = await authorize((accessToken) => checkNickname(accessToken, userId, nickname));
+      setNicknameCheckState("available");
+      setNicknameCheckMessage(`${response.nickname}은 사용할 수 있는 닉네임입니다.`);
+    } catch {
+      setNicknameCheckState("error");
+      setNicknameCheckMessage("이미 사용 중이거나 확인할 수 없는 닉네임입니다.");
+    }
   };
 
   return (
@@ -118,9 +155,9 @@ export default function ProfileEditPage() {
         <form onSubmit={(event) => void handleSubmit(event)}>
           <label>이름<input value={form.name} name="name" readOnly disabled={isLoading} /></label>
           <label>성별<select className="commerce-select profile-edit-gender-select" value={form.gender} name="gender" onChange={(event) => updateField("gender", event.target.value)} disabled={isLoading}><option value="">선택</option>{EDITABLE_GENDER_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-          <label>닉네임<input value={form.nickname} name="nickname" onChange={(event) => updateField("nickname", event.target.value)} disabled={isLoading} /></label>
-          <label>전화번호<input value={form.phoneNumber} name="phoneNumber" onChange={(event) => updateField("phoneNumber", event.target.value)} disabled={isLoading} /></label>
           <label>이메일<input value={form.email} name="email" type="email" readOnly disabled={isLoading} /></label>
+          <label>전화번호<input value={form.phoneNumber} name="phoneNumber" onChange={(event) => updateField("phoneNumber", event.target.value)} disabled={isLoading} /></label>
+          <label className="profile-edit-nickname">닉네임<div className="profile-edit-nickname-row"><input value={form.nickname} name="nickname" onChange={(event) => updateField("nickname", event.target.value)} disabled={isLoading || nicknameCheckState === "checking"} /><CommerceActionButton className="profile-edit-nickname-check-button" disabled={isLoading || nicknameCheckState === "checking"} onClick={() => void handleCheckNickname()} variant="primary">{nicknameCheckState === "checking" ? "확인 중" : "중복 체크"}</CommerceActionButton></div>{nicknameCheckMessage ? <small className={`profile-edit-nickname-status is-${nicknameCheckState}`} role="status">{nicknameCheckMessage}</small> : null}</label>
           <label className="profile-edit-address">주소<input value={form.address} name="address" onChange={(event) => updateField("address", event.target.value)} disabled={isLoading} /></label>
           <button type="submit" disabled={isLoading || isSubmitting}>{isSubmitting ? "저장 중" : "프로필 저장"}</button>
           {message ? <p role="status">{message}</p> : null}
