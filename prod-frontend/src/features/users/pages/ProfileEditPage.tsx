@@ -1,23 +1,21 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import SiteLayout from "../../../components/SiteLayout";
-import { ACCESS_TOKEN_EMAIL_CLAIM } from "../../auth/api/jwtClaims";
 import { useAuth } from "../../auth/hooks/useAuth";
 import { getMyInfo } from "../api/getMyInfo";
 import { patchMyInfo } from "../api/patchMyInfo";
-import type { PatchMyInfoRequest, UserGender } from "../types";
+import type { MyInfo, PatchMyInfoRequest, UserGender } from "../types";
 
 type EditableUserGender = Exclude<UserGender, "OTHER">;
-type ProfileForm = Omit<PatchMyInfoRequest, "gender"> & { gender: EditableUserGender | "" };
+type ProfileForm = Omit<PatchMyInfoRequest, "gender"> &
+  Pick<MyInfo, "name" | "email"> & { gender: EditableUserGender | "" };
 type ProfileField = keyof PatchMyInfoRequest;
 
 const PROFILE_CLAIM_KEYS: Record<ProfileField, readonly string[]> = {
-  name: ["name"],
   gender: ["gender"],
   nickname: ["nickname"],
   phoneNumber: ["phone_number"],
   address: ["address"],
-  email: [ACCESS_TOKEN_EMAIL_CLAIM, "email"],
 };
 
 const EMPTY_FORM: ProfileForm = {
@@ -47,9 +45,9 @@ export default function ProfileEditPage() {
         setForm({
           name: myInfo.name,
           gender: toEditableGender((profileClaimValue(claims, "gender") as UserGender) || myInfo.gender),
-          nickname: profileClaimValue(claims, "nickname") || myInfo.nickname,
-          phoneNumber: profileClaimValue(claims, "phoneNumber") || myInfo.phoneNumber,
-          address: profileClaimValue(claims, "address") || myInfo.address,
+          nickname: myInfo.nickname,
+          phoneNumber: myInfo.phoneNumber,
+          address: myInfo.address,
           email: myInfo.email,
         });
       })
@@ -61,18 +59,23 @@ export default function ProfileEditPage() {
     event.preventDefault();
     setMessage("");
 
-    if (!form.gender || Object.values(form).some((value) => !value.trim())) {
+    if (!form.gender || [form.nickname, form.phoneNumber, form.address].some((value) => !value.trim())) {
       setMessage("모든 프로필 정보를 입력해 주세요.");
       return;
     }
-    if ([form.name, form.phoneNumber, form.address, form.email].some((value) => value.includes("*"))) {
+    if ([form.phoneNumber, form.address].some((value) => value.includes("*"))) {
       setMessage("마스킹된 값은 저장할 수 없습니다. 해당 정보를 전체 값으로 다시 입력해 주세요.");
       return;
     }
 
     setIsSubmitting(true);
     try {
-      const request: PatchMyInfoRequest = { ...form, gender: form.gender };
+      const request: PatchMyInfoRequest = {
+        gender: form.gender,
+        nickname: form.nickname,
+        phoneNumber: form.phoneNumber,
+        address: form.address,
+      };
       const changedClaimFields = changedProfileClaimFields(claims, request);
       const response = await authorize((accessToken) => patchMyInfo(accessToken, request));
       setUser(response);
@@ -114,7 +117,7 @@ export default function ProfileEditPage() {
         </header>
         <form onSubmit={(event) => void handleSubmit(event)}>
           <label>이름<input value={form.name} name="name" readOnly disabled={isLoading} /></label>
-          <label>성별<select value={form.gender} name="gender" onChange={(event) => updateField("gender", event.target.value)} disabled={isLoading}><option value="">선택</option>{EDITABLE_GENDER_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+          <label>성별<select className="commerce-select profile-edit-gender-select" value={form.gender} name="gender" onChange={(event) => updateField("gender", event.target.value)} disabled={isLoading}><option value="">선택</option>{EDITABLE_GENDER_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
           <label>닉네임<input value={form.nickname} name="nickname" onChange={(event) => updateField("nickname", event.target.value)} disabled={isLoading} /></label>
           <label>전화번호<input value={form.phoneNumber} name="phoneNumber" onChange={(event) => updateField("phoneNumber", event.target.value)} disabled={isLoading} /></label>
           <label>이메일<input value={form.email} name="email" type="email" readOnly disabled={isLoading} /></label>

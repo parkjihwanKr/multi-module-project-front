@@ -13,12 +13,10 @@ export type MyInfo = {
 };
 
 export type PatchMyInfoRequest = {
-  name: string;
   gender: UserGender;
   nickname: string;
   phoneNumber: string;
   address: string;
-  email: string;
 };
 
 export type PatchMyInfoResponse = MyInfo & {
