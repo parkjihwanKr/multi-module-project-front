@@ -7,7 +7,8 @@ import { getMyInfo } from "../api/getMyInfo";
 import { patchMyInfo } from "../api/patchMyInfo";
 import type { PatchMyInfoRequest, UserGender } from "../types";
 
-type ProfileForm = Omit<PatchMyInfoRequest, "gender"> & { gender: UserGender | "" };
+type EditableUserGender = Exclude<UserGender, "OTHER">;
+type ProfileForm = Omit<PatchMyInfoRequest, "gender"> & { gender: EditableUserGender | "" };
 type ProfileField = keyof PatchMyInfoRequest;
 
 const PROFILE_CLAIM_KEYS: Record<ProfileField, readonly string[]> = {
@@ -28,6 +29,11 @@ const EMPTY_FORM: ProfileForm = {
   email: "",
 };
 
+const EDITABLE_GENDER_OPTIONS: ReadonlyArray<{ value: EditableUserGender; label: string }> = [
+  { value: "MALE", label: "남성" },
+  { value: "FEMALE", label: "여성" },
+];
+
 export default function ProfileEditPage() {
   const { authorize, claims, refreshAccessToken, setUser } = useAuth();
   const [form, setForm] = useState<ProfileForm>(EMPTY_FORM);
@@ -39,12 +45,12 @@ export default function ProfileEditPage() {
     void authorize(getMyInfo)
       .then((myInfo) => {
         setForm({
-          name: profileClaimValue(claims, "name") || myInfo.name,
-          gender: (profileClaimValue(claims, "gender") as UserGender) || myInfo.gender || "",
+          name: myInfo.name,
+          gender: toEditableGender((profileClaimValue(claims, "gender") as UserGender) || myInfo.gender),
           nickname: profileClaimValue(claims, "nickname") || myInfo.nickname,
           phoneNumber: profileClaimValue(claims, "phoneNumber") || myInfo.phoneNumber,
           address: profileClaimValue(claims, "address") || myInfo.address,
-          email: profileClaimValue(claims, "email") || myInfo.email,
+          email: myInfo.email,
         });
       })
       .catch(() => setMessage("회원 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."))
@@ -66,7 +72,7 @@ export default function ProfileEditPage() {
 
     setIsSubmitting(true);
     try {
-      const request = { ...form, gender: form.gender } as PatchMyInfoRequest;
+      const request: PatchMyInfoRequest = { ...form, gender: form.gender };
       const changedClaimFields = changedProfileClaimFields(claims, request);
       const response = await authorize((accessToken) => patchMyInfo(accessToken, request));
       setUser(response);
@@ -107,11 +113,11 @@ export default function ProfileEditPage() {
           <Link to="/mypage">마이페이지로 돌아가기</Link>
         </header>
         <form onSubmit={(event) => void handleSubmit(event)}>
-          <label>이름<input value={form.name} name="name" onChange={(event) => updateField("name", event.target.value)} disabled={isLoading} /></label>
-          <label>성별<select value={form.gender} name="gender" onChange={(event) => updateField("gender", event.target.value)} disabled={isLoading}><option value="">선택</option><option value="MALE">남성</option><option value="FEMALE">여성</option><option value="OTHER">기타</option></select></label>
+          <label>이름<input value={form.name} name="name" readOnly disabled={isLoading} /></label>
+          <label>성별<select value={form.gender} name="gender" onChange={(event) => updateField("gender", event.target.value)} disabled={isLoading}><option value="">선택</option>{EDITABLE_GENDER_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
           <label>닉네임<input value={form.nickname} name="nickname" onChange={(event) => updateField("nickname", event.target.value)} disabled={isLoading} /></label>
           <label>전화번호<input value={form.phoneNumber} name="phoneNumber" onChange={(event) => updateField("phoneNumber", event.target.value)} disabled={isLoading} /></label>
-          <label>이메일<input value={form.email} name="email" type="email" onChange={(event) => updateField("email", event.target.value)} disabled={isLoading} /></label>
+          <label>이메일<input value={form.email} name="email" type="email" readOnly disabled={isLoading} /></label>
           <label className="profile-edit-address">주소<input value={form.address} name="address" onChange={(event) => updateField("address", event.target.value)} disabled={isLoading} /></label>
           <button type="submit" disabled={isLoading || isSubmitting}>{isSubmitting ? "저장 중" : "프로필 저장"}</button>
           {message ? <p role="status">{message}</p> : null}
@@ -119,6 +125,10 @@ export default function ProfileEditPage() {
       </section>
     </SiteLayout>
   );
+}
+
+function toEditableGender(value?: UserGender): EditableUserGender | "" {
+  return value === "MALE" || value === "FEMALE" ? value : "";
 }
 
 function claimAsString(value: unknown): string {
