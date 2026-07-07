@@ -1,9 +1,10 @@
-import { type ChangeEvent, type FormEvent, useMemo, useState } from "react";
+import { type ChangeEvent, type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import SiteLayout from "../../../components/SiteLayout";
 import { useAuth } from "../../auth/hooks/useAuth";
+import { presignUploads, uploadPresignedFile } from "../../files/api/presignUploads";
 import { patchRole } from "../api/patchRole";
-import type { PatchRoleFileMeta, PatchRoleRequest } from "../types";
+import type { PatchRoleRequest } from "../types";
 
 const TARGET_ROLE: PatchRoleRequest["role"] = "SELLER";
 
@@ -14,16 +15,6 @@ export default function SellerApplyPage() {
   const [reason, setReason] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const fileMetas = useMemo<PatchRoleFileMeta[]>(
-    () =>
-      files.map((file) => ({
-        key: file.name,
-        contentType: file.type || "application/octet-stream",
-        size: file.size,
-      })),
-    [files],
-  );
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     setFiles(Array.from(event.currentTarget.files ?? []));
@@ -40,20 +31,42 @@ export default function SellerApplyPage() {
       return;
     }
 
-    if (fileMetas.length === 0) {
+    if (files.length === 0) {
       setMessage("사업자/판매 증빙 파일을 1개 이상 첨부해 주세요.");
       return;
     }
 
     setIsSubmitting(true);
     try {
-      await authorize((accessToken) =>
-        patchRole(accessToken, {
+      setMessage("증빙 파일 업로드 URL을 발급받고 있습니다.");
+      await authorize(async (accessToken) => {
+        const presignedItems = await presignUploads(accessToken, {
+          files: files.map((file) => ({
+            filename: file.name,
+            mimeType: file.type || "application/octet-stream",
+            size: file.size,
+            type: "role-doc",
+          })),
+        });
+
+        if (presignedItems.length !== files.length) {
+          throw new Error("Presign upload failed: file count mismatch");
+        }
+
+        setMessage("증빙 파일을 S3에 업로드하고 있습니다.");
+        await Promise.all(files.map((file, index) => uploadPresignedFile(file, presignedItems[index])));
+
+        setMessage("판매자 권한 변경을 요청하고 있습니다.");
+        return patchRole(accessToken, {
           role: TARGET_ROLE,
           message: trimmedReason,
-          fileMetas,
-        }),
-      );
+          fileMetas: presignedItems.map((item, index) => ({
+            key: item.key,
+            contentType: files[index].type || "application/octet-stream",
+            size: files[index].size,
+          })),
+        });
+      });
       try {
         await refreshAccessToken();
       } catch {
