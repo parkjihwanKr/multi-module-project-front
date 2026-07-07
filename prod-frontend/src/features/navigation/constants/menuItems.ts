@@ -3,6 +3,7 @@ export const menuItems = [
   { label: "마이페이지", path: "/mypage" },
   { label: "관리자", path: "/admin" },
   { label: "로그아웃", path: "/logout" },
+  { label: "판매자 신청", path: "/mypage/seller/apply" },
   { label: "상품", path: "/products" },
   { label: "주문", path: "/orders" },
   { label: "프로모션", path: "/promotions" },

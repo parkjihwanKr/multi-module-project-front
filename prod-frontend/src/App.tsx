@@ -47,6 +47,7 @@ import PromotionRefundPage from "./features/promotions/pages/PromotionRefundPage
 import PromotionResultsPage from "./features/promotions/pages/PromotionResultsPage";
 import MyPage from "./features/users/pages/MyPage";
 import ProfileEditPage from "./features/users/pages/ProfileEditPage";
+import SellerApplyPage from "./features/users/pages/SellerApplyPage";
 
 export default function App() {
   return (
@@ -75,6 +76,7 @@ export default function App() {
         <Route element={<AuthenticatedRoute />}>
           <Route path="/mypage" element={<MyPage />} />
           <Route path="/mypage/profile/edit" element={<ProfileEditPage />} />
+          <Route path="/mypage/seller/apply" element={<SellerApplyPage />} />
         </Route>
         <Route path="/403" element={<ForbiddenPage />} />
         <Route path="/logout" element={<MenuLinkedPage title="로그아웃" description="로그아웃 처리 페이지입니다." />} />

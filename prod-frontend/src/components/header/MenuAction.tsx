@@ -14,6 +14,7 @@ export default function MenuAction() {
     isAdmin,
     isLoggedIn,
     isMenuOpen,
+    isUserRole,
     logoutModalState,
     logoutModalTitle,
     notReadyOpen,
@@ -24,6 +25,7 @@ export default function MenuAction() {
     if (item.path === "/login") return !isLoggedIn;
     if (item.path === "/logout" || item.path === "/mypage") return isLoggedIn;
     if (item.path === "/admin") return isLoggedIn && isAdmin;
+    if (item.path === "/mypage/seller/apply") return isLoggedIn && isUserRole;
     return true;
   });
 

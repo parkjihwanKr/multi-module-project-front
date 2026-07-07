@@ -1,0 +1,123 @@
+import { type ChangeEvent, type FormEvent, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import SiteLayout from "../../../components/SiteLayout";
+import { useAuth } from "../../auth/hooks/useAuth";
+import { patchRole } from "../api/patchRole";
+import type { PatchRoleFileMeta, PatchRoleRequest } from "../types";
+
+const TARGET_ROLE: PatchRoleRequest["role"] = "SELLER";
+
+export default function SellerApplyPage() {
+  const { authorize, refreshAccessToken } = useAuth();
+  const navigate = useNavigate();
+  const [message, setMessage] = useState("");
+  const [reason, setReason] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const fileMetas = useMemo<PatchRoleFileMeta[]>(
+    () =>
+      files.map((file) => ({
+        key: file.name,
+        contentType: file.type || "application/octet-stream",
+        size: file.size,
+      })),
+    [files],
+  );
+
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setFiles(Array.from(event.currentTarget.files ?? []));
+    setMessage("");
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const trimmedReason = reason.trim();
+    setMessage("");
+
+    if (!trimmedReason) {
+      setMessage("판매자 신청 사유를 입력해 주세요.");
+      return;
+    }
+
+    if (fileMetas.length === 0) {
+      setMessage("사업자/판매 증빙 파일을 1개 이상 첨부해 주세요.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await authorize((accessToken) =>
+        patchRole(accessToken, {
+          role: TARGET_ROLE,
+          message: trimmedReason,
+          fileMetas,
+        }),
+      );
+      try {
+        await refreshAccessToken();
+      } catch {
+        // 역할 claim 동기화가 지연될 수 있으므로 신청 성공 자체는 유지합니다.
+      }
+      setMessage("판매자 신청을 접수했습니다. 검토가 완료되면 권한이 반영됩니다.");
+      window.setTimeout(() => navigate("/mypage"), 700);
+    } catch {
+      setMessage("판매자 신청에 실패했습니다. 입력값과 첨부 파일을 확인한 뒤 다시 시도해 주세요.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <SiteLayout>
+      <section className="profile-edit-page seller-apply-page" aria-labelledby="seller-apply-title">
+        <header>
+          <div>
+            <span>SELLER ACCOUNT</span>
+            <h1 id="seller-apply-title">판매자 신청</h1>
+            <p>상품을 등록하고 판매할 수 있도록 판매자 권한을 신청합니다.</p>
+          </div>
+          <Link to="/mypage/profile/edit">프로필 수정으로 돌아가기</Link>
+        </header>
+
+        <form onSubmit={(event) => void handleSubmit(event)}>
+          <label className="seller-apply-message">
+            신청 사유
+            <textarea
+              value={reason}
+              onChange={(event) => {
+                setReason(event.target.value);
+                setMessage("");
+              }}
+              placeholder="판매하려는 상품 유형, 운영 계획, 확인이 필요한 내용을 입력해 주세요."
+              disabled={isSubmitting}
+              rows={7}
+            />
+          </label>
+
+          <label className="seller-apply-files">
+            판매 증빙 파일
+            <span className="seller-apply-upload-box">
+              <strong>{files.length ? `${files.length}개 파일 선택됨` : "파일 업로드"}</strong>
+              <small>
+                {files.length ? files.map((file) => file.name).join(", ") : "사업자등록증, 판매 인증 자료 등을 첨부해 주세요."}
+              </small>
+              <input
+                multiple
+                accept="image/*,.pdf"
+                type="file"
+                onChange={handleFileChange}
+                disabled={isSubmitting}
+              />
+            </span>
+          </label>
+
+          <button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "신청 중" : "판매자 신청"}
+          </button>
+          {message ? <p role="status">{message}</p> : null}
+        </form>
+      </section>
+    </SiteLayout>
+  );
+}

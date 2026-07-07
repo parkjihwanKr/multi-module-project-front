@@ -23,6 +23,24 @@ export type PatchMyInfoResponse = MyInfo & {
   gender: UserGender;
 };
 
+export type PatchRoleFileMeta = {
+  key: string;
+  contentType: string;
+  size: number;
+};
+
+export type PatchRoleRequest = {
+  role: UserRole;
+  message: string;
+  fileMetas: PatchRoleFileMeta[];
+};
+
+export type PatchRoleResponse = {
+  sub?: string;
+  role?: UserRole;
+  message?: string;
+};
+
 export type CheckNicknameResponse = {
   nickname: string;
   available: boolean;
