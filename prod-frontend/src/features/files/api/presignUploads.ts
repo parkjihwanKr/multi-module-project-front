@@ -3,6 +3,8 @@ import { HttpError } from "../../auth/api/HttpError";
 import { REQUEST_CREDENTIALS } from "../../auth/constants/authConstants";
 import type { StandardResponse } from "../../auth/types";
 
+const UPLOADS_API_GATEWAY = `${API_GATEWAY}/uploads`;
+
 export type PresignUploadFileType = "role-doc" | "product-image" | "product-cert" | "meme-image";
 
 export type PresignUploadFileRequest = {
@@ -31,7 +33,7 @@ export async function presignUploads(
   accessToken: string,
   request: PresignUploadsRequest,
 ): Promise<PresignUploadItem[]> {
-  const response = await fetch(new URL("/uploads/presign", API_GATEWAY), {
+  const response = await fetch(new URL("presign", `${UPLOADS_API_GATEWAY}/`), {
     method: "POST",
     credentials: REQUEST_CREDENTIALS.INCLUDE,
     headers: {

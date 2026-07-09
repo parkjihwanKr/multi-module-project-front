@@ -2,7 +2,7 @@ import { type ChangeEvent, type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import SiteLayout from "../../../components/SiteLayout";
 import { useAuth } from "../../auth/hooks/useAuth";
-import { presignUploads, uploadPresignedFile } from "../../files/api/presignUploads";
+import { type PresignUploadItem, presignUploads, uploadPresignedFile } from "../../files/api/presignUploads";
 import { patchRole } from "../api/patchRole";
 import type { PatchRoleRequest } from "../types";
 
@@ -40,21 +40,14 @@ export default function SellerApplyPage() {
     try {
       setMessage("증빙 파일 업로드 URL을 발급받고 있습니다.");
       await authorize(async (accessToken) => {
-        const presignedItems = await presignUploads(accessToken, {
-          files: files.map((file) => ({
-            filename: file.name,
-            mimeType: file.type || "application/octet-stream",
-            size: file.size,
-            type: "role-doc",
-          })),
-        });
+        const presignedItems = await presignRoleDocs(accessToken, files);
 
         if (presignedItems.length !== files.length) {
           throw new Error("Presign upload failed: file count mismatch");
         }
 
         setMessage("증빙 파일을 S3에 업로드하고 있습니다.");
-        await Promise.all(files.map((file, index) => uploadPresignedFile(file, presignedItems[index])));
+        await uploadRoleDocs(files, presignedItems);
 
         setMessage("판매자 권한 변경을 요청하고 있습니다.");
         return patchRole(accessToken, {
@@ -133,4 +126,19 @@ export default function SellerApplyPage() {
       </section>
     </SiteLayout>
   );
+}
+
+function presignRoleDocs(accessToken: string, files: File[]): Promise<PresignUploadItem[]> {
+  return presignUploads(accessToken, {
+    files: files.map((file) => ({
+      filename: file.name,
+      mimeType: file.type || "application/octet-stream",
+      size: file.size,
+      type: "role-doc",
+    })),
+  });
+}
+
+function uploadRoleDocs(files: File[], presignedItems: PresignUploadItem[]): Promise<void[]> {
+  return Promise.all(files.map((file, index) => uploadPresignedFile(file, presignedItems[index])));
 }
