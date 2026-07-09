@@ -1,8 +1,12 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import productBoxIcon from "../../../asset/icon/products/product-box.svg";
 import FormSection from "../../../components/FormSection";
 import SiteLayout from "../../../components/SiteLayout";
+import { useAuth } from "../../auth/hooks/useAuth";
+import { ACCESS_TOKEN_ROLE_CLAIM } from "../../auth/api/jwtClaims";
+import { checkProductNameAvailability } from "../api/checkProductNameAvailability";
+import { createProductDraft, type CreateProductDraftRequest } from "../api/createProductDraft";
 import {
   categoryLabels,
   categoryOptions,
@@ -54,23 +58,87 @@ const initialForm: DraftForm = {
 };
 
 export default function ProductDraftCreatePage() {
+  const location = useLocation();
+  const { authStatus, authorize, claims, user } = useAuth();
   const [form, setForm] = useState<DraftForm>(initialForm);
   const [message, setMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [nameCheckState, setNameCheckState] = useState<"idle" | "checking" | "available" | "error">("idle");
+  const [nameCheckMessage, setNameCheckMessage] = useState("");
 
   const imageList = useMemo(() => splitCsv(form.imageKeys), [form.imageKeys]);
   const certList = useMemo(() => splitCsv(form.certificateKeys), [form.certificateKeys]);
   const previewName = form.name.trim() || "상품명을 입력해 주세요";
   const previewDescription = form.description.trim() || "상품 설명을 입력하면 미리보기에 반영됩니다.";
   const previewPrice = Number(form.price.replaceAll(",", "")) || 0;
+  const role = String(user?.role ?? claims[ACCESS_TOKEN_ROLE_CLAIM] ?? claims.role ?? "").replace(/^ROLE_/, "");
+  const isSeller = role === "SELLER";
 
   const updateForm = <K extends keyof DraftForm>(key: K, value: DraftForm[K]) => {
     setForm((current) => ({ ...current, [key]: value }));
+    if (key === "name") {
+      setNameCheckState("idle");
+      setNameCheckMessage("");
+    }
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setMessage("상품 초안이 저장되었습니다. 나의 상품에서 계속 수정할 수 있습니다.");
+  const handleCheckProductName = async () => {
+    const productName = form.name.trim();
+
+    if (!productName) {
+      setNameCheckState("error");
+      setNameCheckMessage("상품명을 입력한 뒤 중복 체크를 진행해 주세요.");
+      return;
+    }
+
+    setNameCheckState("checking");
+    setNameCheckMessage("");
+
+    try {
+      const response = await authorize((accessToken) => checkProductNameAvailability(accessToken, productName));
+      setNameCheckState("available");
+      setNameCheckMessage(response.message || "해당 상품명을 사용할 수 있습니다.");
+    } catch {
+      setNameCheckState("error");
+      setNameCheckMessage("이미 사용 중이거나 확인할 수 없는 상품명입니다.");
+    }
   };
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (isSubmitting) {
+      return;
+    }
+
+    if (nameCheckState !== "available") {
+      setNameCheckState("error");
+      setNameCheckMessage("상품명 중복 체크를 먼저 완료해 주세요.");
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      const request = toCreateProductDraftRequest(form, imageList, certList);
+      const response = await authorize((accessToken) => createProductDraft(accessToken, request));
+      setMessage(response.message || "상품 초안이 저장되었습니다. 나의 상품에서 계속 수정할 수 있습니다.");
+    } catch {
+      setMessage("상품 초안 저장에 실패했습니다. 입력값과 로그인 상태를 확인해 주세요.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (authStatus === "checking") {
+    return <p role="status">로그인 상태를 확인하고 있습니다.</p>;
+  }
+
+  if (authStatus === "guest") {
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  }
+
+  if (!isSeller) {
+    return <Navigate to="/403" replace />;
+  }
 
   return (
     <SiteLayout>
@@ -92,15 +160,31 @@ export default function ProductDraftCreatePage() {
                   상품명 <b>*</b>
                 </span>
                 <div className="promotion-create-input-count">
-                  <input
-                    required
-                    maxLength={80}
-                    placeholder="상품명을 입력하세요"
-                    value={form.name}
-                    onChange={(event) => updateForm("name", event.target.value)}
-                  />
-                  <small>{form.name.length} / 80</small>
+                  <div className="product-name-check-row">
+                    <input
+                      required
+                      maxLength={30}
+                      placeholder="상품명을 입력하세요"
+                      value={form.name}
+                      onChange={(event) => updateForm("name", event.target.value)}
+                      disabled={nameCheckState === "checking" || isSubmitting}
+                    />
+                    <button
+                      className="product-name-check-button"
+                      type="button"
+                      disabled={nameCheckState === "checking" || isSubmitting}
+                      onClick={() => void handleCheckProductName()}
+                    >
+                      {nameCheckState === "checking" ? "확인 중" : "중복 체크"}
+                    </button>
+                  </div>
+                  <small>{form.name.length} / 30</small>
                 </div>
+                {nameCheckMessage ? (
+                  <small className={`product-name-check-status is-${nameCheckState}`} role="status">
+                    {nameCheckMessage}
+                  </small>
+                ) : null}
               </label>
               <label className="promotion-create-field">
                 <span>상품 설명</span>
@@ -232,8 +316,8 @@ export default function ProductDraftCreatePage() {
               </div>
               <p className="promotion-create-notice">초안은 저장 후 나의 상품에서 이어서 수정할 수 있습니다.</p>
             </section>
-            <button type="submit" className="promotion-create-submit">
-              초안 저장
+            <button type="submit" className="promotion-create-submit" disabled={isSubmitting}>
+              {isSubmitting ? "저장 중" : "초안 저장"}
             </button>
             {message ? (
               <p className="promotion-form-message" role="status">
@@ -250,4 +334,29 @@ export default function ProductDraftCreatePage() {
       </section>
     </SiteLayout>
   );
+}
+
+function toCreateProductDraftRequest(
+  form: DraftForm,
+  imageList: string[],
+  certList: string[],
+): CreateProductDraftRequest {
+  const price = form.price.replaceAll(",", "").trim();
+  const quantity = Number(form.quantity.replaceAll(",", ""));
+
+  return {
+    category: form.category,
+    certificateKeyList: certList,
+    color: form.color,
+    coverImageKey: imageList[0],
+    description: form.description.trim() || undefined,
+    imageKeyList: imageList,
+    isCertificateVisible: form.certVisibility === "PUBLIC",
+    name: form.name.trim() || undefined,
+    price: price || undefined,
+    productTags: form.tags,
+    quantity: Number.isFinite(quantity) && quantity > 0 ? quantity : undefined,
+    searchable: form.searchable === "TRUE",
+    size: form.size,
+  };
 }

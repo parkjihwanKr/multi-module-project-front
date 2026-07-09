@@ -51,9 +51,7 @@ export function useMenuAction() {
     isAdmin: ["ADMIN", "ROLE_ADMIN"].includes(
       String(claims[ACCESS_TOKEN_ROLE_CLAIM] ?? claims.role ?? user?.role ?? ""),
     ),
-    isUserRole: ["USER", "ROLE_USER"].includes(
-      String(claims[ACCESS_TOKEN_ROLE_CLAIM] ?? claims.role ?? user?.role ?? ""),
-    ),
+    isUserRole: ["USER", "ROLE_USER"].includes(String(user?.role ?? "")),
     isLoggedIn: authStatus === "authenticated",
     isMenuOpen,
     logoutModalState,

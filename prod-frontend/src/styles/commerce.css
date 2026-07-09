@@ -4412,35 +4412,37 @@ button.hub-card {
 }
 
 .my-page-withdraw-modal {
-  position: relative;
   display: grid;
-  gap: 14px;
+  gap: 7px;
   width: min(420px, calc(100vw - 40px));
   margin: 0 auto;
-  padding: 34px 32px 30px;
-  place-items: center;
-  text-align: center;
+  padding: 17px 16px 15px;
 }
 
-.my-page-withdraw-modal h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 22px;
-  line-height: 1.35;
+.my-page-withdraw-modal .header-modal-header {
+  margin-bottom: 8px;
 }
 
-.my-page-withdraw-modal p {
-  margin: 0;
-  color: var(--muted);
-  line-height: 1.6;
+.my-page-withdraw-modal .header-modal-content {
+  gap: 8px;
+  padding: 9px;
+}
+
+.my-page-withdraw-modal .header-modal-content strong {
+  font-size: 18px;
+}
+
+.my-page-withdraw-modal .header-modal-content span {
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .my-page-withdraw-modal .modal-action-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
   width: min(100%, 280px);
-  margin-top: 6px;
+  margin: 2px auto 0;
 }
 
 .my-page-withdraw-modal .modal-action-row button:first-child {

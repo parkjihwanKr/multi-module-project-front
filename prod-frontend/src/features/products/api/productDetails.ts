@@ -26,6 +26,8 @@ type ProductDetailsApiResponse = {
   price: number | string;
   status: string | null;
   categories: string | null;
+  color?: string | null;
+  size?: string | null;
   ownerNickname: string | null;
   createdAt: string | null;
   updatedAt?: string | null;
@@ -42,6 +44,7 @@ export type ProductDetail = Pick<ProductSummary, "id" | "title" | "tag" | "image
   detail: string;
   status: string;
   category: string;
+  color: string;
   ownerNickname: string;
   createdAt: string;
   updatedAt: string;
@@ -50,6 +53,7 @@ export type ProductDetail = Pick<ProductSummary, "id" | "title" | "tag" | "image
   coverImageKey: string;
   imageKeys: string[];
   certVisibility: boolean;
+  size: string;
   viewCount: number;
   reviews: ProductReview[];
   seller: ProductSeller;
@@ -108,6 +112,7 @@ function toProductDetail(response: ProductDetailsApiResponse): ProductDetail {
     detail: response.description || "상품 상세 설명이 준비 중입니다.",
     status: response.status ?? "UNKNOWN",
     category,
+    color: response.color ?? "-",
     ownerNickname: response.ownerNickname ?? "MeMeowHub 셀러",
     createdAt: response.createdAt ?? "",
     updatedAt: response.updatedAt ?? response.createdAt ?? "",
@@ -116,6 +121,7 @@ function toProductDetail(response: ProductDetailsApiResponse): ProductDetail {
     coverImageKey,
     imageKeys,
     certVisibility: response.certVisibility,
+    size: response.size ?? "-",
     viewCount: response.viewCount,
     seller: {
       name: response.ownerNickname ?? "MeMeowHub 셀러",
@@ -146,6 +152,7 @@ function getMockProductDetail(productId: string): ProductDetail | null {
     detail: `${product.title}는 MeMeowHub 감성을 담은 상품입니다. 일상에서 가볍게 즐기기 좋도록 구성했습니다.`,
     status: "ON_SALE",
     category: product.kind.toUpperCase(),
+    color: product.color,
     ownerNickname: "MeMeowHub 셀러",
     createdAt: new Date(2026, 5, 5).toISOString(),
     updatedAt: new Date(2026, 5, 5).toISOString(),
@@ -154,6 +161,7 @@ function getMockProductDetail(productId: string): ProductDetail | null {
     coverImageKey: product.imageLabel,
     imageKeys: imageLabels,
     certVisibility: isFreshBox,
+    size: product.size,
     viewCount: 1248,
     seller: {
       name: "MeMeowHub 셀러",

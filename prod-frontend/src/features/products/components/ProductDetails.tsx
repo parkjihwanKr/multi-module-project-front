@@ -137,8 +137,10 @@ function ProductInfoPanel({ product }: { product: ProductDetail }) {
     { label: "등록일", value: formatDate(product.createdAt), icon: registeredCalendarIcon },
     { label: "수정일", value: formatDate(product.updatedAt), icon: updatedCalendarIcon },
     { label: "판매 상태", value: formatProductStatus(product.status), icon: statusBagIcon },
-    { label: "상품 유형", value: product.kind, icon: typeTagIcon },
+    { label: "카테고리", value: product.category, icon: typeTagIcon },
+    { label: "색상 / 사이즈", value: `${product.color} / ${product.size}`, icon: productBoxIcon },
     { label: "인증 자료", value: certText, icon: certShieldIcon },
+    { label: "조회수", value: `${product.viewCount.toLocaleString("ko-KR")}회`, icon: statusBagIcon },
   ];
 
   return (

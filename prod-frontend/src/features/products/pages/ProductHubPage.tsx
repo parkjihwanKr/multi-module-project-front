@@ -1,5 +1,9 @@
+import { useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import DomainHubPage from "../../../components/DomainHubPage";
 import productHubIcon from "../../../asset/icon/hub/product.svg";
+import { ACCESS_TOKEN_ROLE_CLAIM } from "../../auth/api/jwtClaims";
+import { useAuth } from "../../auth/hooks/useAuth";
 
 const productLinks = [
   { badge: "ALL", title: "통합 상품", description: "모든 유형의 상품을 한 번에 둘러봅니다.", path: "/products/all" },
@@ -13,5 +17,29 @@ const productLinks = [
 ];
 
 export default function ProductHubPage() {
-  return <DomainHubPage title="상품 둘러보기" description="확인하고 싶은 상품 메뉴를 선택해 주세요." icon={productHubIcon} items={productLinks} />;
+  const navigate = useNavigate();
+  const { authStatus, claims, user } = useAuth();
+  const role = String(user?.role ?? claims[ACCESS_TOKEN_ROLE_CLAIM] ?? claims.role ?? "").replace(/^ROLE_/, "");
+  const canCreateDraft = role === "SELLER";
+  const items = useMemo(
+    () =>
+      productLinks.map((item) => {
+        if (item.path !== "/products/drafts/new") {
+          return item;
+        }
+
+        if (canCreateDraft) {
+          return item;
+        }
+
+        return {
+          ...item,
+          path: undefined,
+          onClick: () => navigate(authStatus === "guest" ? "/login" : "/403"),
+        };
+      }),
+    [authStatus, canCreateDraft, navigate],
+  );
+
+  return <DomainHubPage title="상품 둘러보기" description="확인하고 싶은 상품 메뉴를 선택해 주세요." icon={productHubIcon} items={items} />;
 }

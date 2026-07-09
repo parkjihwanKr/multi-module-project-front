@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useAuth } from "../../auth/hooks/useAuth";
 import { addCartItem } from "../../cart/api/addCartItem";
 import { deleteCartItems } from "../../cart/api/deleteCartItems";
+import { getProductSummaryPage } from "../api/getProductSummaryPage";
 import { PRODUCTS_PER_PAGE } from "../constants/productPage";
 import { products } from "../constants/mockProducts";
 import type { ProductPageMode, ProductSummary } from "../types";
@@ -10,6 +12,7 @@ import { hasProductTag, matchesProductPageMode, normalizeTag } from "../utils/pr
 export { normalizeTag };
 
 export function useProductsPage(mode: ProductPageMode) {
+  const { authStatus, authorize } = useAuth();
   const [searchParams] = useSearchParams();
   const selectedTag = searchParams.get("tag");
   const [currentPage, setCurrentPage] = useState(1);
@@ -17,8 +20,19 @@ export function useProductsPage(mode: ProductPageMode) {
   const [pendingRemoveCartProduct, setPendingRemoveCartProduct] = useState<ProductSummary | null>(null);
   const [addedProductIds, setAddedProductIds] = useState<string[]>([]);
   const [cartItemIdsByProductId, setCartItemIdsByProductId] = useState<Record<string, string>>({});
+  const [summaryPageProducts, setSummaryPageProducts] = useState<ProductSummary[] | null>(null);
+  const [summaryPageCursorByPage, setSummaryPageCursorByPage] = useState<Record<number, string | null>>({ 1: null });
+  const [summaryPageHasMore, setSummaryPageHasMore] = useState(false);
+  const [isLoadingProducts, setIsLoadingProducts] = useState(false);
+  const [productsErrorMessage, setProductsErrorMessage] = useState("");
+  const usesSummaryPageApi = mode === "product" && !selectedTag;
+  const currentSummaryPageCursor = summaryPageCursorByPage[currentPage] ?? null;
 
   const filteredProducts = useMemo(() => {
+    if (usesSummaryPageApi && summaryPageProducts) {
+      return summaryPageProducts;
+    }
+
     const scopedProducts = products.filter((product) => matchesProductPageMode(product, mode));
 
     if (!selectedTag) {
@@ -26,17 +40,81 @@ export function useProductsPage(mode: ProductPageMode) {
     }
 
     return scopedProducts.filter((product) => hasProductTag(product, selectedTag));
-  }, [mode, selectedTag]);
+  }, [mode, selectedTag, summaryPageProducts, usesSummaryPageApi]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE));
+  const totalPages = usesSummaryPageApi
+    ? Math.max(1, currentPage + (summaryPageHasMore ? 1 : 0))
+    : Math.max(1, Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE));
   const visibleProducts = useMemo(() => {
+    if (usesSummaryPageApi) {
+      return filteredProducts;
+    }
+
     const startIndex = (currentPage - 1) * PRODUCTS_PER_PAGE;
     return filteredProducts.slice(startIndex, startIndex + PRODUCTS_PER_PAGE);
-  }, [currentPage, filteredProducts]);
+  }, [currentPage, filteredProducts, usesSummaryPageApi]);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [selectedTag]);
+    setSummaryPageCursorByPage({ 1: null });
+  }, [mode, selectedTag]);
+
+  useEffect(() => {
+    if (!usesSummaryPageApi) {
+      setSummaryPageProducts(null);
+      setSummaryPageHasMore(false);
+      setProductsErrorMessage("");
+      return;
+    }
+
+    if (authStatus !== "authenticated") {
+      setSummaryPageProducts(null);
+      setSummaryPageHasMore(false);
+      return;
+    }
+
+    let isActive = true;
+    setIsLoadingProducts(true);
+    setProductsErrorMessage("");
+
+    void authorize((accessToken) =>
+      getProductSummaryPage(accessToken, {
+        cursor: currentSummaryPageCursor,
+        size: PRODUCTS_PER_PAGE,
+        status: "ON_SALE",
+      }),
+    )
+      .then((page) => {
+        if (!isActive) {
+          return;
+        }
+
+        setSummaryPageProducts(page.items);
+        setSummaryPageHasMore(page.hasMore);
+        setSummaryPageCursorByPage((current) => ({
+          ...current,
+          [currentPage + 1]: page.nextCursor,
+        }));
+      })
+      .catch(() => {
+        if (!isActive) {
+          return;
+        }
+
+        setSummaryPageProducts(null);
+        setSummaryPageHasMore(false);
+        setProductsErrorMessage("상품 목록을 불러오지 못해 임시 목록을 표시하고 있습니다.");
+      })
+      .finally(() => {
+        if (isActive) {
+          setIsLoadingProducts(false);
+        }
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [authStatus, authorize, currentPage, currentSummaryPageCursor, usesSummaryPageApi]);
 
   const handleAddCart = async () => {
     if (!pendingCartProduct) {
@@ -76,6 +154,8 @@ export function useProductsPage(mode: ProductPageMode) {
     currentPage,
     pendingCartProduct,
     pendingRemoveCartProduct,
+    isLoadingProducts,
+    productsErrorMessage,
     selectedTag,
     totalPages,
     visibleProducts,

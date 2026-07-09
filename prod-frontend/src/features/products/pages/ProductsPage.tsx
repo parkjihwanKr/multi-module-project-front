@@ -17,8 +17,10 @@ export default function ProductsPage({ mode = "all" }: ProductsPageProps) {
   const {
     addedProductIds,
     currentPage,
+    isLoadingProducts,
     pendingCartProduct,
     pendingRemoveCartProduct,
+    productsErrorMessage,
     selectedTag,
     totalPages,
     visibleProducts,
@@ -71,6 +73,9 @@ export default function ProductsPage({ mode = "all" }: ProductsPageProps) {
             );
           })}
         </div>
+        {isLoadingProducts ? <p className="products-status" role="status">상품 목록을 불러오고 있습니다.</p> : null}
+        {productsErrorMessage ? <p className="products-status" role="status">{productsErrorMessage}</p> : null}
+        {!isLoadingProducts && !visibleProducts.length ? <p className="products-status">표시할 상품이 없습니다.</p> : null}
         <Pagination
           ariaLabel="상품 페이지 이동"
           currentPage={currentPage}
