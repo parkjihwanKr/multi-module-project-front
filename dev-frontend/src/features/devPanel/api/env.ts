@@ -1,10 +1,10 @@
-export const DEV_API_GATEWAY = "https://api.prod.memeowhub.com ";
+export const DEV_API_GATEWAY = "https://api.prod.memeowhub.com";
 export const COGNITO_DOMAIN = "https://dev.auth.ap-northeast-2.amazoncognito.com";
 export const COGNITO_CLIENT_ID = "3cl5co374t00o6nuurgiu4qco0";
 
 // 엔드포인트 경로 집합
 export const ENDPOINTS = {
-  home: "https://prod.memeowhub.com /",
+  home: "https://prod.memeowhub.com/",
   myInfo: "v1/users/me",
   presign: "v1/users/proof/presign",
   myRole: "v1/users/me/role",
