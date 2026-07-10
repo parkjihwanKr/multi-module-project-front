@@ -4,7 +4,7 @@ import { REQUEST_CREDENTIALS } from "../../auth/constants/authConstants";
 import type { StandardResponse } from "../../auth/types";
 
 const UPLOADS_PRESIGN_URL = `${API_GATEWAY}/v1/uploads/presign`;
-const REGISTER_UPLOADED_FILES_URL = `${API_GATEWAY}/v1/presign`;
+const REGISTER_UPLOADED_FILES_URL = `${API_GATEWAY}/v1/uploads`;
 
 export type PresignUploadFileType =
     | "role-doc"
