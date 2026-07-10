@@ -3,13 +3,18 @@ import { HttpError } from "../../auth/api/HttpError";
 import { REQUEST_CREDENTIALS } from "../../auth/constants/authConstants";
 import type { StandardResponse } from "../../auth/types";
 
-const UPLOADS_PRESIGN_URL = `${API_GATEWAY}/v1/uploads/presign`;
+const UPLOADS_PRESIGN_URL = `${API_GATEWAY}/uploads/presign`;
 
 export type PresignUploadFileType =
     | "role-doc"
     | "product-image"
     | "product-cert"
-    | "meme-image";
+    | "post-asset"
+    | "profile-image"
+    | "emoji-draft-image"
+    | "emoji-image"
+    | "emoji-public-image"
+    | "meme-emoji-image";
 
 export type PresignUploadFileRequest = {
   filename: string;
