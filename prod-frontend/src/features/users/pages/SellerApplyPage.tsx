@@ -2,7 +2,12 @@ import { type ChangeEvent, type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import SiteLayout from "../../../components/SiteLayout";
 import { useAuth } from "../../auth/hooks/useAuth";
-import { type PresignUploadItem, presignUploads, uploadPresignedFile } from "../../files/api/presignUploads";
+import {
+  type PresignUploadItem,
+  presignUploads,
+  registerUploadedFiles,
+  uploadPresignedFile,
+} from "../../files/api/presignUploads";
 import { patchRole } from "../api/patchRole";
 import type { PatchRoleRequest } from "../types";
 
@@ -48,6 +53,9 @@ export default function SellerApplyPage() {
 
         setMessage("증빙 파일을 S3에 업로드하고 있습니다.");
         await uploadRoleDocs(files, presignedItems);
+
+        setMessage("업로드된 증빙 파일을 등록하고 있습니다.");
+        await registerRoleDocs(accessToken, files, presignedItems);
 
         setMessage("판매자 권한 변경을 요청하고 있습니다.");
         return patchRole(accessToken, {
@@ -141,4 +149,29 @@ function presignRoleDocs(accessToken: string, files: File[]): Promise<PresignUpl
 
 function uploadRoleDocs(files: File[], presignedItems: PresignUploadItem[]): Promise<void[]> {
   return Promise.all(files.map((file, index) => uploadPresignedFile(file, presignedItems[index])));
+}
+
+function registerRoleDocs(
+  accessToken: string,
+  files: File[],
+  presignedItems: PresignUploadItem[],
+) {
+  return registerUploadedFiles(accessToken, {
+    files: presignedItems.map((item, index) => ({
+      pubId: extractPubIdFromRoleDocKey(item.key),
+      key: item.key,
+      originalFilename: files[index].name,
+      mimeType: files[index].type || "application/octet-stream",
+      size: files[index].size,
+      type: "role-doc",
+    })),
+  });
+}
+
+function extractPubIdFromRoleDocKey(key: string): string {
+  const match = key.match(/^private\/roles\/users\/([^/]+)\/credentials\//);
+  if (!match?.[1]) {
+    throw new Error("Register uploaded files failed: invalid role doc key");
+  }
+  return match[1];
 }

@@ -3,7 +3,8 @@ import { HttpError } from "../../auth/api/HttpError";
 import { REQUEST_CREDENTIALS } from "../../auth/constants/authConstants";
 import type { StandardResponse } from "../../auth/types";
 
-const UPLOADS_PRESIGN_URL = `${API_GATEWAY}/uploads/presign`;
+const UPLOADS_PRESIGN_URL = `${API_GATEWAY}/v1/uploads/presign`;
+const REGISTER_UPLOADED_FILES_URL = `${API_GATEWAY}/v1/presign`;
 
 export type PresignUploadFileType =
     | "role-doc"
@@ -38,6 +39,24 @@ export type PresignUploadsResponse =
     | PresignUploadItem
     | {
   items: PresignUploadItem[];
+};
+
+export type RegisterUploadedFileRequest = {
+  pubId: string;
+  key: string;
+  originalFilename: string;
+  mimeType: string;
+  size: number;
+  type: PresignUploadFileType;
+  productName?: string;
+};
+
+export type RegisterUploadedFilesRequest = {
+  files: RegisterUploadedFileRequest[];
+};
+
+export type RegisterUploadedFilesResponse = {
+  fileIds: string[];
 };
 
 export async function presignUploads(
@@ -95,6 +114,38 @@ export async function uploadPresignedFile(
         response.status,
     );
   }
+}
+
+export async function registerUploadedFiles(
+    accessToken: string,
+    request: RegisterUploadedFilesRequest,
+): Promise<RegisterUploadedFilesResponse> {
+  const response = await fetch(REGISTER_UPLOADED_FILES_URL, {
+    method: "POST",
+    credentials: REQUEST_CREDENTIALS.INCLUDE,
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(request),
+  });
+
+  if (!response.ok) {
+    throw new HttpError(
+        `Register uploaded files failed: ${response.status} ${response.statusText}`,
+        response.status,
+    );
+  }
+
+  const payload = (await response.json()) as StandardResponse<RegisterUploadedFilesResponse>;
+  const data = unwrapStandardResponse(payload);
+
+  if (!data) {
+    throw new Error("Register uploaded files failed: invalid response");
+  }
+
+  return data;
 }
 
 function normalizePresignItems(data: PresignUploadsResponse | null): PresignUploadItem[] {
