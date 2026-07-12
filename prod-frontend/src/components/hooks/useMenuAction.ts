@@ -12,6 +12,7 @@ export function useMenuAction() {
   const [notReadyOpen, setNotReadyOpen] = useState(false);
 
   const closeLogoutModal = () => setLogoutModalState("closed");
+  const role = String(user?.role ?? claims[ACCESS_TOKEN_ROLE_CLAIM] ?? claims.role ?? "");
 
   const handleMenuToggle = async () => {
     const nextOpen = !isMenuOpen;
@@ -48,10 +49,8 @@ export function useMenuAction() {
     handleLogoutConfirm,
     handleLogoutMenuClick,
     handleMenuToggle,
-    isAdmin: ["ADMIN", "ROLE_ADMIN"].includes(
-      String(claims[ACCESS_TOKEN_ROLE_CLAIM] ?? claims.role ?? user?.role ?? ""),
-    ),
-    isUserRole: ["USER", "ROLE_USER"].includes(String(user?.role ?? "")),
+    isAdmin: ["ADMIN", "ROLE_ADMIN"].includes(role),
+    isUserRole: ["USER", "ROLE_USER"].includes(role),
     isLoggedIn: authStatus === "authenticated",
     isMenuOpen,
     logoutModalState,

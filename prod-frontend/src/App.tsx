@@ -48,11 +48,13 @@ import PromotionResultsPage from "./features/promotions/pages/PromotionResultsPa
 import MyPage from "./features/users/pages/MyPage";
 import ProfileEditPage from "./features/users/pages/ProfileEditPage";
 import SellerApplyPage from "./features/users/pages/SellerApplyPage";
+import StandardResponseErrorModal from "./components/StandardResponseErrorModal";
 
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <StandardResponseErrorModal />
         <Routes>
         <Route path="/" element={<MainPage />} />
         <Route path="/admin" element={<AdminBlockedPage />} />

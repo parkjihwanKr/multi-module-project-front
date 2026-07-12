@@ -1,7 +1,7 @@
 import { API_GATEWAY } from "../../auth/api/authConfig";
 import { HttpError } from "../../auth/api/HttpError";
+import { readStandardResponse } from "../../auth/api/standardResponse";
 import { REQUEST_CREDENTIALS } from "../../auth/constants/authConstants";
-import type { StandardResponse } from "../../auth/types";
 
 const UPLOADS_PRESIGN_URL = `${API_GATEWAY}/v1/uploads/presign`;
 const REGISTER_UPLOADED_FILES_URL = `${API_GATEWAY}/v1/uploads/`;
@@ -74,15 +74,7 @@ export async function presignUploads(
     body: JSON.stringify(request),
   });
 
-  if (!response.ok) {
-    throw new HttpError(
-        `Presign upload failed: ${response.status} ${response.statusText}`,
-        response.status,
-    );
-  }
-
-  const payload = (await response.json()) as StandardResponse<PresignUploadsResponse>;
-  const data = unwrapStandardResponse(payload);
+  const data = await readStandardResponse<PresignUploadsResponse>(response, "Presign upload");
   const items = normalizePresignItems(data);
 
   if (!items.length) {
@@ -131,15 +123,7 @@ export async function registerUploadedFiles(
     body: JSON.stringify(request),
   });
 
-  if (!response.ok) {
-    throw new HttpError(
-        `Register uploaded files failed: ${response.status} ${response.statusText}`,
-        response.status,
-    );
-  }
-
-  const payload = (await response.json()) as StandardResponse<RegisterUploadedFilesResponse>;
-  const data = unwrapStandardResponse(payload);
+  const data = await readStandardResponse<RegisterUploadedFilesResponse>(response, "Register uploaded files");
 
   if (!data) {
     throw new Error("Register uploaded files failed: invalid response");
@@ -176,23 +160,4 @@ function toUploadHeaders(headers?: Record<string, string>): Headers {
 
 function isBrowserManagedHeader(key: string): boolean {
   return ["host", "content-length"].includes(key.toLowerCase());
-}
-
-function unwrapStandardResponse<T>(
-    payload: StandardResponse<T> | StandardResponse<StandardResponse<T>>,
-): T | null {
-  if (!payload.ok || !payload.data) return null;
-
-  const nested = payload.data as T | StandardResponse<T>;
-  return isStandardResponse(nested) ? (nested.ok ? nested.data : null) : nested;
-}
-
-function isStandardResponse<T>(value: T | StandardResponse<T>): value is StandardResponse<T> {
-  return Boolean(
-      value &&
-      typeof value === "object" &&
-      "ok" in value &&
-      "statusCode" in value &&
-      "data" in value,
-  );
 }

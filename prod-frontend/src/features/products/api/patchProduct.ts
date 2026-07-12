@@ -1,6 +1,6 @@
 import { API_GATEWAY } from "../../auth/api/authConfig";
 import { REQUEST_CREDENTIALS } from "../../auth/constants/authConstants";
-import type { StandardResponse } from "../../auth/types";
+import { readStandardResponse } from "../../auth/api/standardResponse";
 import { products } from "../constants/mockProducts";
 import type {
   ProductCategoryCode,
@@ -47,17 +47,7 @@ export async function patchProduct(productId: string, request: PatchProductReque
       body: JSON.stringify(request),
     });
 
-    if (!response.ok) {
-      throw new Error(`Patch product request failed: ${response.status}`);
-    }
-
-    const payload = (await response.json()) as StandardResponse<PatchProductResponse>;
-
-    if (!payload.ok || !payload.data) {
-      throw new Error("Patch product request failed: invalid response");
-    }
-
-    return payload.data;
+    return readStandardResponse<PatchProductResponse>(response, "Patch product request");
   } catch {
     const product = products.find((item) => item.id === productId);
 

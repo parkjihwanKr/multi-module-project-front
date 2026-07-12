@@ -9,8 +9,8 @@ import type {
   AuthProvider,
   AuthSession,
   RefreshResponse,
-  StandardResponse,
 } from "../types";
+import { readStandardResponse } from "./standardResponse";
 export type { AuthProvider, AuthSession } from "../types";
 export { guestSession } from "./authConfig";
 
@@ -74,18 +74,11 @@ export async function requestLogout(): Promise<AuthSession> {
 }
 
 async function requestRefreshSession(): Promise<RefreshResponse> {
-  const payload = await requestJson<StandardResponse<RefreshResponse>>(AUTH_REFRESH_URL, {
+  const response = await request(AUTH_REFRESH_URL, {
     method: HTTP_METHOD.POST,
     credentials: REQUEST_CREDENTIALS.INCLUDE,
   });
-
-  const data = unwrapStandardResponse(payload);
-
-  if (!data) {
-    throw new Error("Refresh failed: invalid response");
-  }
-
-  return data;
+  return readStandardResponse<RefreshResponse>(response, "Refresh");
 }
 
 function toAuthSession(refresh: RefreshResponse): AuthSession {
@@ -98,30 +91,7 @@ function toAuthSession(refresh: RefreshResponse): AuthSession {
   };
 }
 
-function unwrapStandardResponse<T>(payload: StandardResponse<T> | StandardResponse<StandardResponse<T>>): T | null {
-  if (!payload.ok || !payload.data) {
-    return null;
-  }
-
-  const nested = payload.data as T | StandardResponse<T>;
-  if (isStandardResponse(nested)) {
-    return nested.ok ? nested.data : null;
-  }
-
-  return nested;
-}
-
-function isStandardResponse<T>(value: T | StandardResponse<T>): value is StandardResponse<T> {
-  return Boolean(
-    value &&
-      typeof value === "object" &&
-      "ok" in value &&
-      "statusCode" in value &&
-      "data" in value,
-  );
-}
-
-async function requestJson<T>(url: string, init: RequestInit): Promise<T> {
+async function request(url: string, init: RequestInit): Promise<Response> {
   const response = await fetch(url, {
     ...init,
     headers: {
@@ -130,9 +100,5 @@ async function requestJson<T>(url: string, init: RequestInit): Promise<T> {
     },
   });
 
-  if (!response.ok) {
-    throw new Error(`Request failed: ${response.status} ${response.statusText}`);
-  }
-
-  return response.json() as Promise<T>;
+  return response;
 }

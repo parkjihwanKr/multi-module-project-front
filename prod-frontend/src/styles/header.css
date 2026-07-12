@@ -775,6 +775,19 @@ button.header-icon-button {
   line-height: 1.45;
 }
 
+.standard-response-error-modal {
+  display: grid;
+}
+
+.standard-response-error-modal .header-modal-content {
+  min-width: min(100%, 340px);
+}
+
+.standard-response-error-modal p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 .not-implemented-modal {
   position: relative;
   display: grid;

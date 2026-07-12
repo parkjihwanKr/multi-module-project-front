@@ -1,6 +1,6 @@
 import { API_GATEWAY } from "../../auth/api/authConfig";
 import { REQUEST_CREDENTIALS } from "../../auth/constants/authConstants";
-import type { StandardResponse } from "../../auth/types";
+import { readStandardResponse } from "../../auth/api/standardResponse";
 import { products } from "../constants/mockProducts";
 import type { ProductSummary } from "../types";
 
@@ -81,17 +81,8 @@ export async function getProductDetail(productId: string | undefined): Promise<P
       headers: { Accept: "application/json" },
     });
 
-    if (!response.ok) {
-      throw new Error(`Product detail request failed: ${response.status}`);
-    }
-
-    const payload = (await response.json()) as StandardResponse<ProductDetailsApiResponse>;
-
-    if (!payload.ok || !payload.data) {
-      throw new Error("Product detail request failed: invalid response");
-    }
-
-    return toProductDetail(payload.data);
+    const data = await readStandardResponse<ProductDetailsApiResponse>(response, "Product detail request");
+    return toProductDetail(data);
   } catch {
     return getMockProductDetail(productId);
   }

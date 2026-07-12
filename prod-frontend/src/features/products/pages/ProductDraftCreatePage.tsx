@@ -72,7 +72,7 @@ export default function ProductDraftCreatePage() {
   const previewDescription = form.description.trim() || "상품 설명을 입력하면 미리보기에 반영됩니다.";
   const previewPrice = Number(form.price.replaceAll(",", "")) || 0;
   const role = String(user?.role ?? claims[ACCESS_TOKEN_ROLE_CLAIM] ?? claims.role ?? "").replace(/^ROLE_/, "");
-  const isSeller = role === "SELLER";
+  const canCreateDraft = ["SELLER", "ILLUSTRATOR"].includes(role);
 
   const updateForm = <K extends keyof DraftForm>(key: K, value: DraftForm[K]) => {
     setForm((current) => ({ ...current, [key]: value }));
@@ -136,7 +136,7 @@ export default function ProductDraftCreatePage() {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
 
-  if (!isSeller) {
+  if (!canCreateDraft) {
     return <Navigate to="/403" replace />;
   }
 

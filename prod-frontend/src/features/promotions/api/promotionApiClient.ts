@@ -1,6 +1,6 @@
 import { API_GATEWAY } from "../../auth/api/authConfig";
 import { REQUEST_CREDENTIALS } from "../../auth/constants/authConstants";
-import type { StandardResponse } from "../../auth/types";
+import { readStandardResponse } from "../../auth/api/standardResponse";
 
 type RequestJsonOptions = {
   body?: unknown;
@@ -30,15 +30,5 @@ export async function requestPromotionJson<T>(
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
 
-  if (!response.ok) {
-    throw new Error(`Promotion API request failed: ${response.status} ${response.statusText}`);
-  }
-
-  const payload = (await response.json()) as StandardResponse<T>;
-
-  if (!payload.ok) {
-    throw new Error("Promotion API request failed: invalid response");
-  }
-
-  return payload.data;
+  return readStandardResponse<T>(response, "Promotion API request");
 }

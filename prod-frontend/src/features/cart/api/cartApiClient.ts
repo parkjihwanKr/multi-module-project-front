@@ -1,6 +1,6 @@
 import { API_GATEWAY } from "../../auth/api/authConfig";
 import { REQUEST_CREDENTIALS } from "../../auth/constants/authConstants";
-import type { StandardResponse } from "../../auth/types";
+import { readStandardResponse } from "../../auth/api/standardResponse";
 import type { CartApiItem, CartItem } from "../types";
 
 type RequestJsonOptions = {
@@ -31,17 +31,7 @@ export async function requestCartJson<T>(
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
 
-  if (!response.ok) {
-    throw new Error(`Cart API request failed: ${response.status} ${response.statusText}`);
-  }
-
-  const payload = (await response.json()) as StandardResponse<T>;
-
-  if (!payload.ok) {
-    throw new Error("Cart API request failed: invalid response");
-  }
-
-  return payload.data;
+  return readStandardResponse<T>(response, "Cart API request");
 }
 
 export function toCartItem(item: CartApiItem): CartItem {

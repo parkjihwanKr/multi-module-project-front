@@ -29,8 +29,8 @@ export function useProductsPage(mode: ProductPageMode) {
   const currentSummaryPageCursor = summaryPageCursorByPage[currentPage] ?? null;
 
   const filteredProducts = useMemo(() => {
-    if (usesSummaryPageApi && summaryPageProducts) {
-      return summaryPageProducts;
+    if (usesSummaryPageApi) {
+      return summaryPageProducts ?? [];
     }
 
     const scopedProducts = products.filter((product) => matchesProductPageMode(product, mode));

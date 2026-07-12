@@ -1,7 +1,6 @@
 import { API_GATEWAY } from "../../auth/api/authConfig";
-import { HttpError } from "../../auth/api/HttpError";
+import { readStandardResponse } from "../../auth/api/standardResponse";
 import { REQUEST_CREDENTIALS } from "../../auth/constants/authConstants";
-import type { StandardResponse } from "../../auth/types";
 import {
   PRODUCT_CATEGORY_CODES,
   PRODUCT_TAG_CODES,
@@ -66,16 +65,7 @@ export async function getProductSummaryPage(
     },
   });
 
-  if (!response.ok) {
-    throw new HttpError(`Get product summary page failed: ${response.status} ${response.statusText}`, response.status);
-  }
-
-  const payload = (await response.json()) as StandardResponse<PageResult<ProductSummaryPageApiItem>>;
-  const data = unwrapStandardResponse(payload);
-
-  if (!data) {
-    throw new Error("Get product summary page failed: invalid response");
-  }
+  const data = await readStandardResponse<PageResult<ProductSummaryPageApiItem>>(response, "Get product summary page");
 
   return {
     items: (data.items ?? []).map(toProductSummary),
@@ -116,27 +106,4 @@ function toProductTag(category: ProductCategoryCode): ProductTagCode {
 function createImageLabel(key: string, fallback: string) {
   const filename = key.split("/").pop()?.split(".")[0] || fallback;
   return filename.replace(/[-_]/g, " ").slice(0, 18).toUpperCase();
-}
-
-function unwrapStandardResponse<T>(payload: StandardResponse<T> | StandardResponse<StandardResponse<T>>): T | null {
-  if (!payload.ok || !payload.data) {
-    return null;
-  }
-
-  const nested = payload.data as T | StandardResponse<T>;
-  if (isStandardResponse(nested)) {
-    return nested.ok ? nested.data : null;
-  }
-
-  return nested;
-}
-
-function isStandardResponse<T>(value: T | StandardResponse<T>): value is StandardResponse<T> {
-  return Boolean(
-    value &&
-      typeof value === "object" &&
-      "ok" in value &&
-      "statusCode" in value &&
-      "data" in value,
-  );
 }

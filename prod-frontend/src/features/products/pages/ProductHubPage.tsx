@@ -20,7 +20,7 @@ export default function ProductHubPage() {
   const navigate = useNavigate();
   const { authStatus, claims, user } = useAuth();
   const role = String(user?.role ?? claims[ACCESS_TOKEN_ROLE_CLAIM] ?? claims.role ?? "").replace(/^ROLE_/, "");
-  const canCreateDraft = role === "SELLER";
+  const canCreateDraft = ["SELLER", "ILLUSTRATOR"].includes(role);
   const items = useMemo(
     () =>
       productLinks.map((item) => {

@@ -1,6 +1,6 @@
 import { API_GATEWAY } from "../../auth/api/authConfig";
 import { REQUEST_CREDENTIALS } from "../../auth/constants/authConstants";
-import type { StandardResponse } from "../../auth/types";
+import { readStandardResponse } from "../../auth/api/standardResponse";
 
 type MemeEmojiJsonOptions = {
   body?: unknown;
@@ -21,19 +21,9 @@ export async function requestMemeEmojiJson<T>(
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
 
-  if (!response.ok) {
-    throw new Error(`Meme emoji API request failed: ${response.status} ${response.statusText}`);
-  }
-
   if (response.status === 204) {
     return undefined as T;
   }
 
-  const payload = (await response.json()) as StandardResponse<T>;
-
-  if (!payload.ok) {
-    throw new Error("Meme emoji API request failed: invalid response");
-  }
-
-  return payload.data;
+  return readStandardResponse<T>(response, "Meme emoji API request");
 }
