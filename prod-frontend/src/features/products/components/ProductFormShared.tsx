@@ -88,12 +88,16 @@ export function ProductFileUploadFields({
   certificateKeys,
   imageKeys,
   onCertificateKeysChange,
+  onCertificateFilesChange,
   onImageKeysChange,
+  onImageFilesChange,
 }: {
   certificateKeys: string;
   imageKeys: string;
   onCertificateKeysChange: (value: string) => void;
+  onCertificateFilesChange?: (files: File[]) => void;
   onImageKeysChange: (value: string) => void;
+  onImageFilesChange?: (files: File[]) => void;
 }) {
   return (
     <div className="product-form-upload-grid">
@@ -103,6 +107,7 @@ export function ProductFileUploadFields({
         files={imageKeys}
         label="상품 이미지"
         onFilesChange={onImageKeysChange}
+        onSelectedFilesChange={onImageFilesChange}
       />
       <FileUploadBox
         accept="application/pdf,image/png,image/jpeg,image/webp"
@@ -110,6 +115,7 @@ export function ProductFileUploadFields({
         files={certificateKeys}
         label="인증 자료"
         onFilesChange={onCertificateKeysChange}
+        onSelectedFilesChange={onCertificateFilesChange}
       />
     </div>
   );

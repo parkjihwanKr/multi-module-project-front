@@ -15,6 +15,8 @@ export type CreateProductDraftRequest = {
   price?: string;
   productTags: ProductTagCode[];
   quantity?: number;
+  saleStartAt: string;
+  saleEndAt: string;
   searchable: boolean;
   size?: ProductSizeCode;
 };

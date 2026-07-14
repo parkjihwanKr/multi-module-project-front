@@ -7,6 +7,12 @@ import { useAuth } from "../../auth/hooks/useAuth";
 import { ACCESS_TOKEN_ROLE_CLAIM } from "../../auth/api/jwtClaims";
 import { checkProductNameAvailability } from "../api/checkProductNameAvailability";
 import { createProductDraft, type CreateProductDraftRequest } from "../api/createProductDraft";
+import ProductNameCheckModal from "../components/ProductNameCheckModal";
+import {
+  type PresignUploadItem,
+  presignUploads,
+  uploadPresignedFile,
+} from "../../files/api/presignUploads";
 import {
   categoryLabels,
   categoryOptions,
@@ -35,6 +41,8 @@ type DraftForm = {
   name: string;
   price: string;
   quantity: string;
+  saleEndAt: string;
+  saleStartAt: string;
   searchable: SearchableOption;
   size: ProductSizeCode;
   tags: ProductTagCode[];
@@ -51,6 +59,8 @@ const initialForm: DraftForm = {
   name: "",
   price: "",
   quantity: "10",
+  saleEndAt: todayAsDateInputValue(),
+  saleStartAt: todayAsDateInputValue(),
   searchable: "TRUE",
   size: "M",
   tags: ["DAILY", "GIFT"],
@@ -61,10 +71,12 @@ export default function ProductDraftCreatePage() {
   const location = useLocation();
   const { authStatus, authorize, claims, user } = useAuth();
   const [form, setForm] = useState<DraftForm>(initialForm);
+  const [certificateFiles, setCertificateFiles] = useState<File[]>([]);
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [nameCheckState, setNameCheckState] = useState<"idle" | "checking" | "available" | "error">("idle");
-  const [nameCheckMessage, setNameCheckMessage] = useState("");
+  const [nameCheckModalMessage, setNameCheckModalMessage] = useState<string | null>(null);
 
   const imageList = useMemo(() => splitCsv(form.imageKeys), [form.imageKeys]);
   const certList = useMemo(() => splitCsv(form.certificateKeys), [form.certificateKeys]);
@@ -78,8 +90,15 @@ export default function ProductDraftCreatePage() {
     setForm((current) => ({ ...current, [key]: value }));
     if (key === "name") {
       setNameCheckState("idle");
-      setNameCheckMessage("");
     }
+  };
+
+  const updateSaleStartAt = (saleStartAt: string) => {
+    setForm((current) => ({
+      ...current,
+      saleStartAt,
+      saleEndAt: current.saleEndAt < saleStartAt ? saleStartAt : current.saleEndAt,
+    }));
   };
 
   const handleCheckProductName = async () => {
@@ -87,20 +106,25 @@ export default function ProductDraftCreatePage() {
 
     if (!productName) {
       setNameCheckState("error");
-      setNameCheckMessage("상품명을 입력한 뒤 중복 체크를 진행해 주세요.");
+      setNameCheckModalMessage("상품명을 입력한 뒤 중복 체크를 진행해 주세요.");
+      return;
+    }
+
+    if (productName.length > 30) {
+      setNameCheckState("error");
+      setNameCheckModalMessage("사용하시려는 상품명의 길이의 제한은 30글자입니다.");
       return;
     }
 
     setNameCheckState("checking");
-    setNameCheckMessage("");
 
     try {
-      const response = await authorize((accessToken) => checkProductNameAvailability(accessToken, productName));
+      await authorize((accessToken) => checkProductNameAvailability(accessToken, productName));
       setNameCheckState("available");
-      setNameCheckMessage(response.message || "해당 상품명을 사용할 수 있습니다.");
+      setNameCheckModalMessage("해당 상품명은 사용할 수 있습니다.");
     } catch {
       setNameCheckState("error");
-      setNameCheckMessage("이미 사용 중이거나 확인할 수 없는 상품명입니다.");
+      setNameCheckModalMessage("해당 상품명은 중복된 상품명입니다.");
     }
   };
 
@@ -112,14 +136,17 @@ export default function ProductDraftCreatePage() {
 
     if (nameCheckState !== "available") {
       setNameCheckState("error");
-      setNameCheckMessage("상품명 중복 체크를 먼저 완료해 주세요.");
+      setNameCheckModalMessage("상품명 중복 체크를 먼저 완료해 주세요.");
       return;
     }
 
     try {
       setIsSubmitting(true);
-      const request = toCreateProductDraftRequest(form, imageList, certList);
-      const response = await authorize((accessToken) => createProductDraft(accessToken, request));
+      const response = await authorize(async (accessToken) => {
+        const uploadedFiles = await uploadProductFiles(accessToken, form.name.trim(), imageFiles, certificateFiles);
+        const request = toCreateProductDraftRequest(form, uploadedFiles.imageKeys, uploadedFiles.certificateKeys);
+        return createProductDraft(accessToken, request);
+      });
       setMessage(response.message || "상품 초안이 저장되었습니다. 나의 상품에서 계속 수정할 수 있습니다.");
     } catch {
       setMessage("상품 초안 저장에 실패했습니다. 입력값과 로그인 상태를 확인해 주세요.");
@@ -163,7 +190,6 @@ export default function ProductDraftCreatePage() {
                   <div className="product-name-check-row">
                     <input
                       required
-                      maxLength={30}
                       placeholder="상품명을 입력하세요"
                       value={form.name}
                       onChange={(event) => updateForm("name", event.target.value)}
@@ -180,11 +206,6 @@ export default function ProductDraftCreatePage() {
                   </div>
                   <small>{form.name.length} / 30</small>
                 </div>
-                {nameCheckMessage ? (
-                  <small className={`product-name-check-status is-${nameCheckState}`} role="status">
-                    {nameCheckMessage}
-                  </small>
-                ) : null}
               </label>
               <label className="promotion-create-field">
                 <span>상품 설명</span>
@@ -252,7 +273,9 @@ export default function ProductDraftCreatePage() {
                 certificateKeys={form.certificateKeys}
                 imageKeys={form.imageKeys}
                 onCertificateKeysChange={(value) => updateForm("certificateKeys", value)}
+                onCertificateFilesChange={setCertificateFiles}
                 onImageKeysChange={(value) => updateForm("imageKeys", value)}
+                onImageFilesChange={setImageFiles}
               />
               <label className="product-form-single-field">
                 <span>인증 자료 공개 설정</span>
@@ -265,7 +288,34 @@ export default function ProductDraftCreatePage() {
               </label>
             </FormSection>
 
-            <FormSection number={5} title="검색 설정">
+            <FormSection number={5} title="판매 기간 설정">
+              <div className="promotion-create-period">
+                <label>
+                  <span>시작일 <b>*</b></span>
+                  <input
+                    required
+                    min={todayAsDateInputValue()}
+                    type="date"
+                    value={form.saleStartAt}
+                    onChange={(event) => updateSaleStartAt(event.target.value)}
+                  />
+                </label>
+                <span>~</span>
+                <label>
+                  <span>종료일 <b>*</b></span>
+                  <input
+                    required
+                    min={form.saleStartAt || todayAsDateInputValue()}
+                    type="date"
+                    value={form.saleEndAt}
+                    onChange={(event) => updateForm("saleEndAt", event.target.value)}
+                  />
+                </label>
+              </div>
+              <p className="promotion-create-help">판매 시작일과 종료일을 설정해 주세요.</p>
+            </FormSection>
+
+            <FormSection number={6} title="검색 설정">
               <label className="product-form-single-field">
                 <span>검색 노출</span>
                 <CommerceSelect ariaLabel="검색 노출" options={searchableOptions} value={form.searchable} onChange={(value) => updateForm("searchable", value)} />
@@ -308,6 +358,10 @@ export default function ProductDraftCreatePage() {
                   <dt>인증 자료</dt>
                   <dd>{certList.length ? `${certList.length}개` : "입력 전"}</dd>
                 </div>
+                <div>
+                  <dt>판매 기간</dt>
+                  <dd>{formatSalePeriod(form.saleStartAt, form.saleEndAt)}</dd>
+                </div>
               </dl>
               <div className="product-form-selected-tags">
                 {form.tags.map((tag) => (
@@ -331,6 +385,9 @@ export default function ProductDraftCreatePage() {
             ) : null}
           </aside>
         </form>
+        {nameCheckModalMessage ? (
+          <ProductNameCheckModal message={nameCheckModalMessage} onClose={() => setNameCheckModalMessage(null)} />
+        ) : null}
       </section>
     </SiteLayout>
   );
@@ -356,7 +413,60 @@ function toCreateProductDraftRequest(
     price: price || undefined,
     productTags: form.tags,
     quantity: Number.isFinite(quantity) && quantity > 0 ? quantity : undefined,
+    saleEndAt: form.saleEndAt,
+    saleStartAt: form.saleStartAt,
     searchable: form.searchable === "TRUE",
     size: form.size,
   };
+}
+
+async function uploadProductFiles(
+  accessToken: string,
+  productName: string,
+  imageFiles: File[],
+  certificateFiles: File[],
+): Promise<{ imageKeys: string[]; certificateKeys: string[] }> {
+  const files = [
+    ...imageFiles.map((file) => ({ file, type: "product-image" as const })),
+    ...certificateFiles.map((file) => ({ file, type: "product-cert" as const })),
+  ];
+
+  if (!files.length) {
+    return { imageKeys: [], certificateKeys: [] };
+  }
+
+  const presignedItems = await presignUploads(accessToken, {
+    files: files.map(({ file, type }) => ({
+      filename: file.name,
+      mimeType: file.type || "application/octet-stream",
+      productName,
+      size: file.size,
+      type,
+    })),
+  });
+
+  if (presignedItems.length !== files.length) {
+    throw new Error("Presign upload failed: file count mismatch");
+  }
+
+  await uploadProductFilesToS3(files.map(({ file }) => file), presignedItems);
+
+  return {
+    imageKeys: presignedItems.slice(0, imageFiles.length).map(({ key }) => key),
+    certificateKeys: presignedItems.slice(imageFiles.length).map(({ key }) => key),
+  };
+}
+
+function uploadProductFilesToS3(files: File[], presignedItems: PresignUploadItem[]): Promise<void[]> {
+  return Promise.all(files.map((file, index) => uploadPresignedFile(file, presignedItems[index])));
+}
+
+function todayAsDateInputValue() {
+  const today = new Date();
+  const timezoneOffset = today.getTimezoneOffset() * 60_000;
+  return new Date(today.getTime() - timezoneOffset).toISOString().slice(0, 10);
+}
+
+function formatSalePeriod(startDate: string, endDate: string) {
+  return `${startDate.replaceAll("-", ".")} ~ ${endDate.replaceAll("-", ".")}`;
 }

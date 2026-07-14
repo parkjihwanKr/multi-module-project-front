@@ -5,6 +5,7 @@ type FileUploadBoxProps = {
   label: string;
   multiple?: boolean;
   onFilesChange: (value: string) => void;
+  onSelectedFilesChange?: (files: File[]) => void;
   selectedText?: (count: number) => string;
 };
 
@@ -15,6 +16,7 @@ export default function FileUploadBox({
   label,
   multiple = true,
   onFilesChange,
+  onSelectedFilesChange,
   selectedText = (count) => `${count}개 선택됨`,
 }: FileUploadBoxProps) {
   const fileList = splitCsv(files);
@@ -28,7 +30,11 @@ export default function FileUploadBox({
         multiple={multiple}
         accept={accept}
         type="file"
-        onChange={(event) => onFilesChange(getFileNames(event.currentTarget.files))}
+        onChange={(event) => {
+          const selectedFiles = Array.from(event.currentTarget.files ?? []);
+          onFilesChange(getFileNames(event.currentTarget.files));
+          onSelectedFilesChange?.(selectedFiles);
+        }}
       />
     </label>
   );
