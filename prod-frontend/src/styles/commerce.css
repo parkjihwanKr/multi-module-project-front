@@ -805,6 +805,14 @@ button.hub-card {
   font-weight: 900;
 }
 
+.my-products-status-filter {
+  min-width: 148px;
+  color: var(--accent-strong);
+  background: var(--surface-warm);
+  border-color: var(--accent-soft);
+  font-weight: 900;
+}
+
 .my-promotions-page {
   position: relative;
   z-index: 1;

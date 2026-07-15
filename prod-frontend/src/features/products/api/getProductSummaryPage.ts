@@ -5,6 +5,7 @@ import {
   PRODUCT_CATEGORY_CODES,
   PRODUCT_TAG_CODES,
   type ProductCategoryCode,
+  type ProductStatusCode,
   type ProductTagCode,
 } from "../constants/types";
 import type { ProductSummary } from "../types";
@@ -13,6 +14,7 @@ export type ProductSummaryPageRequest = {
   cursor?: string | null;
   size?: number;
   status?: string;
+  mine?: boolean;
 };
 
 type ProductSummaryPageApiItem = {
@@ -43,6 +45,15 @@ type PageResult<T> = {
 
 const categoryCodes = new Set<string>(PRODUCT_CATEGORY_CODES);
 const tagCodes = new Set<string>(PRODUCT_TAG_CODES);
+const PRODUCT_STATUS_CODES = new Set<string>([
+  "ACTIVE",
+  "ON_SALE",
+  "SOLD_OUT",
+  "REVIEW_PENDING",
+  "REJECTED",
+  "COMING_SOON",
+  "DELETED",
+]);
 
 export async function getProductSummaryPage(
   accessToken: string,
@@ -51,6 +62,7 @@ export async function getProductSummaryPage(
   const url = new URL("/v1/products/summarized", API_GATEWAY);
   url.searchParams.set("size", String(request.size ?? 20));
   url.searchParams.set("status", request.status ?? "ON_SALE");
+  url.searchParams.set("mine", String(request.mine ?? false));
 
   if (request.cursor) {
     url.searchParams.set("cursor", request.cursor);
@@ -68,13 +80,13 @@ export async function getProductSummaryPage(
   const data = await readStandardResponse<PageResult<ProductSummaryPageApiItem>>(response, "Get product summary page");
 
   return {
-    items: (data.items ?? []).map(toProductSummary),
+    items: (data.items ?? []).map((item) => toProductSummary(item, request.status)),
     nextCursor: data.nextCursor ?? null,
     hasMore: Boolean(data.hasMore),
   };
 }
 
-function toProductSummary(item: ProductSummaryPageApiItem): ProductSummary {
+function toProductSummary(item: ProductSummaryPageApiItem, requestedStatus?: string): ProductSummary {
   const category = toProductCategory(item.categories);
   const tag = toProductTag(category);
   const coverImageKey = item.coverImageKey || item.imageKeyList?.[0] || item.name || item.id;
@@ -86,12 +98,17 @@ function toProductSummary(item: ProductSummaryPageApiItem): ProductSummary {
     tags: [tag],
     color: "BLACK",
     size: "M",
-    status: "ON_SALE",
+    status: toProductStatus(requestedStatus),
     type: "GENERAL",
     imageLabel: createImageLabel(coverImageKey, item.name ?? item.id),
     tag: `#${tag}`,
     kind: "product",
   };
+}
+
+function toProductStatus(value: string | undefined): ProductStatusCode {
+  const status = value?.trim().toUpperCase();
+  return status && PRODUCT_STATUS_CODES.has(status) ? (status as ProductStatusCode) : "ON_SALE";
 }
 
 function toProductCategory(value: string | null | undefined): ProductCategoryCode {

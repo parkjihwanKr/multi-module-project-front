@@ -80,6 +80,7 @@ export function useProductsPage(mode: ProductPageMode) {
     void authorize((accessToken) =>
       getProductSummaryPage(accessToken, {
         cursor: currentSummaryPageCursor,
+        mine: false,
         size: PRODUCTS_PER_PAGE,
         status: "ON_SALE",
       }),

@@ -1,13 +1,10 @@
-import { Link, useNavigate } from "react-router-dom";
+import {Link, useNavigate} from "react-router-dom";
 import SiteLayout from "../../../components/SiteLayout";
-import benefitSafeIcon from "../../../asset/icon/products/benefit-safe.svg";
-import benefitShippingIcon from "../../../asset/icon/products/benefit-shipping.svg";
-import benefitTodayIcon from "../../../asset/icon/products/benefit-today.svg";
 import ProductDetails from "../components/ProductDetails";
 import ProductImage from "../components/ProductImage";
 import ProductOrder from "../components/ProductOrder";
 import ProductSellerInfo from "../components/ProductSellerInfo";
-import { useProductDetailPage } from "../hooks/useProductDetailPage";
+import {useProductDetailPage} from "../hooks/useProductDetailPage";
 import ProductBenefitSection from "../components/ProductBenefitSection";
 
 export default function ProductDetailPage() {

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import productBoxIcon from "../../../asset/icon/products/product-box.svg";
 import FormSection from "../../../components/FormSection";
 import SiteLayout from "../../../components/SiteLayout";
@@ -7,12 +7,9 @@ import { useAuth } from "../../auth/hooks/useAuth";
 import { ACCESS_TOKEN_ROLE_CLAIM } from "../../auth/api/jwtClaims";
 import { checkProductNameAvailability } from "../api/checkProductNameAvailability";
 import { createProductDraft, type CreateProductDraftRequest } from "../api/createProductDraft";
+import ProductDraftCreateSuccessModal from "../components/ProductDraftCreateSuccessModal";
 import ProductNameCheckModal from "../components/ProductNameCheckModal";
-import {
-  type PresignUploadItem,
-  presignUploads,
-  uploadPresignedFile,
-} from "../../files/api/presignUploads";
+import { uploadProductDraftFiles } from "../api/uploadProductDraftFiles";
 import {
   categoryLabels,
   categoryOptions,
@@ -30,6 +27,7 @@ import {
   visibilityOptions,
 } from "../components/ProductFormShared";
 import type { ProductCategoryCode, ProductColorCode, ProductSizeCode, ProductTagCode } from "../constants/types";
+import { formatSalePeriod, todayAsDateInputValue, toUtcEndOfDay, toUtcStartOfDay } from "../utils/salePeriod";
 
 type DraftForm = {
   category: ProductCategoryCode;
@@ -74,6 +72,7 @@ export default function ProductDraftCreatePage() {
   const [certificateFiles, setCertificateFiles] = useState<File[]>([]);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [message, setMessage] = useState("");
+  const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [nameCheckState, setNameCheckState] = useState<"idle" | "checking" | "available" | "error">("idle");
   const [nameCheckModalMessage, setNameCheckModalMessage] = useState<string | null>(null);
@@ -100,6 +99,16 @@ export default function ProductDraftCreatePage() {
       saleEndAt: current.saleEndAt < saleStartAt ? saleStartAt : current.saleEndAt,
     }));
   };
+
+  const updateProductType = (type: ProductTypeEditableCode) => {
+    setForm((current) => ({
+      ...current,
+      type,
+      ...(type === "GENERAL" ? {} : { color: "BLACK", quantity: "10000", size: "M" }),
+    }));
+  };
+
+  const isEmojiProduct = form.type === "EMOJI" || form.type === "MEME_EMOJI";
 
   const handleCheckProductName = async () => {
     const productName = form.name.trim();
@@ -143,11 +152,12 @@ export default function ProductDraftCreatePage() {
     try {
       setIsSubmitting(true);
       const response = await authorize(async (accessToken) => {
-        const uploadedFiles = await uploadProductFiles(accessToken, form.name.trim(), imageFiles, certificateFiles);
+        const uploadedFiles = await uploadProductDraftFiles(accessToken, form.name.trim(), imageFiles, certificateFiles);
         const request = toCreateProductDraftRequest(form, uploadedFiles.imageKeys, uploadedFiles.certificateKeys);
         return createProductDraft(accessToken, request);
       });
-      setMessage(response.message || "상품 초안이 저장되었습니다. 나의 상품에서 계속 수정할 수 있습니다.");
+      setMessage("");
+      setIsSuccessModalOpen(true);
     } catch {
       setMessage("상품 초안 저장에 실패했습니다. 입력값과 로그인 상태를 확인해 주세요.");
     } finally {
@@ -227,7 +237,7 @@ export default function ProductDraftCreatePage() {
                 </label>
                 <label>
                   <span>상품 유형</span>
-                  <CommerceSelect ariaLabel="상품 유형" options={typeOptions} value={form.type} onChange={(value) => updateForm("type", value)} />
+                  <CommerceSelect ariaLabel="상품 유형" options={typeOptions} value={form.type} onChange={updateProductType} />
                 </label>
               </div>
             </FormSection>
@@ -255,15 +265,15 @@ export default function ProductDraftCreatePage() {
                   <span>
                     초기 수량 <b>*</b>
                   </span>
-                  <input required inputMode="numeric" placeholder="10" value={form.quantity} onChange={(event) => updateForm("quantity", event.target.value)} />
+                  <input required inputMode="numeric" placeholder="10" value={form.quantity} onChange={(event) => updateForm("quantity", event.target.value)} disabled={isEmojiProduct} />
                 </label>
                 <label>
                   <span>색상</span>
-                  <CommerceSelect ariaLabel="상품 색상" options={colorOptions} value={form.color} onChange={(value) => updateForm("color", value)} />
+                  <CommerceSelect ariaLabel="상품 색상" options={colorOptions} value={form.color} onChange={(value) => updateForm("color", value)} disabled={isEmojiProduct} />
                 </label>
                 <label>
                   <span>사이즈</span>
-                  <CommerceSelect ariaLabel="상품 사이즈" options={sizeOptions} value={form.size} onChange={(value) => updateForm("size", value)} />
+                  <CommerceSelect ariaLabel="상품 사이즈" options={sizeOptions} value={form.size} onChange={(value) => updateForm("size", value)} disabled={isEmojiProduct} />
                 </label>
               </div>
             </FormSection>
@@ -378,16 +388,12 @@ export default function ProductDraftCreatePage() {
                 {message}
               </p>
             ) : null}
-            {message ? (
-              <Link className="product-form-secondary-action" to="/products/my">
-                나의 상품으로 이동
-              </Link>
-            ) : null}
           </aside>
         </form>
         {nameCheckModalMessage ? (
           <ProductNameCheckModal message={nameCheckModalMessage} onClose={() => setNameCheckModalMessage(null)} />
         ) : null}
+        {isSuccessModalOpen ? <ProductDraftCreateSuccessModal onClose={() => setIsSuccessModalOpen(false)} /> : null}
       </section>
     </SiteLayout>
   );
@@ -413,60 +419,9 @@ function toCreateProductDraftRequest(
     price: price || undefined,
     productTags: form.tags,
     quantity: Number.isFinite(quantity) && quantity > 0 ? quantity : undefined,
-    saleEndAt: form.saleEndAt,
-    saleStartAt: form.saleStartAt,
+    saleEndAt: toUtcEndOfDay(form.saleEndAt),
+    saleStartAt: toUtcStartOfDay(form.saleStartAt),
     searchable: form.searchable === "TRUE",
     size: form.size,
   };
-}
-
-async function uploadProductFiles(
-  accessToken: string,
-  productName: string,
-  imageFiles: File[],
-  certificateFiles: File[],
-): Promise<{ imageKeys: string[]; certificateKeys: string[] }> {
-  const files = [
-    ...imageFiles.map((file) => ({ file, type: "product-image" as const })),
-    ...certificateFiles.map((file) => ({ file, type: "product-cert" as const })),
-  ];
-
-  if (!files.length) {
-    return { imageKeys: [], certificateKeys: [] };
-  }
-
-  const presignedItems = await presignUploads(accessToken, {
-    files: files.map(({ file, type }) => ({
-      filename: file.name,
-      mimeType: file.type || "application/octet-stream",
-      productName,
-      size: file.size,
-      type,
-    })),
-  });
-
-  if (presignedItems.length !== files.length) {
-    throw new Error("Presign upload failed: file count mismatch");
-  }
-
-  await uploadProductFilesToS3(files.map(({ file }) => file), presignedItems);
-
-  return {
-    imageKeys: presignedItems.slice(0, imageFiles.length).map(({ key }) => key),
-    certificateKeys: presignedItems.slice(imageFiles.length).map(({ key }) => key),
-  };
-}
-
-function uploadProductFilesToS3(files: File[], presignedItems: PresignUploadItem[]): Promise<void[]> {
-  return Promise.all(files.map((file, index) => uploadPresignedFile(file, presignedItems[index])));
-}
-
-function todayAsDateInputValue() {
-  const today = new Date();
-  const timezoneOffset = today.getTimezoneOffset() * 60_000;
-  return new Date(today.getTime() - timezoneOffset).toISOString().slice(0, 10);
-}
-
-function formatSalePeriod(startDate: string, endDate: string) {
-  return `${startDate.replaceAll("-", ".")} ~ ${endDate.replaceAll("-", ".")}`;
 }

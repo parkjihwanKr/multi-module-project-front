@@ -6,6 +6,7 @@ export type CommerceSelectOption<T extends string = string> = {
 type CommerceSelectProps<T extends string = string> = {
   ariaLabel: string;
   className?: string;
+  disabled?: boolean;
   options: CommerceSelectOption<T>[];
   value: T;
   onChange: (value: T) => void;
@@ -14,6 +15,7 @@ type CommerceSelectProps<T extends string = string> = {
 export default function CommerceSelect<T extends string = string>({
   ariaLabel,
   className = "",
+  disabled = false,
   options,
   value,
   onChange,
@@ -22,6 +24,7 @@ export default function CommerceSelect<T extends string = string>({
     <select
       aria-label={ariaLabel}
       className={`commerce-select${className ? ` ${className}` : ""}`}
+      disabled={disabled}
       value={value}
       onChange={(event) => onChange(event.target.value as T)}
     >
