@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import type { OwnedReactionResource } from "../../../components/CommentReactionThread";
 import { guestSession } from "../../auth/api/authSession";
+import { useAuth } from "../../auth/hooks/useAuth";
 import { addCartItem } from "../../cart/api/addCartItem";
 import { deleteCartItems } from "../../cart/api/deleteCartItems";
 import { createComment, createReply, deleteComment, deleteReply, patchComment, patchReply } from "../../posts/api/comments";
@@ -23,6 +24,7 @@ import type { ReviewPanel } from "../components/ProductReviews";
 
 export function useProductDetailPage() {
   const { productId } = useParams();
+  const { authStatus, authorize } = useAuth();
   const [product, setProduct] = useState<ProductDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
@@ -39,15 +41,26 @@ export function useProductDetailPage() {
   const [isCartToggling, setIsCartToggling] = useState(false);
 
   useEffect(() => {
+    if (authStatus === "checking") {
+      return;
+    }
+
     setIsLoading(true);
-    void getProductDetail(productId).then((nextProduct) => {
-      setProduct(nextProduct);
-      setIsLoading(false);
-      setQuantity(1);
-      setCartItemId(null);
-      setMyReactionIdsByTarget({});
-    });
-  }, [productId]);
+    const detailRequest =
+      authStatus === "authenticated"
+        ? authorize((accessToken) => getProductDetail(productId, accessToken))
+        : getProductDetail(productId);
+
+    void detailRequest
+      .then((nextProduct) => {
+        setProduct(nextProduct);
+        setQuantity(1);
+        setCartItemId(null);
+        setMyReactionIdsByTarget({});
+      })
+      .catch(() => setProduct(null))
+      .finally(() => setIsLoading(false));
+  }, [authStatus, authorize, productId]);
 
   const totalPrice = useMemo(() => (product ? product.price * quantity : 0), [product, quantity]);
 

@@ -35,6 +35,7 @@ type ProductDetailsApiResponse = {
   imageListToString?: string[] | null;
   coverImageKey?: string | null;
   imageKeyList?: string[] | null;
+  tags?: string[] | null;
   certVisibility: boolean;
   viewCount: number;
 };
@@ -69,7 +70,10 @@ const productPrices: Record<string, number> = {
   "mememoji-reaction": 7900,
 };
 
-export async function getProductDetail(productId: string | undefined): Promise<ProductDetail | null> {
+export async function getProductDetail(
+  productId: string | undefined,
+  accessToken?: string,
+): Promise<ProductDetail | null> {
   if (!productId) {
     return null;
   }
@@ -78,7 +82,10 @@ export async function getProductDetail(productId: string | undefined): Promise<P
     const response = await fetch(new URL(`/v1/products/${encodeURIComponent(productId)}`, API_GATEWAY), {
       method: "GET",
       credentials: REQUEST_CREDENTIALS.INCLUDE,
-      headers: { Accept: "application/json" },
+      headers: {
+        Accept: "application/json",
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+      },
     });
 
     const data = await readStandardResponse<ProductDetailsApiResponse>(response, "Product detail request");
@@ -120,7 +127,7 @@ function toProductDetail(response: ProductDetailsApiResponse): ProductDetail {
       responseRate: 97,
       shippedFrom: "MeMeowHub 물류센터",
     },
-    tags: createApiProductTags(category, response.status, response.ownerNickname),
+    tags: toProductTags(response.tags, category, response.status, response.ownerNickname),
     reviews: createMockReviews(response.id),
   };
 }
@@ -181,6 +188,20 @@ function createApiProductTags(category: string | null, status: string | null, ow
     status ? `#${status}` : "#ON_SALE",
     ownerNickname ? `#${ownerNickname}` : "#MeMeowHub",
   ])).slice(0, 4);
+}
+
+function toProductTags(
+  tags: string[] | null | undefined,
+  category: string | null,
+  status: string | null,
+  ownerNickname: string | null,
+) {
+  const productTags = tags
+    ?.map((tag) => tag.trim())
+    .filter(Boolean)
+    .map((tag) => (tag.startsWith("#") ? tag : `#${tag}`));
+
+  return productTags?.length ? Array.from(new Set(productTags)).slice(0, 4) : createApiProductTags(category, status, ownerNickname);
 }
 
 function toProductKind(category: string): ProductSummary["kind"] {

@@ -9,6 +9,7 @@ import {
   type ProductTagCode,
 } from "../constants/types";
 import type { ProductSummary } from "../types";
+import { toPublicProductImageUrl } from "../utils/productImage";
 
 export type ProductSummaryPageRequest = {
   cursor?: string | null;
@@ -101,6 +102,7 @@ function toProductSummary(item: ProductSummaryPageApiItem, requestedStatus?: str
     status: toProductStatus(requestedStatus),
     type: "GENERAL",
     imageLabel: createImageLabel(coverImageKey, item.name ?? item.id),
+    coverImageUrl: toPublicProductImageUrl(item.coverImageKey || item.imageKeyList?.[0]),
     tag: `#${tag}`,
     kind: "product",
   };

@@ -139,4 +139,5 @@ export type ProductSummary = {
   status: ProductStatusCode;
   type: ProductTypeCode;
   imageLabel: string;
+  coverImageUrl?: string;
 };

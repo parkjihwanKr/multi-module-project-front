@@ -8,6 +8,7 @@ import { productPageTabs, productPageTitles } from "../constants/productPage";
 import { useProductsPage } from "../hooks/useProductsPage";
 import type { ProductPageMode } from "../types";
 import { getProductTagLabel, getProductTagPathValue } from "../utils/productDisplay";
+import { fillProductGridItems, isEmptyProductGridItem } from "../utils/productGridPlaceholders";
 
 type ProductsPageProps = {
   mode?: ProductPageMode;
@@ -30,6 +31,7 @@ export default function ProductsPage({ mode = "all" }: ProductsPageProps) {
     setPendingCartProduct,
     setPendingRemoveCartProduct,
   } = useProductsPage(mode);
+  const gridProducts = fillProductGridItems(visibleProducts);
 
   return (
     <SiteLayout>
@@ -46,12 +48,14 @@ export default function ProductsPage({ mode = "all" }: ProductsPageProps) {
           </nav>
         </header>
         <div className="product-grid products-page-grid">
-          {visibleProducts.map((product) => {
+          {gridProducts.map((product) => {
             const isAdded = addedProductIds.includes(product.id);
+            const isPlaceholder = isEmptyProductGridItem(product);
 
             return (
-              <article className="product-card" key={product.id}>
-                <button
+              <article className={`product-card${isPlaceholder ? " product-card-placeholder" : ""}`} key={product.id}>
+                {!isPlaceholder ? (
+                  <button
                   className={`product-cart-badge${isAdded ? " is-added" : ""}`}
                   type="button"
                   onClick={() => (isAdded ? setPendingRemoveCartProduct(product) : setPendingCartProduct(product))}
@@ -59,23 +63,34 @@ export default function ProductsPage({ mode = "all" }: ProductsPageProps) {
                   aria-pressed={isAdded}
                 >
                   <img src={cartIcon} alt="" aria-hidden="true" />
-                </button>
-                <Link className="product-card-link" to={`/products/${product.id}`}>
+                  </button>
+                ) : null}
+                {isPlaceholder ? (
+                  <div className="product-card-link product-card-link-placeholder" aria-label="상품 준비 중">
+                    <div className="product-image" aria-hidden="true">
+                      <span>{product.imageLabel}</span>
+                    </div>
+                    <h3>{product.title}</h3>
+                  </div>
+                ) : (
+                  <Link className="product-card-link" to={`/products/${product.id}`}>
                   <div className="product-image" aria-hidden="true">
                     <span>{product.imageLabel}</span>
                   </div>
                   <h3>{product.title}</h3>
-                </Link>
-                <Link className="product-tag-link" to={`/products/all?tag=${encodeURIComponent(getProductTagPathValue(product))}`}>
+                  </Link>
+                )}
+                {isPlaceholder ? <span className="product-tag-link">#COMING SOON</span> : (
+                  <Link className="product-tag-link" to={`/products/all?tag=${encodeURIComponent(getProductTagPathValue(product))}`}>
                   {getProductTagLabel(product)}
-                </Link>
+                  </Link>
+                )}
               </article>
             );
           })}
         </div>
         {isLoadingProducts ? <p className="products-status" role="status">상품 목록을 불러오고 있습니다.</p> : null}
         {productsErrorMessage ? <p className="products-status" role="status">{productsErrorMessage}</p> : null}
-        {!isLoadingProducts && !visibleProducts.length ? <p className="products-status">표시할 상품이 없습니다.</p> : null}
         <Pagination
           ariaLabel="상품 페이지 이동"
           currentPage={currentPage}

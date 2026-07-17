@@ -8,6 +8,7 @@ import { ACCESS_TOKEN_ROLE_CLAIM } from "../../auth/api/jwtClaims";
 import { checkProductNameAvailability } from "../api/checkProductNameAvailability";
 import { createProductDraft, type CreateProductDraftRequest } from "../api/createProductDraft";
 import ProductDraftCreateSuccessModal from "../components/ProductDraftCreateSuccessModal";
+import { hasProductManagementRole } from "../utils/productAccess";
 import ProductNameCheckModal from "../components/ProductNameCheckModal";
 import { uploadProductDraftFiles } from "../api/uploadProductDraftFiles";
 import {
@@ -82,8 +83,7 @@ export default function ProductDraftCreatePage() {
   const previewName = form.name.trim() || "상품명을 입력해 주세요";
   const previewDescription = form.description.trim() || "상품 설명을 입력하면 미리보기에 반영됩니다.";
   const previewPrice = Number(form.price.replaceAll(",", "")) || 0;
-  const role = String(user?.role ?? claims[ACCESS_TOKEN_ROLE_CLAIM] ?? claims.role ?? "").replace(/^ROLE_/, "");
-  const canCreateDraft = ["SELLER", "ILLUSTRATOR"].includes(role);
+  const canCreateDraft = [user?.role, claims[ACCESS_TOKEN_ROLE_CLAIM], claims.role].some(hasProductManagementRole);
 
   const updateForm = <K extends keyof DraftForm>(key: K, value: DraftForm[K]) => {
     setForm((current) => ({ ...current, [key]: value }));

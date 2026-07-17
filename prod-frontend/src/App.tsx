@@ -36,7 +36,11 @@ import MyProductsPage from "./features/products/pages/MyProductsPage";
 import ProductDraftCreatePage from "./features/products/pages/ProductDraftCreatePage";
 import ProductEditPage from "./features/products/pages/ProductEditPage";
 import ProductHubPage from "./features/products/pages/ProductHubPage";
+import ProductManagementRoute from "./features/products/components/ProductManagementRoute";
+import ProductReviewRoute from "./features/products/components/ProductReviewRoute";
 import ProductsPage from "./features/products/pages/ProductsPage";
+import ProductReviewPage from "./features/products/pages/ProductReviewPage";
+import ProductReviewDecisionPage from "./features/products/pages/ProductReviewDecisionPage";
 import TagProductsPage from "./features/products/pages/TagProductsPage";
 import MyPromotionsPage from "./features/promotions/pages/MyPromotionsPage";
 import PromotionDetailPage from "./features/promotions/pages/PromotionDetailPage";
@@ -106,9 +110,11 @@ export default function App() {
         <Route path="/products/memeemojis" element={<ProductsPage mode="mememoji" />} />
         <Route path="/products/categories" element={<CategoryProductsPage />} />
         <Route path="/products/tags" element={<TagProductsPage />} />
-        <Route path="/products/my" element={<MyProductsPage />} />
-        <Route path="/products/my/:productId/edit" element={<ProductEditPage />} />
-        <Route path="/products/drafts/new" element={<ProductDraftCreatePage />} />
+        <Route path="/products/my" element={<ProductManagementRoute><MyProductsPage /></ProductManagementRoute>} />
+        <Route path="/products/my/:productId/edit" element={<ProductManagementRoute><ProductEditPage /></ProductManagementRoute>} />
+        <Route path="/products/drafts/new" element={<ProductManagementRoute><ProductDraftCreatePage /></ProductManagementRoute>} />
+        <Route path="/products/reviews" element={<ProductReviewRoute><ProductReviewPage /></ProductReviewRoute>} />
+        <Route path="/products/reviews/:productId" element={<ProductReviewRoute><ProductReviewDecisionPage /></ProductReviewRoute>} />
         <Route path="/products/:productId" element={<ProductDetailPage />} />
         <Route path="/cart" element={<CartPage />} />
         <Route

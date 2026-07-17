@@ -1,9 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import productBoxIcon from "../../../asset/icon/products/product-box.svg";
+import ConfirmActionButtons from "../../../components/ConfirmActionButtons";
 import FormSection from "../../../components/FormSection";
 import SiteLayout from "../../../components/SiteLayout";
+import HeaderModal from "../../../components/header/HeaderModal";
+import { useAuth } from "../../auth/hooks/useAuth";
+import { checkProductNameAvailability } from "../api/checkProductNameAvailability";
 import { patchProduct } from "../api/patchProduct";
+import ProductNameCheckModal from "../components/ProductNameCheckModal";
 import {
   categoryLabels,
   categoryOptions,
@@ -21,6 +26,7 @@ import {
   visibilityOptions,
 } from "../components/ProductFormShared";
 import { products } from "../constants/mockProducts";
+import { formatSalePeriod, todayAsDateInputValue, toUtcEndOfDay, toUtcStartOfDay } from "../utils/salePeriod";
 import type {
   ProductCategoryCode,
   ProductColorCode,
@@ -40,6 +46,8 @@ type ProductEditForm = {
   name: string;
   price: string;
   quantity: string;
+  saleEndAt: string;
+  saleStartAt: string;
   searchable: SearchableOption;
   size: ProductSizeCode;
   tags: ProductTagCode[];
@@ -47,18 +55,30 @@ type ProductEditForm = {
 };
 
 export default function ProductEditPage() {
+  const location = useLocation();
   const navigate = useNavigate();
+  const { authorize } = useAuth();
   const { productId } = useParams();
   const [product, setProduct] = useState<ProductSummary | null>(null);
   const [form, setForm] = useState<ProductEditForm | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState("");
+  const [nameCheckState, setNameCheckState] = useState<"idle" | "checking" | "available" | "error">("idle");
+  const [nameCheckModalMessage, setNameCheckModalMessage] = useState<string | null>(null);
+  const [isUnchangedNameConfirmOpen, setIsUnchangedNameConfirmOpen] = useState(false);
+  const [isUnchangedNameConfirmed, setIsUnchangedNameConfirmed] = useState(false);
+  const [unchangedNameConfirmationAction, setUnchangedNameConfirmationAction] = useState<"check" | "submit">("check");
+  const navigationProduct = (location.state as { product?: ProductSummary } | null)?.product;
 
   useEffect(() => {
-    const foundProduct = products.find((item) => item.id === productId) ?? null;
-    setProduct(foundProduct);
-    setForm(foundProduct ? toEditForm(foundProduct) : null);
-  }, [productId]);
+    const foundProduct =
+      navigationProduct?.id === productId
+        ? navigationProduct
+        : products.find((item) => item.id === productId) ?? null;
+    const resolvedProduct = foundProduct ?? null;
+    setProduct(resolvedProduct);
+    setForm(resolvedProduct ? toEditForm(resolvedProduct) : null);
+  }, [navigationProduct, productId]);
 
   const imageList = useMemo(() => splitCsv(form?.imageKeys ?? ""), [form?.imageKeys]);
   const certList = useMemo(() => splitCsv(form?.certificateKeys ?? ""), [form?.certificateKeys]);
@@ -66,6 +86,18 @@ export default function ProductEditPage() {
 
   const updateForm = <K extends keyof ProductEditForm>(key: K, value: ProductEditForm[K]) => {
     setForm((current) => (current ? { ...current, [key]: value } : current));
+    if (key === "name") {
+      setNameCheckState("idle");
+      setIsUnchangedNameConfirmed(false);
+    }
+  };
+
+  const updateSaleStartAt = (saleStartAt: string) => {
+    setForm((current) => current ? {
+      ...current,
+      saleStartAt,
+      saleEndAt: current.saleEndAt < saleStartAt ? saleStartAt : current.saleEndAt,
+    } : current);
   };
 
   const updateImageKeys = (value: string) => {
@@ -81,9 +113,34 @@ export default function ProductEditPage() {
     );
   };
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const handleCheckProductName = async () => {
+    if (!form) return;
+    const productName = form.name.trim();
 
+    if (!productName) {
+      setNameCheckState("error");
+      setNameCheckModalMessage("상품명을 입력한 뒤 중복 체크를 진행해 주세요.");
+      return;
+    }
+
+    if (product && productName === product.title) {
+      setUnchangedNameConfirmationAction("check");
+      setIsUnchangedNameConfirmOpen(true);
+      return;
+    }
+
+    setNameCheckState("checking");
+    try {
+      await authorize((accessToken) => checkProductNameAvailability(accessToken, productName));
+      setNameCheckState("available");
+      setNameCheckModalMessage("해당 상품명은 사용할 수 있습니다.");
+    } catch {
+      setNameCheckState("error");
+      setNameCheckModalMessage("해당 상품명은 중복된 상품명입니다.");
+    }
+  };
+
+  const submitPatch = async (includeName: boolean) => {
     if (!productId || !form) {
       return;
     }
@@ -106,7 +163,7 @@ export default function ProductEditPage() {
     setMessage("");
 
     try {
-      await patchProduct(productId, {
+      await authorize((accessToken) => patchProduct(accessToken, productId, {
         category: form.category,
         certificateKeyList,
         color: form.color,
@@ -114,20 +171,42 @@ export default function ProductEditPage() {
         description: form.description.trim(),
         imageKeyList,
         isCertVisibility: form.certVisibility === "PUBLIC",
-        name: form.name.trim(),
+        ...(includeName ? { name: form.name.trim() } : {}),
         price: form.price.trim(),
         productTags: form.tags,
         quantity: Number(form.quantity) || undefined,
+        saleEndAt: toUtcEndOfDay(form.saleEndAt),
+        saleStartAt: toUtcStartOfDay(form.saleStartAt),
         searchable: form.searchable === "TRUE",
         size: form.size,
         type: form.type,
-      });
+      }));
       navigate("/products/my");
     } catch {
       setMessage("상품 수정에 실패했습니다. 잠시 후 다시 시도해 주세요.");
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!product || !form) return;
+
+    const nameChanged = form.name.trim() !== product.title;
+    if (nameChanged && nameCheckState !== "available") {
+      setNameCheckState("error");
+      setNameCheckModalMessage("변경한 상품명은 중복 체크를 먼저 완료해 주세요.");
+      return;
+    }
+
+    if (!nameChanged && !isUnchangedNameConfirmed) {
+      setUnchangedNameConfirmationAction("submit");
+      setIsUnchangedNameConfirmOpen(true);
+      return;
+    }
+
+    await submitPatch(nameChanged);
   };
 
   if (!product || !form) {
@@ -162,10 +241,16 @@ export default function ProductEditPage() {
                 <span>
                   상품명 <b>*</b>
                 </span>
-                <div className="promotion-create-input-count">
-                  <input required maxLength={80} value={form.name} onChange={(event) => updateForm("name", event.target.value)} />
-                  <small>{form.name.length} / 80</small>
+                <div className="product-name-check-row">
+                  <div className="promotion-create-input-count">
+                    <input required maxLength={80} value={form.name} onChange={(event) => updateForm("name", event.target.value)} />
+                    <small>{form.name.length} / 80</small>
+                  </div>
+                  <button className="product-name-check-button" type="button" disabled={nameCheckState === "checking"} onClick={() => void handleCheckProductName()}>
+                    {nameCheckState === "checking" ? "확인 중" : "중복 체크"}
+                  </button>
                 </div>
+                {nameCheckState === "available" ? <small className="product-name-check-status">사용 가능한 상품명입니다.</small> : null}
               </label>
               <label className="promotion-create-field">
                 <span>상품 설명</span>
@@ -218,6 +303,14 @@ export default function ProductEditPage() {
                 <label>
                   <span>사이즈</span>
                   <CommerceSelect ariaLabel="상품 사이즈" options={sizeOptions} value={form.size} onChange={(value) => updateForm("size", value)} />
+                </label>
+                <label>
+                  <span>판매 시작일 <b>*</b></span>
+                  <input required type="date" value={form.saleStartAt} onChange={(event) => updateSaleStartAt(event.target.value)} />
+                </label>
+                <label>
+                  <span>판매 종료일 <b>*</b></span>
+                  <input required min={form.saleStartAt} type="date" value={form.saleEndAt} onChange={(event) => updateForm("saleEndAt", event.target.value)} />
                 </label>
               </div>
             </FormSection>
@@ -315,6 +408,29 @@ export default function ProductEditPage() {
             ) : null}
           </aside>
         </form>
+        {nameCheckModalMessage ? <ProductNameCheckModal message={nameCheckModalMessage} onClose={() => setNameCheckModalMessage(null)} /> : null}
+        {isUnchangedNameConfirmOpen ? (
+          <HeaderModal labelledBy="unchanged-product-name-title" onClose={() => setIsUnchangedNameConfirmOpen(false)}>
+            <header className="header-modal-header">
+              <h2 id="unchanged-product-name-title">상품명 확인</h2>
+            </header>
+            <div className="header-modal-content">
+              <p className="modal-center-message">현재 상품명이 변경되지 않았습니다. 그대로 사용하시겠습니까?</p>
+              <ConfirmActionButtons
+                confirmLabel="그대로 수정"
+                onCancel={() => setIsUnchangedNameConfirmOpen(false)}
+                onConfirm={() => {
+                  setIsUnchangedNameConfirmOpen(false);
+                  setIsUnchangedNameConfirmed(true);
+                  setNameCheckState("available");
+                  if (unchangedNameConfirmationAction === "submit") {
+                    void submitPatch(false);
+                  }
+                }}
+              />
+            </div>
+          </HeaderModal>
+        ) : null}
       </section>
     </SiteLayout>
   );
@@ -332,6 +448,8 @@ function toEditForm(product: ProductSummary): ProductEditForm {
     name: product.title,
     price: "12900",
     quantity: "10",
+    saleEndAt: todayAsDateInputValue(),
+    saleStartAt: todayAsDateInputValue(),
     searchable: "TRUE",
     size: product.size,
     tags: [...product.tags],

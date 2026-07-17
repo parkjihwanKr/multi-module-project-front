@@ -25,6 +25,7 @@ env:
   CUSTOM_DOMAINS: ${{ secrets.PROD_CUSTOM_DOMAINS }}                            # optional: "prod.memeowhub.com"
   HOSTED_ZONE_ID: ${{ secrets.HOSTED_ZONE_ID }}                                 # optional: Route53 Hosted Zone ID
   ACM_CERT_ARN: ${{ secrets.ACM_CERT_ARN }}                                     # optional (us-east-1)
+  FILE_STACK_NAME: ${{ secrets.FILE_STACK_NAME || 'memeowhub-file-dev' }}
   APP_PREFIX: "/prod"                                                           # /prod 경로로 배포
 
 jobs:
@@ -42,6 +43,30 @@ jobs:
       - name: Install deps
         working-directory: prod-frontend
         run: npm ci
+
+      - name: Configure AWS credentials for asset origin lookup
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.fork == false
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_TO_ASSUME }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: github-actions-build-frontend
+
+      - name: Resolve public asset CDN origin
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.fork == false
+        run: |
+          asset_origin="$(aws cloudformation describe-stacks \
+            --stack-name "$FILE_STACK_NAME" \
+            --region "$AWS_REGION" \
+            --query "Stacks[0].Outputs[?OutputKey=='PublicAssetBaseUrl'].OutputValue | [0]" \
+            --output text)"
+
+          if [[ -z "$asset_origin" || "$asset_origin" == "None" ]]; then
+            echo "PublicAssetBaseUrl output was not found in stack: $FILE_STACK_NAME" >&2
+            exit 1
+          fi
+
+          echo "VITE_PUBLIC_ASSET_ORIGIN=$asset_origin" >> "$GITHUB_ENV"
 
       - name: Build
         working-directory: prod-frontend

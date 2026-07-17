@@ -797,6 +797,128 @@ button.header-icon-button {
   text-align: center;
 }
 
+.comment-style-modal {
+  display: grid;
+  gap: 20px;
+}
+
+.comment-style-modal-header {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 12px;
+}
+
+.comment-style-modal-header::before {
+  content: "";
+}
+
+.comment-style-modal-header h2 {
+  margin: 0;
+  grid-column: 2;
+  color: #76543d;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 900;
+  text-align: center;
+}
+
+.comment-style-modal-header button {
+  grid-column: 3;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  place-items: center;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+}
+
+.comment-style-modal-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.comment-style-modal-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.comment-style-modal-avatar {
+  position: relative;
+  display: block;
+  width: 54px;
+  height: 54px;
+  flex: 0 0 auto;
+  background: #fffaf5;
+  border: 1px solid #ead9c7;
+  border-radius: 50%;
+  box-shadow: 0 4px 10px rgb(111 82 61 / 10%);
+}
+
+.comment-style-modal-avatar img {
+  display: block;
+  width: 34px;
+  height: 34px;
+  margin: 10px;
+}
+
+.comment-style-modal-author div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.comment-style-modal-author strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.comment-style-modal-author span {
+  color: #9b7960;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.comment-style-modal-message {
+  flex-basis: 100%;
+  width: min(100%, 310px);
+  margin: -4px auto 0;
+  color: #76543d;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.user-action-modal-message {
+  display: grid;
+  gap: 12px;
+}
+
+.user-action-modal-message p {
+  margin: 0;
+}
+
+.comment-style-modal-footer {
+  display: flex;
+  justify-content: center;
+}
+
+.comment-style-modal-footer .modal-action-row {
+  justify-content: center;
+}
+
 .not-implemented-close {
   position: absolute;
   top: -8px;

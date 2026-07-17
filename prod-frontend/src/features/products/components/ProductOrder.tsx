@@ -24,7 +24,9 @@ export default function ProductOrder({
   onToggleCart,
   onOpenPayment,
 }: ProductOrderProps) {
-  const tags = (product.tags?.length ? product.tags : [product.tag]).slice(0, 4);
+  const tags = (product.tags?.length ? product.tags : [product.tag])
+    .map((tag) => (tag.startsWith("#") ? tag : `#${tag}`))
+    .slice(0, 4);
   const [isCouponModalOpen, setIsCouponModalOpen] = useState(false);
 
   return (
