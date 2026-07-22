@@ -5322,6 +5322,157 @@ button.hub-card {
   text-align: center;
 }
 
+.checkout-address-form label {
+  display: grid;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.checkout-address-form input {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid #d9c8b6;
+  border-radius: 8px;
+  color: var(--ink);
+  font: inherit;
+}
+
+.checkout-modal-confirm {
+  min-height: 42px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent-strong);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 900;
+}
+
+.checkout-notice-modal,
+.checkout-payment-modal-content {
+  min-width: min(100%, 320px);
+}
+
+.checkout-payment-modal-content small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.health-check-page {
+  display: grid;
+  width: min(100% - 56px, 1480px);
+  gap: 18px;
+  margin: 26px auto 58px;
+}
+
+.health-check-hero,
+.health-overview,
+.health-detail-panel,
+.health-api-panel {
+  border: 1px solid #eadfD4;
+  border-radius: 22px;
+  background: rgb(255 253 250 / 94%);
+  box-shadow: 0 12px 30px rgb(75 56 36 / 5%);
+}
+
+.health-check-hero {
+  padding: 34px 24px;
+  text-align: center;
+}
+
+.health-check-hero span,
+.health-api-panel header span {
+  color: #896448;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+
+.health-check-hero h1,
+.health-check-hero p,
+.health-summary-card h2,
+.health-detail-panel h2,
+.health-api-panel h2,
+.health-api-panel p {
+  margin: 0;
+}
+
+.health-check-hero h1 {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 4vw, 46px);
+}
+
+.health-check-hero p,
+.health-api-panel p { color: var(--muted); }
+
+.health-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
+  gap: 16px;
+  padding: 20px;
+}
+
+.health-service-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+
+.health-service-card {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  min-height: 170px;
+  padding: 18px 8px;
+  border: 1px solid #eee1d5;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.health-service-card > span {
+  display: grid;
+  width: 72px;
+  height: 72px;
+  place-items: center;
+  border-radius: 50%;
+  background: #f8f1ea;
+  color: #795f47;
+}
+
+.health-service-card img { width: 40px; height: 40px; }
+.health-service-card strong { font-size: 14px; overflow-wrap: anywhere; }
+.health-service-card small, .health-row-status { color: #a28063; font-weight: 800; }
+.health-service-card small { white-space: nowrap; font-size: 11px; }
+.health-service-card small i, .health-status i, .health-row-status i { display: inline-block; width: 12px; height: 12px; margin-right: 7px; border-radius: 50%; background: #bb9d83; vertical-align: -1px; }
+.health-service-card small.is-ready, .health-row-status.is-healthy { color: #4d9847; }
+.health-service-card small.is-ready i, .health-status.is-healthy i, .health-row-status.is-healthy i { background: #53a047; }
+
+.health-summary-card { padding: 10px 12px; }
+.health-summary-card h2 { font-family: var(--font-display); font-size: 19px; }
+.health-status { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 16px 0; color: #a28063; font-size: 28px; }
+.health-status.is-healthy { color: #519747; }
+.health-status i { width: 28px; height: 28px; margin: 0; }
+.health-summary-card dl { margin: 0; }
+.health-summary-card dl div { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px dashed #e3d3c5; }
+.health-summary-card dt { color: var(--muted); }.health-summary-card dd { margin: 0; font-weight: 900; }
+
+.health-detail-panel, .health-api-panel { padding: 24px 20px; }
+.health-detail-panel > header, .health-api-panel > header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.health-detail-panel h2, .health-api-panel h2 { font-family: var(--font-display); font-size: 22px; }
+.health-detail-panel button, .health-api-panel > header button, .health-api-card button { padding: 9px 14px; border: 1px solid #e4d2c0; border-radius: 8px; background: #fffaf5; color: #76563d; font: inherit; font-weight: 900; cursor: pointer; }
+.health-detail-panel button:disabled, .health-api-panel button:disabled { cursor: wait; opacity: .6; }
+.health-detail-table { overflow: hidden; border: 1px solid #ebddd1; border-radius: 12px; }
+.health-table-head, .health-table-row { display: grid; grid-template-columns: 1.15fr .5fr .5fr 1.7fr 1fr; gap: 14px; align-items: center; padding: 14px 20px; }
+.health-table-head { background: #fbf5ef; color: #896448; font-size: 12px; font-weight: 900; }.health-table-row { border-top: 1px solid #f0e5dc; font-size: 13px; }.health-table-row strong { font-size: 14px; }.health-table-row time { color: var(--muted); }
+
+.health-api-panel header > div { display: grid; gap: 4px; }
+.health-api-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.health-api-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 15px; padding: 20px; border: 1px solid #ebddd1; border-radius: 14px; }
+.health-api-card h3, .health-api-card dl, .health-api-card p { margin: 0; }.health-api-card h3 { margin-top: 5px; font-size: 18px; }.health-api-card code { color: #8c6a4d; font-size: 12px; }.health-api-card > strong { color: #a28063; }.health-api-card > strong.is-healthy { color: #519747; }.health-api-card > strong.is-error, .health-api-card p { color: #b5473d; }
+.health-api-card dl { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(3, 1fr); gap: 8px; }.health-api-card dl div { display: grid; gap: 4px; }.health-api-card dt { color: var(--muted); font-size: 12px; }.health-api-card dd { margin: 0; font-size: 13px; font-weight: 800; }.health-api-card button { grid-column: 1 / -1; color: #fff; border: 0; background: linear-gradient(135deg, var(--accent), var(--accent-strong)); }
+
+@media (max-width: 900px) { .health-overview { grid-template-columns: 1fr; }.health-service-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }.health-summary-card { padding: 18px; }.health-check-page { width: min(100% - 28px, 1480px); }.health-table-head { display: none; }.health-table-row { grid-template-columns: 1fr 1fr; }.health-table-row span:nth-child(4), .health-table-row time { grid-column: 1 / -1; }.health-api-grid, .health-api-card dl { grid-template-columns: 1fr; } }
+
 .profile-edit-page form > button {
   min-height: 44px;
   color: #fff;

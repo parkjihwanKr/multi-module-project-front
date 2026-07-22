@@ -2,6 +2,7 @@ import { type FormEvent, useEffect, useState } from "react";
 import CommerceActionButton from "../../../components/CommerceActionButton";
 import { Link } from "react-router-dom";
 import SiteLayout from "../../../components/SiteLayout";
+import HeaderModal from "../../../components/header/HeaderModal";
 import { ACCESS_TOKEN_USER_ID_CLAIM } from "../../auth/api/jwtClaims";
 import { useAuth } from "../../auth/hooks/useAuth";
 import { checkNickname } from "../api/checkNickname";
@@ -37,13 +38,15 @@ const EDITABLE_GENDER_OPTIONS: ReadonlyArray<{ value: EditableUserGender; label:
 ];
 
 export default function ProfileEditPage() {
-  const { authorize, claims, refreshAccessToken, setUser } = useAuth();
+  const { authorize, claims, logout, refreshAccessToken, setUser } = useAuth();
   const [form, setForm] = useState<ProfileForm>(EMPTY_FORM);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState("");
   const [nicknameCheckState, setNicknameCheckState] = useState<NicknameCheckState>("idle");
   const [nicknameCheckMessage, setNicknameCheckMessage] = useState("");
+  const [modalMessage, setModalMessage] = useState<string | null>(null);
+  const [logoutAfterModal, setLogoutAfterModal] = useState(false);
 
   useEffect(() => {
     void authorize(getMyInfo)
@@ -99,6 +102,8 @@ export default function ProfileEditPage() {
       } else {
         setMessage("프로필 정보를 저장했습니다.");
       }
+      setLogoutAfterModal(true);
+      setModalMessage("프로필 정보를 저장했습니다. 다시 로그인해주세요.");
     } catch {
       setMessage("프로필 저장에 실패했습니다. 입력값을 확인한 뒤 다시 시도해 주세요.");
     } finally {
@@ -111,6 +116,15 @@ export default function ProfileEditPage() {
     if (field === "nickname") {
       setNicknameCheckState("idle");
       setNicknameCheckMessage("");
+    }
+  };
+
+  const closeModal = async () => {
+    const shouldLogout = logoutAfterModal;
+    setModalMessage(null);
+    setLogoutAfterModal(false);
+    if (shouldLogout) {
+      await logout();
     }
   };
 
@@ -134,6 +148,7 @@ export default function ProfileEditPage() {
     try {
       const response = await authorize((accessToken) => checkNickname(accessToken, userId, nickname));
       setNicknameCheckState("available");
+      setModalMessage(`${response.nickname}은 사용할 수 있는 닉네임입니다.`);
       setNicknameCheckMessage(`${response.nickname}은 사용할 수 있는 닉네임입니다.`);
     } catch {
       setNicknameCheckState("error");
@@ -162,6 +177,13 @@ export default function ProfileEditPage() {
           <button type="submit" disabled={isLoading || isSubmitting}>{isSubmitting ? "저장 중" : "프로필 저장"}</button>
           {message ? <p role="status">{message}</p> : null}
         </form>
+        {modalMessage ? (
+          <HeaderModal labelledBy="profile-edit-modal-title" onClose={() => void closeModal()}>
+            <h2 id="profile-edit-modal-title">알림</h2>
+            <p>{modalMessage}</p>
+            <CommerceActionButton onClick={() => void closeModal()} variant="primary">확인</CommerceActionButton>
+          </HeaderModal>
+        ) : null}
       </section>
     </SiteLayout>
   );

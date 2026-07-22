@@ -28,6 +28,15 @@ export default function ProductOrder({
     .map((tag) => (tag.startsWith("#") ? tag : `#${tag}`))
     .slice(0, 4);
   const [isCouponModalOpen, setIsCouponModalOpen] = useState(false);
+  const [isOrderUnavailableModalOpen, setIsOrderUnavailableModalOpen] = useState(false);
+
+  const handleOpenPayment = () => {
+    if (product.status !== "ON_SALE") {
+      setIsOrderUnavailableModalOpen(true);
+      return;
+    }
+    onOpenPayment();
+  };
 
   return (
     <div className="product-detail-panel">
@@ -69,7 +78,7 @@ export default function ProductOrder({
         <button className="product-cart-button" type="button" onClick={onToggleCart}>
           장바구니 담기
         </button>
-        <button className="product-order-button" type="button" onClick={onOpenPayment}>
+        <button className="product-order-button" type="button" onClick={handleOpenPayment}>
           바로 구매하기
         </button>
       </div>
@@ -83,6 +92,19 @@ export default function ProductOrder({
           </header>
           <div className="header-modal-content">
             <span className="modal-center-message">아직 미구현된 기능입니다.</span>
+          </div>
+        </HeaderModal>
+      ) : null}
+      {isOrderUnavailableModalOpen ? (
+        <HeaderModal labelledBy="order-unavailable-modal-title" onClose={() => setIsOrderUnavailableModalOpen(false)}>
+          <header className="header-modal-header">
+            <h2 id="order-unavailable-modal-title">주문 안내</h2>
+            <button type="button" aria-label="주문 안내 모달 닫기" onClick={() => setIsOrderUnavailableModalOpen(false)}>
+              <img className="modal-close-icon" src={closeIcon} alt="" aria-hidden="true" />
+            </button>
+          </header>
+          <div className="header-modal-content">
+            <span className="modal-center-message">해당 상품은 주문할 수 없는 상태입니다.</span>
           </div>
         </HeaderModal>
       ) : null}

@@ -102,8 +102,12 @@ export default function MyProductsPage() {
       await authorize((accessToken) => softDeleteProduct(accessToken, productToDelete.id));
       setProducts((current) => current.filter((product) => product.id !== productToDelete.id));
       setProductToDelete(null);
-    } catch {
-      setDeleteErrorMessage("상품 삭제에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+    } catch (error) {
+      setDeleteErrorMessage(
+        error instanceof Error && error.message.trim()
+          ? error.message
+          : "상품 삭제에 실패했습니다. 잠시 후 다시 시도해 주세요.",
+      );
     } finally {
       setIsDeleting(false);
     }

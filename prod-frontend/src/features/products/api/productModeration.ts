@@ -9,7 +9,25 @@ export async function softDeleteProduct(accessToken: string, productId: string) 
     headers: { Accept: "application/json", Authorization: `Bearer ${accessToken}` },
   });
 
-  if (!response.ok) throw new Error("Product delete request failed");
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response, "상품 삭제에 실패했습니다."));
+  }
+}
+
+async function readErrorMessage(response: Response, fallback: string): Promise<string> {
+  try {
+    const payload: unknown = await response.json();
+    if (payload && typeof payload === "object") {
+      const message = (payload as { message?: unknown }).message;
+      if (typeof message === "string" && message.trim()) {
+        return message;
+      }
+    }
+  } catch {
+    // JSON 오류 본문이 아닌 경우 기본 메시지를 사용한다.
+  }
+
+  return fallback;
 }
 
 export type ProductReviewDecision = "approve" | "reject";

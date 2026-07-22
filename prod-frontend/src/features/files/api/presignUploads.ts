@@ -23,6 +23,7 @@ export type PresignUploadFileRequest = {
   size: number;
   type: PresignUploadFileType;
   productName?: string;
+  productId?: string;
 };
 
 export type PresignUploadsRequest = {

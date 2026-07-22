@@ -4,6 +4,7 @@ import { ACCESS_TOKEN_ROLE_CLAIM } from "../../features/auth/api/jwtClaims";
 import { getMyInfo } from "../../features/users/api/getMyInfo";
 
 export type LogoutModalState = "closed" | "confirm" | "error";
+const ADMIN_ROLES = new Set(["ADMIN", "ROLE_ADMIN"]);
 
 export function useMenuAction() {
   const { authStatus, authorize, claims, logout, setUser, user } = useAuth();
@@ -12,7 +13,7 @@ export function useMenuAction() {
   const [notReadyOpen, setNotReadyOpen] = useState(false);
 
   const closeLogoutModal = () => setLogoutModalState("closed");
-  const role = String(user?.role ?? claims[ACCESS_TOKEN_ROLE_CLAIM] ?? claims.role ?? "");
+  const role = String(user?.role ?? claims[ACCESS_TOKEN_ROLE_CLAIM] ?? claims.role ?? "").trim().toUpperCase();
 
   const handleMenuToggle = async () => {
     const nextOpen = !isMenuOpen;
@@ -49,7 +50,7 @@ export function useMenuAction() {
     handleLogoutConfirm,
     handleLogoutMenuClick,
     handleMenuToggle,
-    isAdmin: ["ADMIN", "ROLE_ADMIN"].includes(role),
+    isAdmin: ADMIN_ROLES.has(role),
     isUserRole: ["USER", "ROLE_USER"].includes(role),
     isLoggedIn: authStatus === "authenticated",
     isMenuOpen,

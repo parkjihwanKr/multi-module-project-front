@@ -1,5 +1,8 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import AdminBlockedPage from "./features/admin/pages/AdminBlockedPage";
+import AdminHealthCheckPage from "./features/admin/pages/AdminHealthCheckPage";
+import AdminHubPage from "./features/admin/pages/AdminHubPage";
+import AdminRoute from "./features/admin/components/AdminRoute";
 import CartPage from "./features/cart/pages/CartPage";
 import LoginPage from "./features/auth/pages/LoginPage";
 import AuthenticatedRoute from "./features/auth/components/AuthenticatedRoute";
@@ -61,7 +64,8 @@ export default function App() {
         <StandardResponseErrorModal />
         <Routes>
         <Route path="/" element={<MainPage />} />
-        <Route path="/admin" element={<AdminBlockedPage />} />
+        <Route path="/admin" element={<AdminRoute><AdminHubPage /></AdminRoute>} />
+        <Route path="/health-check" element={<AdminRoute><AdminHealthCheckPage /></AdminRoute>} />
         <Route path="/admin/bug-reports" element={<AdminBlockedPage />} />
         <Route path="/admin/order-analysis" element={<AdminBlockedPage />} />
         <Route path="/admin/promotions" element={<AdminBlockedPage />} />

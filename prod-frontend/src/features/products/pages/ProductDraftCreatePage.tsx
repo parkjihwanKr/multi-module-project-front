@@ -152,8 +152,11 @@ export default function ProductDraftCreatePage() {
     try {
       setIsSubmitting(true);
       const response = await authorize(async (accessToken) => {
-        const uploadedFiles = await uploadProductDraftFiles(accessToken, form.name.trim(), imageFiles, certificateFiles);
-        const request = toCreateProductDraftRequest(form, uploadedFiles.imageKeys, uploadedFiles.certificateKeys);
+        const productId = crypto.randomUUID();
+        const uploadedFiles = await uploadProductDraftFiles(
+          accessToken, productId, form.name.trim(), imageFiles, certificateFiles);
+        const request = toCreateProductDraftRequest(
+          form, productId, uploadedFiles.imageKeys, uploadedFiles.certificateKeys);
         return createProductDraft(accessToken, request);
       });
       setMessage("");
@@ -401,6 +404,7 @@ export default function ProductDraftCreatePage() {
 
 function toCreateProductDraftRequest(
   form: DraftForm,
+  productId: string,
   imageList: string[],
   certList: string[],
 ): CreateProductDraftRequest {
@@ -408,6 +412,7 @@ function toCreateProductDraftRequest(
   const quantity = Number(form.quantity.replaceAll(",", ""));
 
   return {
+    productId,
     category: form.category,
     certificateKeyList: certList,
     color: form.color,

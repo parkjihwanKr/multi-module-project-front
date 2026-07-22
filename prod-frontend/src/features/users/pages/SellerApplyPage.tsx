@@ -1,6 +1,7 @@
 import { type ChangeEvent, type FormEvent, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import SiteLayout from "../../../components/SiteLayout";
+import HeaderModal from "../../../components/header/HeaderModal";
 import { useAuth } from "../../auth/hooks/useAuth";
 import {
   type PresignUploadItem,
@@ -14,12 +15,12 @@ import type { PatchRoleRequest } from "../types";
 const TARGET_ROLE: PatchRoleRequest["role"] = "SELLER";
 
 export default function SellerApplyPage() {
-  const { authorize, refreshAccessToken } = useAuth();
-  const navigate = useNavigate();
+  const { authorize, logout } = useAuth();
   const [message, setMessage] = useState("");
   const [reason, setReason] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isCompleteModalOpen, setIsCompleteModalOpen] = useState(false);
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     setFiles(Array.from(event.currentTarget.files ?? []));
@@ -69,12 +70,12 @@ export default function SellerApplyPage() {
         });
       });
       try {
-        await refreshAccessToken();
+        setIsCompleteModalOpen(true);
       } catch {
         // 역할 claim 동기화가 지연될 수 있으므로 신청 성공 자체는 유지합니다.
       }
       setMessage("판매자 신청을 접수했습니다. 검토가 완료되면 권한이 반영됩니다.");
-      window.setTimeout(() => navigate("/mypage"), 700);
+      return;
     } catch {
       setMessage("판매자 신청에 실패했습니다. 입력값과 첨부 파일을 확인한 뒤 다시 시도해 주세요.");
     } finally {
@@ -131,6 +132,13 @@ export default function SellerApplyPage() {
           </button>
           {message ? <p role="status">{message}</p> : null}
         </form>
+        {isCompleteModalOpen ? (
+          <HeaderModal labelledBy="seller-apply-modal-title" onClose={() => void logout()}>
+            <h2 id="seller-apply-modal-title">판매자 등록 신청</h2>
+            <p>판매자 등록 신청이 완료되었습니다. 다시 로그인해주세요.</p>
+            <button type="button" onClick={() => void logout()}>확인</button>
+          </HeaderModal>
+        ) : null}
       </section>
     </SiteLayout>
   );

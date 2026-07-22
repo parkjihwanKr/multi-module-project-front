@@ -11,6 +11,7 @@ export type UploadedProductDraftFiles = {
 
 export async function uploadProductDraftFiles(
   accessToken: string,
+  productId: string,
   productName: string,
   imageFiles: File[],
   certificateFiles: File[],
@@ -29,6 +30,7 @@ export async function uploadProductDraftFiles(
       filename: file.name,
       mimeType: file.type || "application/octet-stream",
       productName,
+      productId,
       size: file.size,
       type,
     })),

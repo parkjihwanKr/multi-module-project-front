@@ -4,6 +4,7 @@ import { REQUEST_CREDENTIALS } from "../../auth/constants/authConstants";
 import type { ProductCategoryCode, ProductColorCode, ProductSizeCode, ProductTagCode } from "../constants/types";
 
 export type CreateProductDraftRequest = {
+  productId: string;
   category?: ProductCategoryCode;
   certificateKeyList?: string[];
   color?: ProductColorCode;
