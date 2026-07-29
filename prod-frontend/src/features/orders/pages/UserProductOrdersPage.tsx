@@ -76,7 +76,7 @@ export default function UserProductOrdersPage() {
   const visibleOrders = useMemo(() => {
     const normalizedKeyword = keyword.trim().toLowerCase();
     if (!normalizedKeyword) return orders;
-    return orders.filter((order) => [order.targetId, order.itemOwnerNickname, order.id].some((value) => value?.toLowerCase().includes(normalizedKeyword)));
+    return orders.filter((order) => [order.itemName, order.itemOwnerNickname, order.id].some((value) => value?.toLowerCase().includes(normalizedKeyword)));
   }, [keyword, orders]);
   const totalAmount = orders.reduce((total, order) => total + Number(order.totalPrice || 0), 0);
   const statusSummaryItems = useMemo(() => {
@@ -110,16 +110,15 @@ export default function UserProductOrdersPage() {
           {visibleOrders.map((order) => <li key={order.id}>
             <div className="user-order-product">
               <div className="user-order-thumb" aria-hidden="true">{order.itemCoverImageKey ?? order.targetType}</div>
-              <div>
+              <div className="user-order-product-details">
                 <OrderStatusBadge status={order.orderStatus} />
-                <h2><Link to={`/products/${order.targetId}`}>{order.targetId}</Link></h2>
-                <p>판매자 {order.itemOwnerNickname ?? "-"}</p>
-                <span><b>상품 유형</b> {order.targetType}</span>
+                <h2><Link to={`/products/${order.targetId}`}>{order.itemName ?? order.targetId}</Link></h2>
+                <div className="user-order-detail-row"><span><b>상품 유형 :</b> {getItemTypeLabel(order.targetType)}</span><p>판매자 : {order.itemOwnerNickname ?? "-"}</p></div>
                 <strong>{Number(order.totalPrice || 0).toLocaleString("ko-KR")}원</strong>
-                <small>주문일 {formatDate(order.createdAt)} | 주문번호 {order.id}</small>
+                <small>수량 {order.quantity}개</small>
               </div>
             </div>
-            <div className="user-order-actions"><span>수량 {order.quantity}개</span>{order.paymentProvider ? <span>{order.paymentProvider}</span> : null}</div>
+            <div className="user-order-actions"><span>주문일 {formatDate(order.createdAt)}</span><span>주문 번호 {order.id}</span></div>
           </li>)}
         </ul>
         <Pagination ariaLabel="구매 상품 페이지 이동" currentPage={currentPage} totalPages={totalPages} onPageChange={(page) => setCurrentPage(page)} />
@@ -131,4 +130,17 @@ export default function UserProductOrdersPage() {
 function formatDate(value: string) {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("ko-KR");
+}
+
+function getItemTypeLabel(targetType: string) {
+  const labels: Record<string, string> = {
+    PRODUCT: "상품",
+    Product: "상품",
+    EMOJI: "이모지",
+    Emoji: "이모지",
+    MEME_EMOJI: "밈 이모지",
+    MEMEEMOJI: "밈 이모지",
+    MemeEmoji: "밈 이모지",
+  };
+  return labels[targetType] ?? targetType;
 }

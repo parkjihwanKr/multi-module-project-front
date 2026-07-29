@@ -7,6 +7,7 @@ import {
 export type UploadedProductDraftFiles = {
   certificateKeys: string[];
   imageKeys: string[];
+  thumbnailProductImageKey?: string;
 };
 
 export async function uploadProductDraftFiles(
@@ -14,10 +15,12 @@ export async function uploadProductDraftFiles(
   productId: string,
   productName: string,
   imageFiles: File[],
+  thumbnailImageFiles: File[],
   certificateFiles: File[],
 ): Promise<UploadedProductDraftFiles> {
   const files = [
     ...imageFiles.map((file) => ({ file, type: "product-image" as const })),
+    ...thumbnailImageFiles.map((file) => ({ file, type: "product-image" as const })),
     ...certificateFiles.map((file) => ({ file, type: "product-cert" as const })),
   ];
 
@@ -44,7 +47,8 @@ export async function uploadProductDraftFiles(
 
   return {
     imageKeys: presignedItems.slice(0, imageFiles.length).map(({ key }) => key),
-    certificateKeys: presignedItems.slice(imageFiles.length).map(({ key }) => key),
+    thumbnailProductImageKey: presignedItems[imageFiles.length]?.key,
+    certificateKeys: presignedItems.slice(imageFiles.length + thumbnailImageFiles.length).map(({ key }) => key),
   };
 }
 

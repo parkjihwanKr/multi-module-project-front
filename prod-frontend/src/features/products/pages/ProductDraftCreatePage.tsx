@@ -45,6 +45,7 @@ type DraftForm = {
   searchable: SearchableOption;
   size: ProductSizeCode;
   tags: ProductTagCode[];
+  thumbnailProductImageKey: string;
   type: ProductTypeEditableCode;
 };
 
@@ -63,6 +64,7 @@ const initialForm: DraftForm = {
   searchable: "TRUE",
   size: "M",
   tags: ["DAILY", "GIFT"],
+  thumbnailProductImageKey: "",
   type: "GENERAL",
 };
 
@@ -72,6 +74,7 @@ export default function ProductDraftCreatePage() {
   const [form, setForm] = useState<DraftForm>(initialForm);
   const [certificateFiles, setCertificateFiles] = useState<File[]>([]);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
+  const [thumbnailImageFiles, setThumbnailImageFiles] = useState<File[]>([]);
   const [message, setMessage] = useState("");
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -154,9 +157,9 @@ export default function ProductDraftCreatePage() {
       const response = await authorize(async (accessToken) => {
         const productId = crypto.randomUUID();
         const uploadedFiles = await uploadProductDraftFiles(
-          accessToken, productId, form.name.trim(), imageFiles, certificateFiles);
+          accessToken, productId, form.name.trim(), imageFiles, thumbnailImageFiles, certificateFiles);
         const request = toCreateProductDraftRequest(
-          form, productId, uploadedFiles.imageKeys, uploadedFiles.certificateKeys);
+          form, productId, uploadedFiles.imageKeys, uploadedFiles.certificateKeys, uploadedFiles.thumbnailProductImageKey);
         return createProductDraft(accessToken, request);
       });
       setMessage("");
@@ -285,10 +288,13 @@ export default function ProductDraftCreatePage() {
               <ProductFileUploadFields
                 certificateKeys={form.certificateKeys}
                 imageKeys={form.imageKeys}
+                thumbnailProductImageKey={form.thumbnailProductImageKey}
                 onCertificateKeysChange={(value) => updateForm("certificateKeys", value)}
                 onCertificateFilesChange={setCertificateFiles}
                 onImageKeysChange={(value) => updateForm("imageKeys", value)}
                 onImageFilesChange={setImageFiles}
+                onThumbnailProductImageKeyChange={(value) => updateForm("thumbnailProductImageKey", value)}
+                onThumbnailProductImageFilesChange={setThumbnailImageFiles}
               />
               <label className="product-form-single-field">
                 <span>인증 자료 공개 설정</span>
@@ -407,6 +413,7 @@ function toCreateProductDraftRequest(
   productId: string,
   imageList: string[],
   certList: string[],
+  uploadedThumbnailProductImageKey?: string,
 ): CreateProductDraftRequest {
   const price = form.price.replaceAll(",", "").trim();
   const quantity = Number(form.quantity.replaceAll(",", ""));
@@ -428,5 +435,6 @@ function toCreateProductDraftRequest(
     saleStartAt: toUtcStartOfDay(form.saleStartAt),
     searchable: form.searchable === "TRUE",
     size: form.size,
+    thumbnailProductImageKey: uploadedThumbnailProductImageKey ?? (form.thumbnailProductImageKey.trim() || undefined),
   };
 }

@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../../auth/hooks/useAuth";
 import { addCartItem } from "../../cart/api/addCartItem";
 import { deleteCartItems } from "../../cart/api/deleteCartItems";
+import { getCommerceCatalogSummaryPage } from "../api/getCommerceCatalogSummaryPage";
 import { getProductSummaryPage } from "../api/getProductSummaryPage";
 import { PRODUCTS_PER_PAGE } from "../constants/productPage";
 import { products } from "../constants/mockProducts";
@@ -25,7 +26,8 @@ export function useProductsPage(mode: ProductPageMode) {
   const [summaryPageHasMore, setSummaryPageHasMore] = useState(false);
   const [isLoadingProducts, setIsLoadingProducts] = useState(false);
   const [productsErrorMessage, setProductsErrorMessage] = useState("");
-  const usesSummaryPageApi = mode === "product" && !selectedTag;
+  const usesCatalogPageApi = mode === "all" && !selectedTag;
+  const usesSummaryPageApi = usesCatalogPageApi || (mode === "product" && !selectedTag);
   const currentSummaryPageCursor = summaryPageCursorByPage[currentPage] ?? null;
 
   const filteredProducts = useMemo(() => {
@@ -67,7 +69,7 @@ export function useProductsPage(mode: ProductPageMode) {
       return;
     }
 
-    if (authStatus !== "authenticated") {
+    if (!usesCatalogPageApi && authStatus !== "authenticated") {
       setSummaryPageProducts(null);
       setSummaryPageHasMore(false);
       return;
@@ -77,14 +79,18 @@ export function useProductsPage(mode: ProductPageMode) {
     setIsLoadingProducts(true);
     setProductsErrorMessage("");
 
-    void authorize((accessToken) =>
-      getProductSummaryPage(accessToken, {
+    void (usesCatalogPageApi
+      ? getCommerceCatalogSummaryPage({
+        cursor: currentSummaryPageCursor,
+        size: PRODUCTS_PER_PAGE,
+        type: "ALL",
+      })
+      : authorize((accessToken) => getProductSummaryPage(accessToken, {
         cursor: currentSummaryPageCursor,
         mine: false,
         size: PRODUCTS_PER_PAGE,
         status: "ON_SALE",
-      }),
-    )
+      })))
       .then((page) => {
         if (!isActive) {
           return;
@@ -115,7 +121,7 @@ export function useProductsPage(mode: ProductPageMode) {
     return () => {
       isActive = false;
     };
-  }, [authStatus, authorize, currentPage, currentSummaryPageCursor, usesSummaryPageApi]);
+  }, [authStatus, authorize, currentPage, currentSummaryPageCursor, usesCatalogPageApi, usesSummaryPageApi]);
 
   const handleAddCart = async () => {
     if (!pendingCartProduct) {

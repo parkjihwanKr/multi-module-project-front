@@ -87,17 +87,23 @@ export const searchableOptions: CommerceSelectOption<SearchableOption>[] = [
 export function ProductFileUploadFields({
   certificateKeys,
   imageKeys,
+  thumbnailProductImageKey = "",
   onCertificateKeysChange,
   onCertificateFilesChange,
   onImageKeysChange,
   onImageFilesChange,
+  onThumbnailProductImageKeyChange,
+  onThumbnailProductImageFilesChange,
 }: {
   certificateKeys: string;
   imageKeys: string;
+  thumbnailProductImageKey?: string;
   onCertificateKeysChange: (value: string) => void;
   onCertificateFilesChange?: (files: File[]) => void;
   onImageKeysChange: (value: string) => void;
   onImageFilesChange?: (files: File[]) => void;
+  onThumbnailProductImageKeyChange?: (value: string) => void;
+  onThumbnailProductImageFilesChange?: (files: File[]) => void;
 }) {
   return (
     <div className="product-form-upload-grid">
@@ -108,6 +114,15 @@ export function ProductFileUploadFields({
         label="상품 이미지"
         onFilesChange={onImageKeysChange}
         onSelectedFilesChange={onImageFilesChange}
+      />
+      <FileUploadBox
+        accept="image/png,image/jpeg,image/webp"
+        emptyText="상품 목록에 표시할 작은 썸네일 이미지를 선택하세요."
+        files={thumbnailProductImageKey}
+        label="상품 썸네일 이미지"
+        multiple={false}
+        onFilesChange={onThumbnailProductImageKeyChange ?? (() => undefined)}
+        onSelectedFilesChange={onThumbnailProductImageFilesChange}
       />
       <FileUploadBox
         accept="application/pdf,image/png,image/jpeg,image/webp"

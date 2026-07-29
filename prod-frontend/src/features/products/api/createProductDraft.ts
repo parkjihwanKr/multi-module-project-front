@@ -20,6 +20,7 @@ export type CreateProductDraftRequest = {
   saleEndAt: string;
   searchable: boolean;
   size?: ProductSizeCode;
+  thumbnailProductImageKey?: string;
 };
 
 export type CreateProductDraftResponse = {

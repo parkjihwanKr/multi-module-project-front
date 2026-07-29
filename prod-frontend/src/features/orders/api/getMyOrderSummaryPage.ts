@@ -7,6 +7,7 @@ export type MyOrderSummary = {
   id: string;
   targetType: string;
   targetId: string;
+  itemName: string | null;
   quantity: number;
   itemOwnerNickname: string | null;
   orderStatus: OrderStatus;
