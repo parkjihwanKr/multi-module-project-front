@@ -1,0 +1,73 @@
+<section id="product-detail-wireframe" aria-label="상품 상세 페이지 와이어프레임">
+  <style>
+    #product-detail-wireframe {
+      color-scheme: light dark;
+      --sheet: light-dark(#fff, #202020);
+      --ink: light-dark(#222, #eee);
+      --line: light-dark(#858585, #929292);
+      --placeholder: light-dark(#f1f1f1, #303030);
+      color: var(--ink);
+      background: var(--sheet);
+      border: 1px solid var(--line);
+      font: 14px/1.5 system-ui, sans-serif;
+      overflow-wrap: anywhere;
+    }
+    #product-detail-wireframe * { box-sizing: border-box; }
+    #product-detail-wireframe h2, #product-detail-wireframe p { margin: 0; }
+    #product-detail-wireframe header { border-bottom: 1px solid var(--line); padding: 12px 18px; }
+    #product-detail-wireframe .layout { padding: 18px; display: grid; gap: 14px; }
+    #product-detail-wireframe .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    #product-detail-wireframe .hero > * { min-width: 0; }
+    #product-detail-wireframe .gallery, #product-detail-wireframe .order { display: grid; gap: 8px; }
+    #product-detail-wireframe .placeholder {
+      display: grid;
+      place-items: center;
+      background: var(--placeholder);
+      border: 1px dashed var(--line);
+      text-align: center;
+      padding: 8px;
+    }
+    #product-detail-wireframe .main-image { min-height: 210px; }
+    #product-detail-wireframe .thumbnails { grid-template-columns: repeat(3, 42px); justify-content: start; border: 0; background: none; gap: 6px; padding: 0; }
+    #product-detail-wireframe .thumbnails span { display: grid; place-items: center; border: 1px solid var(--line); min-height: 30px; }
+    #product-detail-wireframe .box { border: 1px solid var(--line); padding: 10px; }
+    #product-detail-wireframe .field, #product-detail-wireframe .actions, #product-detail-wireframe .tabs { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    #product-detail-wireframe .control { display: inline-block; border: 1px solid var(--line); padding: 3px 7px; }
+    #product-detail-wireframe .buy { border: 2px solid var(--ink); font-weight: 700; }
+    #product-detail-wireframe .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0; text-align: center; }
+    #product-detail-wireframe .tabs > span { padding: 8px; border-bottom: 1px solid var(--line); }
+    #product-detail-wireframe .tabs .selected { border-bottom: 2px solid var(--ink); font-weight: 700; }
+    #product-detail-wireframe .copy { text-align: center; padding: 14px; }
+    #product-detail-wireframe .description-image { margin-top: 8px; min-height: 56px; }
+    @media (max-width: 540px) {
+      #product-detail-wireframe .hero { grid-template-columns: 1fr; }
+      #product-detail-wireframe .main-image { min-height: 155px; }
+    }
+  </style>
+  <header><strong>MeMeowHub</strong> · 상품</header>
+  <div class="layout">
+    <div class="hero">
+      <div class="gallery">
+        <div class="placeholder main-image">대표 상품 이미지</div>
+        <div class="placeholder thumbnails" aria-label="상품 이미지 썸네일"><span aria-hidden="true">×</span><span aria-hidden="true">×</span><span aria-hidden="true">×</span></div>
+      </div>
+      <div class="box order">
+        <p>판매 상태</p>
+        <h2>상품명</h2>
+        <div class="field"><span>상품 가격</span><span>가격</span></div>
+        <div class="field"><span>수량</span><span class="control">−　1　+</span></div>
+        <p>선택 옵션의 주문 가능 수량</p>
+        <div class="field"><span>색상/사이즈 재고</span><span class="control">조회</span></div>
+        <div class="field"><span>쿠폰 적용</span><span class="control">쿠폰 찾기</span></div>
+        <div class="field"><strong>총 상품 금액</strong><span>금액</span></div>
+        <div class="actions"><span class="control">장바구니 담기</span><span class="control buy">바로 구매하기</span></div>
+      </div>
+    </div>
+    <div class="box">구매 혜택</div>
+    <div class="box">판매자 정보</div>
+    <div>
+      <div class="tabs"><span class="selected">상품 정보</span><span>후기</span></div>
+      <div class="copy"><p>상품 설명</p><div class="placeholder description-image">상세 설명 이미지</div></div>
+    </div>
+  </div>
+</section>

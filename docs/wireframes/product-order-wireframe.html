@@ -1,0 +1,122 @@
+<section id="product-order-wireframe" aria-label="실물 상품 주문 화면 흐름">
+  <style>
+    #product-order-wireframe {
+      color-scheme: light dark;
+      --ink: light-dark(#30251f, #f4e7dc);
+      --muted: light-dark(#675a50, #c5b4a6);
+      --paper: light-dark(#f9f5ee, #26211e);
+      --panel: light-dark(#fffbf6, #302925);
+      --line: light-dark(#dacbbd, #5d5148);
+      --soft: light-dark(#efe7dc, #3a312b);
+      --action: light-dark(#75553d, #d8ab88);
+      --on-action: light-dark(#fffaf5, #271b13);
+      color: var(--ink);
+      font: 14px/1.55 system-ui, sans-serif;
+      overflow-wrap: anywhere;
+    }
+    #product-order-wireframe * { box-sizing: border-box; }
+    #product-order-wireframe h2, #product-order-wireframe h3, #product-order-wireframe p { margin: 0; }
+    #product-order-wireframe h2 { font-size: 16px; }
+    #product-order-wireframe h3 { font-size: 14px; }
+    #product-order-wireframe .wf-row { display: grid; grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr); align-items: center; }
+    #product-order-wireframe .wf-branches { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+    #product-order-wireframe figure { margin: 0; min-width: 0; }
+    #product-order-wireframe figcaption { margin-bottom: 7px; font-weight: 700; }
+    #product-order-wireframe .wf-window { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--paper); }
+    #product-order-wireframe .wf-bar { padding: 9px 13px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+    #product-order-wireframe .wf-body { padding: 13px; display: grid; gap: 12px; }
+    #product-order-wireframe .wf-product { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: start; }
+    #product-order-wireframe .wf-image { display: grid; place-items: center; min-height: 130px; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); background: var(--soft); }
+    #product-order-wireframe .wf-stack { display: grid; gap: 7px; }
+    #product-order-wireframe .wf-pair { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    #product-order-wireframe .wf-small { color: var(--muted); font-size: 12px; }
+    #product-order-wireframe .wf-action { display: block; width: fit-content; max-width: 100%; padding: 5px 10px; border-radius: 6px; background: var(--action); color: var(--on-action); font-weight: 600; }
+    #product-order-wireframe .wf-field { border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+    #product-order-wireframe .wf-direction { text-align: center; color: var(--muted); font-size: 19px; }
+    #product-order-wireframe .wf-down { display: none; }
+    #product-order-wireframe .wf-modals { margin-top: 13px; display: grid; gap: 12px; }
+    #product-order-wireframe .wf-scene { padding: 16px; background: color-mix(in srgb, var(--soft) 70%, var(--line)); border: 1px solid var(--line); border-radius: 12px; }
+    #product-order-wireframe .wf-dialog { width: min(100%, 450px); margin: auto; min-height: 133px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; align-content: start; gap: 7px; }
+    #product-order-wireframe .wf-branches .wf-dialog { min-height: 151px; }
+    @media (max-width: 540px) {
+      #product-order-wireframe .wf-row, #product-order-wireframe .wf-branches { grid-template-columns: minmax(0,1fr); }
+      #product-order-wireframe .wf-across { display: none; }
+      #product-order-wireframe .wf-down { display: inline; }
+    }
+  </style>
+  <div class="wf-row">
+    <figure>
+      <figcaption>상품 상세</figcaption>
+      <div class="wf-window">
+        <div class="wf-bar">MeMeowHub · 상품</div>
+        <div class="wf-body wf-product">
+          <div class="wf-image">상품 이미지</div>
+          <div class="wf-stack">
+            <h2>캐릭터 티셔츠</h2>
+            <div class="wf-pair"><span>상품 가격</span><strong>29,000원</strong></div>
+            <div class="wf-pair"><span>수량</span><span>1개</span></div>
+            <p class="wf-small">주문 가능 1개</p>
+            <div class="wf-pair wf-field"><span>색상/사이즈 재고</span><span>조회</span></div>
+            <span class="wf-action">바로 구매하기</span>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <div class="wf-direction" aria-hidden="true"><span class="wf-across">→</span><span class="wf-down">↓</span></div>
+    <figure>
+      <figcaption>주문하기</figcaption>
+      <div class="wf-window">
+        <div class="wf-bar">MeMeowHub · 주문하기</div>
+        <div class="wf-body wf-product">
+          <div class="wf-stack">
+            <h3>배송 정보</h3>
+            <p class="wf-small wf-field">기본 배송지 · 변경</p>
+            <h3>주문 상품</h3>
+            <p class="wf-small">캐릭터 티셔츠 · 검정 / M · 1개</p>
+          </div>
+          <div class="wf-stack">
+            <h3>최종 결제 금액</h3>
+            <div class="wf-pair wf-field"><span>총 결제 금액</span><strong>29,000원</strong></div>
+            <p class="wf-small">☑ 주문 내용을 확인했으며 결제에 동의합니다.</p>
+            <span class="wf-action">29,000원 결제하기</span>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <div class="wf-modals">
+    <div class="wf-direction" aria-hidden="true">↓</div>
+    <div class="wf-scene">
+      <div class="wf-dialog">
+        <h2>주문 접수 완료</h2>
+        <p>상품별 접수 순서에 따라 주문을 준비하고 있습니다.</p>
+        <p class="wf-small">접수 번호 REQ-1234</p>
+        <p class="wf-small">주문 준비 중…</p>
+      </div>
+    </div>
+    <div class="wf-branches">
+      <figure>
+        <figcaption>↓ 재고 예약 성공</figcaption>
+        <div class="wf-scene">
+          <div class="wf-dialog">
+            <h2>토스페이먼츠 모의 결제</h2>
+            <strong>29,000원</strong>
+            <p class="wf-small">주문번호 ORD-5678</p>
+            <span class="wf-action">확인</span>
+          </div>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>↓ 재고 부족으로 예약 실패</figcaption>
+        <div class="wf-scene">
+          <div class="wf-dialog">
+            <h2>결제 오류</h2>
+            <p>선택한 색상·사이즈의 상품 재고가 부족하거나 재고 정보를 찾을 수 없습니다. 옵션과 수량을 확인해 주세요.</p>
+            <p class="wf-small">접수 번호 REQ-1234</p>
+            <span class="wf-action">닫기</span>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
