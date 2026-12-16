@@ -8,7 +8,7 @@ import HeaderModal from "../../../components/header/HeaderModal";
 import Pagination from "../../../components/Pagination";
 import SiteLayout from "../../../components/SiteLayout";
 import { useAuth } from "../../auth/hooks/useAuth";
-import { getProductSummaryPage } from "../api/getProductSummaryPage";
+import { getMyCommerceCatalogSummaryPage } from "../api/getCommerceCatalogSummaryPage";
 import { softDeleteProduct } from "../api/productModeration";
 import ProductPreviewGrid from "../components/ProductPreviewGrid";
 import { PRODUCTS_PER_PAGE } from "../constants/productPage";
@@ -58,11 +58,11 @@ export default function MyProductsPage() {
     setErrorMessage("");
 
     void authorize((accessToken) =>
-      getProductSummaryPage(accessToken, {
+      getMyCommerceCatalogSummaryPage(accessToken, {
         cursor: currentCursor,
-        mine: true,
         size: PRODUCTS_PER_PAGE,
         status,
+        type: "ALL",
       }),
     )
       .then((page) => {

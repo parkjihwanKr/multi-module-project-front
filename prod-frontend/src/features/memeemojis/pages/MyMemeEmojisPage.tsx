@@ -1,59 +1,55 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import cartCat from "../../../asset/logo/cart-cat.png";
-import notificationCat from "../../../asset/logo/notification-cat.png";
+import { useEffect, useState } from "react";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import shoppingCat from "../../../asset/logo/shopping-cat.png";
-import CommerceSelect, { type CommerceSelectOption } from "../../../components/CommerceSelect";
 import Pagination from "../../../components/Pagination";
 import SiteLayout from "../../../components/SiteLayout";
+import { useAuth } from "../../auth/hooks/useAuth";
+import {
+  getMyEmojiPackSummaryPage,
+  type CustomEmojiResource,
+  type EmojiItemEntitlementType,
+} from "../api/getMyEmojiPacks";
 
-type ResourceType = "emoji" | "mememoji";
-type FilterType = "all" | ResourceType;
-type EmojiPackResource = {
-  date: string;
-  emojiId?: string;
-  id: number;
-  image: string;
-  ownerSub: string;
-  title: string;
-  type: ResourceType;
-};
-
-const MOCK_LOGIN_SUB = "user-sub-001";
-const emojiIds = ["sunglasses", "money", "fire", "cry", "cat", "laugh", "thinking", "heart-eyes", "angry"];
-
-const resources: EmojiPackResource[] = Array.from({ length: 28 }, (_, index) => ({
-  date: `2024.05.${String(22 - (index % 9)).padStart(2, "0")}`,
-  emojiId: index % 3 === 1 ? undefined : emojiIds[index % emojiIds.length],
-  id: index + 1,
-  image: [notificationCat, shoppingCat, cartCat][index % 3],
-  ownerSub: index % 4 === 0 ? "seller-sub-002" : MOCK_LOGIN_SUB,
-  title: ["멋짐냥", "빵터짐", "굿굿", "눈물바다", "사랑냥", "시크토끼", "응원냥", "파티타임", "반짝반짝"][index % 9],
-  type: (index % 3 === 1 ? "mememoji" : "emoji") as ResourceType,
-}));
-const sortOptions: CommerceSelectOption[] = [
-  { label: "최근 수정", value: "recent" },
-  { label: "오래된 순", value: "oldest" },
-];
-const PAGE_SIZE = 9;
+const PAGE_SIZE = 10;
+type ResourceFilter = "all" | "emoji" | "meme-emoji";
 
 export default function MyMemeEmojisPage() {
-  const [filter, setFilter] = useState<FilterType>("all");
-  const [openMenuId, setOpenMenuId] = useState<number | null>(null);
+  const location = useLocation();
+  const { authStatus, authorize } = useAuth();
+  const [items, setItems] = useState<CustomEmojiResource[]>([]);
+  const [filter, setFilter] = useState<ResourceFilter>("all");
+  const [isLoading, setIsLoading] = useState(true);
+  const [message, setMessage] = useState("");
   const [page, setPage] = useState(1);
-  const [sortOrder, setSortOrder] = useState("recent");
-  const loginSub = window.localStorage.getItem("mockUserSub") || MOCK_LOGIN_SUB;
-  const filteredResources = useMemo(() => {
-    const items = resources.filter((resource) => filter === "all" || resource.type === filter);
-    return sortOrder === "oldest" ? [...items].reverse() : items;
-  }, [filter, sortOrder]);
-  const totalPages = Math.max(1, Math.ceil(filteredResources.length / PAGE_SIZE));
-  const visibleResources = filteredResources.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-  const selectFilter = (nextFilter: FilterType) => {
-    setFilter(nextFilter);
-    setPage(1);
-  };
+  useEffect(() => {
+    if (authStatus !== "authenticated") return;
+
+    setIsLoading(true);
+    setMessage("");
+    const type: EmojiItemEntitlementType = filter === "all"
+      ? "EMOJI_ITEM"
+      : filter === "emoji"
+        ? "EMOJI"
+        : "MEME_EMOJI";
+    void authorize((accessToken) => getMyEmojiPackSummaryPage(accessToken, type))
+      .then((nextItems) => {
+        const typedItems = nextItems.map((item) => ({
+          ...item,
+          type: item.itemType === "MEME_EMOJI" ? "meme-emoji" as const : "emoji" as const,
+        }));
+        setItems(typedItems);
+        setPage(1);
+      })
+      .catch(() => setMessage("내 이모지 목록을 불러오지 못했습니다."))
+      .finally(() => setIsLoading(false));
+  }, [authStatus, authorize, filter]);
+
+  if (authStatus === "checking") return <p role="status">로그인 상태를 확인하고 있습니다.</p>;
+  if (authStatus === "guest") return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+
+  const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+  const visibleItems = items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return (
     <SiteLayout>
@@ -64,47 +60,58 @@ export default function MyMemeEmojisPage() {
         </header>
 
         <section className="my-meme-summary" aria-label="보유 현황">
-          <div><span>보유 개수</span><strong>28<small>개</small></strong><p>이모지 17개<i />밈모지 11개</p></div>
+          <div>
+            <span>구매하거나 등록한 이모지/밈모지</span>
+            <strong>{items.length}<small>개</small></strong>
+            <p>내가 구매했거나 등록한 이모지와 밈모지를 확인합니다.</p>
+          </div>
           <img src={shoppingCat} alt="" aria-hidden="true" />
         </section>
 
         <div className="my-meme-controls">
           <div className="my-meme-filters" aria-label="리소스 종류">
-            {([["all", "전체"], ["emoji", "이모지"], ["mememoji", "밈모지"]] as const).map(([value, label]) => (
-              <button className={filter === value ? "is-active" : ""} type="button" key={value} onClick={() => selectFilter(value)}>
-                {label}
-              </button>
+            {([
+              ["all", "통합"],
+              ["emoji", "이모지"],
+              ["meme-emoji", "밈모지"],
+            ] as const).map(([value, label]) => (
+              <button
+                className={filter === value ? "is-active" : ""}
+                type="button"
+                key={value}
+                onClick={() => setFilter(value)}
+              >{label}</button>
             ))}
           </div>
-          <CommerceSelect className="my-meme-sort" ariaLabel="정렬 방식" options={sortOptions} value={sortOrder} onChange={setSortOrder} />
         </div>
 
-        <ul className="my-meme-grid">
-          {visibleResources.map((resource) => (
-              <li key={resource.id}>
-                <button className="my-meme-select" type="button" aria-label={`${resource.title} 선택`} />
-                <button className="my-meme-more" type="button" aria-label="더보기" onClick={() => setOpenMenuId(openMenuId === resource.id ? null : resource.id)}>•••</button>
-                {openMenuId === resource.id ? (
-                    <div className="my-meme-dropdown is-card-menu">
-                      {resource.type === "emoji" && resource.emojiId ? <Link to={`/meme-emojis/new?emojiId=${resource.emojiId}`}>밈모지 요청</Link> : null}
-                      {resource.ownerSub === loginSub ? (
-                        <>
-                          <button type="button">수정</button>
-                          <button type="button">삭제</button>
-                        </>
-                      ) : null}
-                      <Link to={`/custom-emojis/my/${resource.id}/refund?name=${encodeURIComponent(resource.title)}`}>환불 하기</Link>
-                    </div>
-                ) : null}
-                <Link to={`/custom-emojis/my/${resource.id}`}><img src={resource.image} alt="" /></Link>
-                <strong>{resource.title}</strong>
-                <time dateTime={resource.date.replaceAll(".", "-")}>{resource.date}</time>
-              </li>
-          ))}
-        </ul>
-
-        <Pagination ariaLabel="나의 이모지/밈모지 페이지" currentPage={page} totalPages={totalPages} onPageChange={setPage} />
+        {isLoading ? <p className="products-status" role="status">이모지/밈모지 목록을 불러오는 중입니다.</p> : null}
+        {message ? <p className="promotion-form-message" role="alert">{filter === "emoji" ? "이모지" : "밈모지"} 목록을 불러오지 못했습니다.</p> : null}
+        {!isLoading && !message ? (
+          <>
+            <ul className="my-meme-grid">
+              {visibleItems.map((item) => (
+                <li key={item.id}>
+                  <Link to={`/custom-emojis/my/${item.id}?type=${item.type}`} aria-label={`${item.name} 상세 보기`}>
+                    {item.primaryImageUrl ? <img src={item.primaryImageUrl} alt="" /> : <span className="my-meme-image-placeholder">이미지 없음</span>}
+                    <strong>{item.name}</strong>
+                    <small>{item.type === "emoji" ? "이모지" : "밈모지"}</small>
+                    <time dateTime={item.createdAt ?? undefined}>{formatDate(item.createdAt)}</time>
+                  </Link>
+                </li>
+              ))}
+              {!items.length ? <li className="my-meme-empty">구매하거나 등록한 이모지/밈모지가 없습니다.</li> : null}
+            </ul>
+            <Pagination ariaLabel="나의 이모지/밈모지 페이지" currentPage={page} totalPages={totalPages} onPageChange={setPage} />
+          </>
+        ) : null}
       </section>
     </SiteLayout>
   );
+}
+
+function formatDate(value: string | null) {
+  if (!value) return "-";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "-" : date.toLocaleDateString("ko-KR");
 }

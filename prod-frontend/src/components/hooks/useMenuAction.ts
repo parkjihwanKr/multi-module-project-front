@@ -3,7 +3,7 @@ import { useAuth } from "../../features/auth/hooks/useAuth";
 import { ACCESS_TOKEN_ROLE_CLAIM } from "../../features/auth/api/jwtClaims";
 import { getMyInfo } from "../../features/users/api/getMyInfo";
 
-export type LogoutModalState = "closed" | "confirm" | "error";
+export type LogoutModalState = "closed" | "confirm";
 const ADMIN_ROLES = new Set(["ADMIN", "ROLE_ADMIN"]);
 
 export function useMenuAction() {
@@ -20,6 +20,10 @@ export function useMenuAction() {
     setIsMenuOpen(nextOpen);
 
     if (!nextOpen || authStatus !== "authenticated") {
+      return;
+    }
+
+    if (user) {
       return;
     }
 
@@ -41,7 +45,8 @@ export function useMenuAction() {
       await logout();
       closeLogoutModal();
     } catch {
-      setLogoutModalState("error");
+      // requestLogout이 StandardResponseErrorModal로 오류를 표시한다.
+      closeLogoutModal();
     }
   };
 

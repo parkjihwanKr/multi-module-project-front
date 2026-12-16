@@ -1,11 +1,18 @@
 import { requestOrderJson } from "./orderApiClient";
 
-export type PrepareOrderRequest = {
+export type PrepareOrderItem = {
+  cartItemId?: string;
+  targetItemColor?: string;
+  targetItemSize?: string;
   targetId: string;
-  targetType: string;
-  price: string;
+  targetType: "PRODUCT" | "EMOJI" | "MEME_EMOJI";
+  unitPrice: string;
   quantity: number;
-  overwriteExisting: boolean;
+};
+
+export type PrepareOrderRequest = {
+  promotionId?: string;
+  items: PrepareOrderItem[];
   useProfileShippingInfo: boolean;
   recipientName?: string;
   recipientPhoneNumber?: string;
@@ -15,25 +22,50 @@ export type PrepareOrderRequest = {
 
 export type PrepareOrderResponse = {
   orderId: string;
-  targetId: string;
-  targetType: string;
-  quantity: number;
-  totalPrice: number | string;
-  status: string;
   idempotencyKey: string;
+  totalPrice: string;
+  status: string;
+  items: (PrepareOrderItem & { totalPrice: string })[];
 };
+
+export type QueuedProductOrderStatus = {
+  requestId: string;
+  status: "SUBMITTING" | "QUEUED" | "SUCCEEDED" | "FAILED" | "PUBLISH_FAILED";
+  orderId: string | null;
+  errorCode: string | null;
+};
+
+export function isQueuedProductOrderStatus(
+  response: PrepareOrderResponse | QueuedProductOrderStatus,
+): response is QueuedProductOrderStatus {
+  return "requestId" in response;
+}
 
 export function prepareOrder(
   accessToken: string,
   request: PrepareOrderRequest,
   idempotencyKey: string,
 ) {
-  return requestOrderJson<PrepareOrderResponse>("/v1/orders/prepare", {
+  return requestOrderJson<PrepareOrderResponse | QueuedProductOrderStatus>("/v2/orders/prepare", {
     body: request,
     headers: {
       Authorization: `Bearer ${accessToken}`,
-      "Idempotency-Key": idempotencyKey,
     },
+    idempotencyKey,
     method: "POST",
+    failureMessage: "주문 준비에 실패했습니다. 잠시 후 다시 시도해 주세요.",
+    showSuccess: false,
   });
+}
+
+export function getQueuedProductOrderStatus(accessToken: string, requestId: string) {
+  return requestOrderJson<QueuedProductOrderStatus>(
+    `/v2/orders/prepare/queue/${encodeURIComponent(requestId)}`,
+    {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      failureMessage: "주문 접수 상태를 확인하지 못했습니다. 다시 조회해 주세요.",
+      showSuccess: false,
+      suppressErrorModal: true,
+    },
+  );
 }

@@ -4,10 +4,14 @@ import { readStandardResponse } from "../../auth/api/standardResponse";
 
 type PostJsonOptions = {
   body?: unknown;
+  showSuccess?: boolean;
+  suppressErrorModal?: boolean;
   method?: "GET" | "POST" | "PATCH" | "DELETE";
 };
 
-export async function requestPostJson<T>(path: string, { body, method = "GET" }: PostJsonOptions = {}): Promise<T> {
+export async function requestPostJson<T>(path: string, {
+  body, method = "GET", showSuccess = method !== "GET", suppressErrorModal = false,
+}: PostJsonOptions = {}): Promise<T> {
   const response = await fetch(new URL(path, API_GATEWAY), {
     method,
     credentials: REQUEST_CREDENTIALS.INCLUDE,
@@ -22,5 +26,5 @@ export async function requestPostJson<T>(path: string, { body, method = "GET" }:
     return undefined as T;
   }
 
-  return readStandardResponse<T>(response, "Post API request");
+  return readStandardResponse<T>(response, "Post API request", { showSuccess, suppressErrorModal });
 }

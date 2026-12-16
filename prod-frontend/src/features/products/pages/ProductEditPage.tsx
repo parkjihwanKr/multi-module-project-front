@@ -9,15 +9,15 @@ import { useAuth } from "../../auth/hooks/useAuth";
 import { checkProductNameAvailability } from "../api/checkProductNameAvailability";
 import { patchProduct } from "../api/patchProduct";
 import ProductNameCheckModal from "../components/ProductNameCheckModal";
+import ProductOptionFields from "../components/ProductOptionFields";
+import { defaultProductOptions, productSizeLabel, validateProductOptions } from "../constants/productOptionPolicies";
 import {
   categoryLabels,
-  categoryOptions,
-  colorOptions,
+  categoryOptionsFor,
   CommerceSelect,
   ProductFileUploadFields,
   ProductTagSelector,
   searchableOptions,
-  sizeOptions,
   splitCsv,
   type CertVisibilityOption,
   type ProductTypeEditableCode,
@@ -39,7 +39,7 @@ type ProductEditForm = {
   category: ProductCategoryCode;
   certVisibility: CertVisibilityOption;
   certificateKeys: string;
-  color: ProductColorCode;
+  color: ProductColorCode | undefined;
   coverImageKey: string;
   description: string;
   imageKeys: string;
@@ -49,7 +49,7 @@ type ProductEditForm = {
   saleEndAt: string;
   saleStartAt: string;
   searchable: SearchableOption;
-  size: ProductSizeCode;
+  size: ProductSizeCode | undefined;
   tags: ProductTagCode[];
   type: ProductTypeEditableCode;
 };
@@ -90,6 +90,12 @@ export default function ProductEditPage() {
       setNameCheckState("idle");
       setIsUnchangedNameConfirmed(false);
     }
+  };
+
+  const updateCategory = (category: ProductCategoryCode) => {
+    if (category === form?.category) return;
+    const options = defaultProductOptions(category);
+    setForm(current => current ? { ...current, category, color: options.color[0], size: options.size[0] } : current);
   };
 
   const updateSaleStartAt = (saleStartAt: string) => {
@@ -148,6 +154,11 @@ export default function ProductEditPage() {
     const imageKeyList = splitCsv(form.imageKeys);
     const certificateKeyList = splitCsv(form.certificateKeys);
     const coverImageKey = imageKeyList[0] ?? form.coverImageKey.trim();
+    const optionsChanged = form.category !== product?.category || form.color !== product?.color || form.size !== product?.size;
+    if (form.type === "GENERAL" && optionsChanged) {
+      const optionError = validateProductOptions(form.category, form.color ? [form.color] : [], form.size ? [form.size] : []);
+      if (optionError) { setMessage(optionError); return; }
+    }
 
     if (form.tags.length < 1 || form.tags.length > 3) {
       setMessage("태그는 최소 1개, 최대 3개까지 선택할 수 있습니다.");
@@ -166,7 +177,7 @@ export default function ProductEditPage() {
       await authorize((accessToken) => patchProduct(accessToken, productId, {
         category: form.category,
         certificateKeyList,
-        color: form.color,
+        ...(form.type === "GENERAL" ? { color: form.color ? [form.color] : [], size: form.size ? [form.size] : [] } : {}),
         coverImageKey,
         description: form.description.trim(),
         imageKeyList,
@@ -178,7 +189,6 @@ export default function ProductEditPage() {
         saleEndAt: toUtcEndOfDay(form.saleEndAt),
         saleStartAt: toUtcStartOfDay(form.saleStartAt),
         searchable: form.searchable === "TRUE",
-        size: form.size,
         type: form.type,
       }));
       navigate("/products/my");
@@ -262,7 +272,7 @@ export default function ProductEditPage() {
               <div className="product-form-two-column">
                 <label>
                   <span>카테고리</span>
-                  <CommerceSelect ariaLabel="상품 카테고리" options={categoryOptions} value={form.category} onChange={(value) => updateForm("category", value)} />
+                  <CommerceSelect ariaLabel="상품 카테고리" options={categoryOptionsFor(form.category)} value={form.category} onChange={updateCategory} />
                 </label>
                 <label>
                   <span>상품 유형</span>
@@ -278,7 +288,7 @@ export default function ProductEditPage() {
                 </span>
                 <strong>{form.tags.length} / 3개 선택</strong>
               </div>
-              <ProductTagSelector selectedTags={form.tags} onChange={(tags) => updateForm("tags", tags)} />
+              <ProductTagSelector selectedTags={form.tags} onChange={(tags) => updateForm("tags", tags)} includeDigital={form.type !== "GENERAL"} />
               <p className="promotion-create-help">최소 1개, 최대 3개까지 선택할 수 있습니다.</p>
             </FormSection>
 
@@ -296,14 +306,11 @@ export default function ProductEditPage() {
                   </span>
                   <input required inputMode="numeric" value={form.quantity} onChange={(event) => updateForm("quantity", event.target.value)} />
                 </label>
-                <label>
-                  <span>색상</span>
-                  <CommerceSelect ariaLabel="상품 색상" options={colorOptions} value={form.color} onChange={(value) => updateForm("color", value)} />
-                </label>
-                <label>
-                  <span>사이즈</span>
-                  <CommerceSelect ariaLabel="상품 사이즈" options={sizeOptions} value={form.size} onChange={(value) => updateForm("size", value)} />
-                </label>
+                {form.type === "GENERAL" ? <ProductOptionFields key={form.category} category={form.category}
+                  colors={form.color ? [form.color] : []} sizes={form.size ? [form.size] : []} singleSelection
+                  onColorsChange={values => updateForm("color", values[0])}
+                  onSizesChange={values => updateForm("size", values[0])} />
+                  : <p className="promotion-create-help">디지털 상품은 색상·사이즈 구매 옵션을 저장하지 않습니다.</p>}
                 <label>
                   <span>판매 시작일 <b>*</b></span>
                   <input required type="date" value={form.saleStartAt} onChange={(event) => updateSaleStartAt(event.target.value)} />
@@ -372,7 +379,7 @@ export default function ProductEditPage() {
                 <div>
                   <dt>색상 / 사이즈</dt>
                   <dd>
-                    {form.color} / {form.size}
+                    {form.color ?? "선택 전"} / {form.size ? productSizeLabel(form.size) : "선택 전"}
                   </dd>
                 </div>
                 <div>

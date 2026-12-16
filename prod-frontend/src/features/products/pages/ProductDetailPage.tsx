@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {Link, useNavigate} from "react-router-dom";
 import SiteLayout from "../../../components/SiteLayout";
 import ProductDetails from "../components/ProductDetails";
@@ -6,12 +7,19 @@ import ProductOrder from "../components/ProductOrder";
 import ProductSellerInfo from "../components/ProductSellerInfo";
 import {useProductDetailPage} from "../hooks/useProductDetailPage";
 import ProductBenefitSection from "../components/ProductBenefitSection";
+import { showStandardResponseError } from "../../../components/StandardResponseErrorModal";
+import { getProductDetail } from "../api/productDetails";
 
-export default function ProductDetailPage() {
+import { initialProductOptions, productSelectionError, selectedProductStock } from "../utils/productPurchaseOptions";
+
+type Props = { resourceType?: "product" | "emoji" | "meme-emoji" };
+
+export default function ProductDetailPage({ resourceType = "product" }: Props) {
   const navigate = useNavigate();
   const {
     commentsByReview,
     isCartAdded,
+    isCartStatusKnown,
     isCartToggling,
     isLoading,
     openInlineReactionId,
@@ -40,7 +48,62 @@ export default function ProductDetailPage() {
     loadReplies,
     setOpenReviewPanel,
     setQuantity,
-  } = useProductDetailPage();
+  } = useProductDetailPage(resourceType);
+  const [selectedColor, setSelectedColor] = useState("");
+  const [selectedSize, setSelectedSize] = useState("");
+  const [isCheckingStock, setIsCheckingStock] = useState(false);
+  useEffect(() => {
+    const options = product ? initialProductOptions(product) : { color: "", size: "" };
+    setSelectedColor(options.color);
+    setSelectedSize(options.size);
+  }, [product]);
+  const availableQty = product ? selectedProductStock(product, selectedColor, selectedSize) : undefined;
+  const selectionError = product ? productSelectionError(product, selectedColor, selectedSize, quantity) : "";
+  const changeQuantity = (value: number) => {
+    const max = resourceType === "product" ? availableQty : 1;
+    if (!Number.isSafeInteger(value) || value < 1 || (max !== undefined && value > max)) {
+      showStandardResponseError({ status: 400, code: "VALID-ERROR", message: max !== undefined && value > max
+        ? `선택한 옵션은 최대 ${max}개까지 주문할 수 있습니다.` : "주문 수량은 1 이상의 정수로 입력해 주세요." });
+      return;
+    }
+    setQuantity(Math.max(1, Math.min(Math.floor(value) || 1, max === undefined ? Number.MAX_SAFE_INTEGER : Math.max(1, max))));
+  };
+  const changeOptions = (color: string, size: string) => {
+    setSelectedColor(color);
+    setSelectedSize(size);
+    const stock = product ? selectedProductStock(product, color, size) : undefined;
+    if (stock !== undefined) setQuantity(Math.max(1, Math.min(quantity, stock)));
+  };
+  const openCheckout = async () => {
+    if (!product || isCheckingStock) return;
+    if (selectionError) {
+      showStandardResponseError({ status: 400, code: "VALID-ERROR", message: selectionError });
+      return;
+    }
+    if (resourceType === "product") {
+      setIsCheckingStock(true);
+      try {
+        const latest = await getProductDetail(product.id);
+        const error = latest ? productSelectionError(latest, selectedColor, selectedSize, quantity) : "상품 재고를 확인할 수 없습니다.";
+        if (error || latest?.status !== "ON_SALE") {
+          showStandardResponseError({ status: 400, code: "VALID-ERROR", message: error || "현재 구매할 수 없는 상품입니다." });
+          return;
+        }
+      } catch {
+        showStandardResponseError({ status: 500, code: null, message: "상품 재고를 확인하지 못했습니다. 다시 시도해 주세요." });
+        return;
+      } finally {
+        setIsCheckingStock(false);
+      }
+    }
+    const params = new URLSearchParams({ productId: product.id, targetType: toCatalogTargetType(resourceType), quantity: String(quantity) });
+    if (resourceType === "product") {
+      if (selectedColor) params.set("color", selectedColor);
+      if (selectedSize) params.set("size", selectedSize);
+    }
+    navigate(`/checkout?${params.toString()}`);
+  };
+
 
   return (
     <SiteLayout>
@@ -58,6 +121,7 @@ export default function ProductDetailPage() {
               <ProductImage
                 product={product}
                 isCartAdded={isCartAdded}
+                isCartStatusKnown={isCartStatusKnown}
                 isCartToggling={isCartToggling}
                 onToggleCart={() => void handleToggleCart()}
               />
@@ -65,9 +129,17 @@ export default function ProductDetailPage() {
                 product={product}
                 quantity={quantity}
                 totalPrice={totalPrice}
-                onQuantityChange={setQuantity}
+                onQuantityChange={changeQuantity}
+                selectedColor={selectedColor}
+                selectedSize={selectedSize}
+                onOptionsChange={changeOptions}
+                availableQty={resourceType === "product" ? availableQty : 1}
+                selectionError={selectionError}
                 onToggleCart={() => void handleToggleCart()}
-                onOpenPayment={() => navigate(`/checkout?productId=${product.id}&quantity=${quantity}`)}
+                isCartAdded={isCartAdded}
+                isCartStatusKnown={isCartStatusKnown}
+                isCartToggling={isCartToggling}
+                onOpenPayment={() => void openCheckout()}
               />
             </div>
             <ProductBenefitSection />
@@ -78,6 +150,7 @@ export default function ProductDetailPage() {
             <div className="product-detail-content">
               <ProductDetails
                 product={product}
+                catalogType={resourceType}
                 openReviewPanel={openReviewPanel}
                 commentsByReview={commentsByReview}
                 repliesByComment={repliesByComment}
@@ -107,4 +180,10 @@ export default function ProductDetailPage() {
       </section>
     </SiteLayout>
   );
+}
+
+function toCatalogTargetType(resourceType: Props["resourceType"]) {
+  if (resourceType === "emoji") return "EMOJI";
+  if (resourceType === "meme-emoji") return "MEME_EMOJI";
+  return "PRODUCT";
 }

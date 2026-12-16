@@ -50,7 +50,7 @@ export default function ProductPreviewGrid({ products, getBadge, renderAction }:
                 {badge.label}
               </Link>
             ) : (
-              <span className="product-tag-link">{badge.label}</span>
+              <span className={isPlaceholder ? "product-coming-soon-tag" : "product-tag-link"}>{badge.label}</span>
             )}
           </article>
         );

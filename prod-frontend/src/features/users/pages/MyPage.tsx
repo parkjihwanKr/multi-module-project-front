@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import SiteLayout from "../../../components/SiteLayout";
+import { hasProductManagementRole } from "../../products/utils/productAccess";
 import { useAuth } from "../../auth/hooks/useAuth";
 import { getMyPage } from "../api/getMyPage";
 import { softDeleteMyUser } from "../api/softDeleteMyUser";
@@ -16,7 +17,7 @@ import type { MyPageResponse } from "../types";
 
 export default function MyPage() {
   const navigate = useNavigate();
-  const { authorize } = useAuth();
+  const { authorize, user } = useAuth();
   const [myPage, setMyPage] = useState<MyPageResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isUsingMockData, setIsUsingMockData] = useState(true);
@@ -28,11 +29,6 @@ export default function MyPage() {
   useEffect(() => {
     void authorize(getMyPage)
       .then((response) => {
-        if (!response.name?.trim()) {
-          navigate("/mypage/profile/edit", { replace: true });
-          return;
-        }
-
         setMyPage(response);
         setIsUsingMockData(false);
       })
@@ -41,7 +37,7 @@ export default function MyPage() {
   }, [authorize, navigate]);
 
   const myInfo = myPage ?? mockMyInfo;
-  const summaryValues = myPage
+  const summaryValues = myPage?.orderSummaryHistorySnapshot
     ? ([
         myPage.orderSummaryHistorySnapshot.totalCount,
         myPage.myCartTotalCount,
@@ -81,7 +77,7 @@ export default function MyPage() {
         <div className="my-page-dashboard">
           <div className="my-page-main-column">
             <MyPageRecentOrders
-              histories={myPage?.orderSummaryHistorySnapshot.histories}
+              histories={myPage?.orderSummaryHistorySnapshot?.histories}
               showAllOrders={showAllOrders}
               onToggleShowAll={() => setShowAllOrders((current) => !current)}
             />
@@ -90,6 +86,7 @@ export default function MyPage() {
 
           <aside className="my-page-side-column">
             <MyPageSellerActivity productCount={myPage?.myProductTotalCount} />
+            {hasProductManagementRole(user?.role) && <Link to="/orders/seller/settlements">판매 정산</Link>}
             <MyPageSecurityPanel />
           </aside>
         </div>

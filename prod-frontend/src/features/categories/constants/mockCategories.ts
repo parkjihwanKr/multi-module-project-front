@@ -12,7 +12,7 @@ export const categories: CategorySummary[] = [
   {
     name: "패션",
     imageSrc: fashionIcon,
-    href: "/products/all?tag=street",
+    href: "/products/all?tag=FASHION",
   },
   {
     name: "뷰티",

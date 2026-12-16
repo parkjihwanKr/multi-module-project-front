@@ -1,37 +1,77 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Pagination from "../../../components/Pagination";
 import SiteLayout from "../../../components/SiteLayout";
+import { getCommerceCatalogSummaryPage } from "../api/getCommerceCatalogSummaryPage";
 import ProductPreviewGrid from "../components/ProductPreviewGrid";
-import { products } from "../constants/mockProducts";
 import { PRODUCTS_PER_PAGE } from "../constants/productPage";
 import { PRODUCT_TAG_CODES, type ProductTagCode } from "../constants/types";
+import { PRODUCT_MOOD_TAG_CODES } from "../constants/catalogClassification";
+import type { ProductSummary } from "../types";
 
 const FILTER_PAGE_SIZE = 10;
 
 type ProductTagFilter = "ALL" | ProductTagCode;
 
-const tags: ProductTagFilter[] = ["ALL", ...PRODUCT_TAG_CODES];
+const tags: ProductTagFilter[] = ["ALL", ...new Set<ProductTagCode>([...PRODUCT_MOOD_TAG_CODES, ...PRODUCT_TAG_CODES])];
 
 export default function TagProductsPage() {
   const [selectedTag, setSelectedTag] = useState<ProductTagFilter>("ALL");
   const [currentPage, setCurrentPage] = useState(1);
   const [visibleFilterCount, setVisibleFilterCount] = useState(FILTER_PAGE_SIZE);
+  const [products, setProducts] = useState<ProductSummary[]>([]);
+  const [cursorByPage, setCursorByPage] = useState<Record<number, string | null>>({ 1: null });
+  const [hasMore, setHasMore] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const currentCursor = cursorByPage[currentPage] ?? null;
 
   const visibleTags = tags.slice(0, visibleFilterCount);
   const canLoadMoreTags = visibleFilterCount < tags.length;
 
-  const filteredProducts = useMemo(
-    () => (selectedTag === "ALL" ? products : products.filter((product) => product.tags.includes(selectedTag))),
-    [selectedTag],
-  );
-
-  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE));
-  const visibleProducts = filteredProducts.slice((currentPage - 1) * PRODUCTS_PER_PAGE, currentPage * PRODUCTS_PER_PAGE);
+  const totalPages = Math.max(1, currentPage + (hasMore ? 1 : 0));
 
   const handleSelectTag = (tag: ProductTagFilter) => {
     setSelectedTag(tag);
     setCurrentPage(1);
+    setCursorByPage({ 1: null });
   };
+
+  useEffect(() => {
+    let isActive = true;
+    setIsLoading(true);
+    setErrorMessage("");
+
+    void getCommerceCatalogSummaryPage({
+      cursor: currentCursor,
+      size: PRODUCTS_PER_PAGE,
+      status: "ON_SALE",
+      tags: selectedTag === "ALL" ? undefined : [selectedTag],
+    })
+      .then((page) => {
+        if (!isActive) return;
+
+        setProducts(page.items);
+        setHasMore(page.hasMore);
+        setCursorByPage((current) => ({
+          ...current,
+          [currentPage + 1]: page.nextCursor,
+        }));
+      })
+      .catch(() => {
+        if (!isActive) return;
+
+        setProducts([]);
+        setHasMore(false);
+        setErrorMessage("태그 상품 목록을 불러오지 못했습니다.");
+      })
+      .finally(() => {
+        if (isActive) setIsLoading(false);
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [currentCursor, currentPage, selectedTag]);
 
   return (
     <SiteLayout>
@@ -63,7 +103,7 @@ export default function TagProductsPage() {
         </header>
 
         <ProductPreviewGrid
-          products={visibleProducts}
+          products={products}
           getBadge={(product) => {
             const badgeTag = selectedTag === "ALL" ? product.tags[0] : selectedTag;
 
@@ -73,6 +113,8 @@ export default function TagProductsPage() {
             };
           }}
         />
+        {isLoading ? <p className="products-status" role="status">상품 목록을 불러오고 있습니다.</p> : null}
+        {errorMessage ? <p className="products-status" role="alert">{errorMessage}</p> : null}
 
         <Pagination
           ariaLabel="태그 상품 페이지 이동"

@@ -67,6 +67,8 @@ export async function requestLogout(): Promise<AuthSession> {
   });
 
   if (!response.ok) {
+    // 실패 응답은 공통 StandardResponseErrorModal에서 일관되게 안내한다.
+    await readStandardResponse<never>(response, "Logout");
     throw new Error(`Logout failed: ${response.status} ${response.statusText}`);
   }
 
@@ -78,16 +80,17 @@ async function requestRefreshSession(): Promise<RefreshResponse> {
     method: HTTP_METHOD.POST,
     credentials: REQUEST_CREDENTIALS.INCLUDE,
   });
-  return readStandardResponse<RefreshResponse>(response, "Refresh");
+  return readStandardResponse<RefreshResponse>(response, "Refresh", {
+    suppressErrorModal: true,
+  });
 }
 
 function toAuthSession(refresh: RefreshResponse): AuthSession {
   return {
-    isLoggedIn: Boolean(refresh.sessionId && refresh.accessToken),
+    isLoggedIn: Boolean(refresh.sessionId),
     nickname: guestSession.nickname,
     username: guestSession.username,
     sessionId: refresh.sessionId,
-    accessToken: refresh.accessToken,
   };
 }
 

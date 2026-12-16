@@ -11,12 +11,14 @@ import type { ProductDetail } from "../api/productDetails";
 import type { ProductReactionSummary } from "../api/reactions";
 import { formatProductStatus } from "../constants/productStatus";
 import ProductReviews, { type ReviewPanel } from "./ProductReviews";
+import CatalogCommentsPanel from "./CatalogCommentsPanel";
 import type { OwnedReactionResource } from "../../../components/CommentReactionThread";
 
-type ProductDetailTab = "info" | "comments" | "qna";
+type ProductDetailTab = "info" | "comments";
 
 type ProductDetailsProps = {
   product: ProductDetail;
+  catalogType?: "product" | "emoji" | "meme-emoji";
   openReviewPanel: ReviewPanel | null;
   commentsByReview: Record<string, CommentPage<ProductComment>>;
   repliesByComment: Record<string, CommentPage<ProductReply>>;
@@ -39,16 +41,17 @@ type ProductDetailsProps = {
   onDeleteComment: (commentId: string) => void;
   onEditReply: (commentId: string, replyId: string, content: string) => void;
   onDeleteReply: (commentId: string, replyId: string) => void;
+  onCommentsUnavailable?: () => void;
 };
 
 const tabs: Array<{ id: ProductDetailTab; label: string }> = [
   { id: "info", label: "상품 정보" },
-  { id: "comments", label: "댓글" },
-  { id: "qna", label: "Q&A" },
+  { id: "comments", label: "후기" },
 ];
 
 export default function ProductDetails({
   product,
+  catalogType = "product",
   openReviewPanel,
   commentsByReview,
   repliesByComment,
@@ -71,8 +74,11 @@ export default function ProductDetails({
   onDeleteComment,
   onEditReply,
   onDeleteReply,
+  onCommentsUnavailable,
 }: ProductDetailsProps) {
   const [selectedTab, setSelectedTab] = useState<ProductDetailTab>("info");
+  const catalogPrefix = { product: "PRODUCT", emoji: "EMOJI", "meme-emoji": "MEME_EMOJI" }[catalogType];
+  const catalogId = product.id.includes("#") ? product.id : `${catalogPrefix}#${product.id}`;
 
   return (
     <section className="product-details-panel" aria-label="상품 상세 정보">
@@ -84,16 +90,26 @@ export default function ProductDetails({
             role="tab"
             aria-selected={selectedTab === tab.id}
             key={tab.id}
-            onClick={() => setSelectedTab(tab.id)}
+            onClick={() => {
+              if (tab.id === "comments" && onCommentsUnavailable) {
+                onCommentsUnavailable();
+                return;
+              }
+              setSelectedTab(tab.id);
+            }}
           >
-            {tab.id === "comments" ? `${tab.label} ${product.reviews.length}` : tab.label}
+            {tab.label}
           </button>
         ))}
       </div>
 
       {selectedTab === "info" ? <ProductInfoPanel product={product} /> : null}
 
-      {selectedTab === "comments" ? (
+      {selectedTab === "comments" && !onCommentsUnavailable ? (
+        <CatalogCommentsPanel key={catalogId} catalogId={catalogId} />
+      ) : null}
+
+      {selectedTab === "comments" && onCommentsUnavailable ? (
         <ProductReviews
           product={product}
           openReviewPanel={openReviewPanel}
@@ -121,11 +137,6 @@ export default function ProductDetails({
         />
       ) : null}
 
-      {selectedTab === "qna" ? (
-        <div className="product-qna-panel" role="tabpanel">
-          <p>상품 문의 기능은 준비 중입니다. 판매자에게 문의가 필요한 경우 주문 전 상품 정보를 먼저 확인해 주세요.</p>
-        </div>
-      ) : null}
     </section>
   );
 }
@@ -138,7 +149,6 @@ function ProductInfoPanel({ product }: { product: ProductDetail }) {
     { label: "수정일", value: formatDate(product.updatedAt), icon: updatedCalendarIcon },
     { label: "판매 상태", value: formatProductStatus(product.status), icon: statusBagIcon },
     { label: "카테고리", value: product.category, icon: typeTagIcon },
-    { label: "색상 / 사이즈", value: `${product.color} / ${product.size}`, icon: productBoxIcon },
     { label: "인증 자료", value: certText, icon: certShieldIcon },
     { label: "조회수", value: `${product.viewCount.toLocaleString("ko-KR")}회`, icon: statusBagIcon },
   ];

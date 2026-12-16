@@ -7,6 +7,9 @@
     "dev": "vite",
     "build": "tsc -p tsconfig.app.json --noEmit && vite build",
     "typecheck": "tsc -p tsconfig.app.json --noEmit",
+    "test:content-policy": "node --test src/utils/contentTextPolicy.test.mjs src/common/api/uploadProductDraftFiles.test.mjs",
+    "test:time-sale": "node --experimental-strip-types --test src/features/orders/api/burstOrderApi.test.mjs src/features/orders/utils/timeSaleCheckout.test.mjs src/features/promotions/utils/timeSalePeriod.test.mjs src/features/promotions/utils/registerPromotionPayload.test.mjs src/features/promotions/utils/timeSaleStockAllocation.test.mjs src/features/promotions/api/getTimeSaleProductStock.test.mjs",
+    "test:orders": "node --experimental-strip-types --test src/features/orders/utils/orderAmount.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

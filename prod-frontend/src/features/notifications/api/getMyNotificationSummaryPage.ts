@@ -39,6 +39,7 @@ export async function getMyNotificationSummaryPage(
 
   const response = await fetch(url, {
     method: "GET",
+    // Notification Session Authorizer는 __Host-sessionId 쿠키를 identity source로 사용한다.
     credentials: REQUEST_CREDENTIALS.INCLUDE,
     headers: { Accept: "application/json", Authorization: `Bearer ${accessToken}` },
   });

@@ -1,9 +1,9 @@
-import { createContext, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { HttpError } from "../api/HttpError";
 import { guestSession, requestAuthSession, requestLogout } from "../api/authSession";
-import { decodeAccessTokenClaims } from "../api/jwtClaims";
 import type { AccessTokenClaims, AuthStatus } from "../types";
 import type { MyInfo } from "../../users/types";
+import { getMyInfo } from "../../users/api/getMyInfo";
 
 export type AuthContextValue = {
   authStatus: AuthStatus;
@@ -19,21 +19,18 @@ export type AuthContextValue = {
 export const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
-  const accessTokenRef = useRef<string | undefined>(undefined);
   const [authStatus, setAuthStatus] = useState<AuthStatus>("checking");
   const [claims, setClaims] = useState<AccessTokenClaims>({});
   const [user, setUser] = useState<MyInfo | null>(null);
 
   const applyGuestSession = useCallback(() => {
-    accessTokenRef.current = undefined;
     setAuthStatus("guest");
     setClaims({});
     setUser(null);
   }, []);
 
-  const applySession = useCallback((accessToken: string) => {
-    accessTokenRef.current = accessToken;
-    const nextClaims = decodeAccessTokenClaims(accessToken);
+  const applySession = useCallback(() => {
+    const nextClaims: AccessTokenClaims = {};
     setClaims(nextClaims);
     setAuthStatus("authenticated");
     return nextClaims;
@@ -42,17 +39,21 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let isActive = true;
 
-    void requestAuthSession().then((session) => {
-      if (!isActive) {
-        return;
-      }
-
-      if (session.isLoggedIn && session.accessToken) {
-        applySession(session.accessToken);
-      } else {
-        applyGuestSession();
-      }
-    });
+    // 세션 쿠키로 보호된 /me가 초기 로그인 상태 확인의 단일 기준이다.
+    // 페이지 최초 진입에서 refresh token 복호화·Cognito 호출을 하지 않는다.
+    void getMyInfo()
+      .then((myInfo) => {
+        if (!isActive) {
+          return;
+        }
+        applySession();
+        setUser(myInfo);
+      })
+      .catch(() => {
+        if (isActive) {
+          applyGuestSession();
+        }
+      });
 
     return () => {
       isActive = false;
@@ -60,37 +61,33 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   }, [applyGuestSession, applySession]);
 
   const refreshAccessToken = useCallback(async () => {
-    accessTokenRef.current = undefined;
     const refreshedSession = await requestAuthSession();
-    if (!refreshedSession.isLoggedIn || !refreshedSession.accessToken) {
+    if (!refreshedSession.isLoggedIn) {
       applyGuestSession();
       throw new HttpError("Session refresh failed", 401);
     }
 
-    return applySession(refreshedSession.accessToken);
+    return applySession();
   }, [applyGuestSession, applySession]);
 
   const authorize = useCallback(
     async <T,>(request: (accessToken: string) => Promise<T>): Promise<T> => {
-      const accessToken = accessTokenRef.current;
-      if (!accessToken) {
+      if (authStatus !== "authenticated") {
         throw new HttpError("Authentication required", 401);
       }
 
       try {
-        return await request(accessToken);
+        return await request("");
       } catch (error) {
         if (!(error instanceof HttpError) || error.status !== 401) {
           throw error;
         }
 
         await refreshAccessToken();
-        const refreshedAccessToken = accessTokenRef.current;
-        if (!refreshedAccessToken) throw error;
-        return request(refreshedAccessToken);
+        return request("");
       }
     },
-    [refreshAccessToken],
+    [authStatus, refreshAccessToken],
   );
 
   const logout = useCallback(async () => {

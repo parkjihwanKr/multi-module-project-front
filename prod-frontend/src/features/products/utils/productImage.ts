@@ -1,4 +1,6 @@
-const PUBLIC_ASSET_ORIGIN = import.meta.env.VITE_PUBLIC_ASSET_ORIGIN?.replace(/\/+$/, "");
+const PUBLIC_ASSET_ORIGIN = (
+  import.meta.env.VITE_PUBLIC_ASSET_ORIGIN || "https://d2sz3qaemqgle0.cloudfront.net"
+).replace(/\/+$/, "");
 
 export function toPublicProductImageUrl(key: string | null | undefined) {
   const trimmedKey = key?.trim();

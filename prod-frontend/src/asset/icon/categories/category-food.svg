@@ -1,21 +1,42 @@
-<svg width="72" height="72" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" role="img">
-  <defs>
-    <style>
-      .bg { fill: transparent; stroke: #d8c4aa; stroke-width: 2; }
-      .dark { fill: none; stroke: #211f1c; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
-      .brown { fill: none; stroke: #9a7557; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
-      .soft-fill { fill: #ead8c3; stroke: none; }
-    </style>
-    <clipPath id="food-icon-clip"><circle cx="80" cy="80" r="60"/></clipPath>
-  </defs>
-  <circle class="bg" cx="80" cy="80" r="68"/>
-  <g clip-path="url(#food-icon-clip)">
-    <path class="soft-fill" d="M47 74h66c0 27-14 47-33 47S47 101 47 74z"/>
-    <path class="dark" d="M47 74h66c0 27-14 47-33 47S47 101 47 74z"/>
-    <path class="brown" d="M43 74h74"/>
-    <path class="dark" d="M55 63c0-11 10-20 25-20s25 9 25 20"/>
-    <path class="brown" d="M67 55c2-5 7-8 13-8s11 3 13 8"/>
-    <path class="brown" d="M62 92h36"/>
-    <path class="brown" d="M68 106h24"/>
-  </g>
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle
+    cx="24"
+    cy="24"
+    r="23"
+    fill="#F8F0E5"
+    stroke="#E1CDB5"
+  />
+
+  <!-- 포크 -->
+  <path
+    d="M11 12V19
+       M14 12V19
+       M17 12V19
+       M20 12V19
+       M11 19C11 22 12.5 24 15.5 24
+       C18.5 24 20 22 20 19
+       M15.5 24V37"
+    stroke="#75563D"
+    stroke-width="2.3"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- 숟가락 -->
+  <ellipse
+    cx="33"
+    cy="18"
+    rx="5"
+    ry="6.5"
+    fill="#75563D"
+  />
+
+  <rect
+    x="31.7"
+    y="23"
+    width="2.6"
+    height="14"
+    rx="1.3"
+    fill="#75563D"
+  />
 </svg>

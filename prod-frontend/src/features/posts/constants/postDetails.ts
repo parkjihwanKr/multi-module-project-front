@@ -1,7 +1,7 @@
 import type { PostCardItem } from "../pages/PostsPage";
 import { ownedReactionResources } from "../../../components/comment-thread/constants";
 import { allPosts } from "../pages/PostsPage";
-import { userPosts } from "../pages/UserPostsPage";
+import { userPosts } from "../pages/PostUserListPage";
 import type { CommentPage, PostComment, PostDetail, PostReaction, PostReply } from "../types";
 
 const POST_IMAGE_COUNT = 10;

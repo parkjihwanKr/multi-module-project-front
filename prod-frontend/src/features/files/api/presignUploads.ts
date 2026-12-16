@@ -13,21 +13,40 @@ export type PresignUploadFileType =
     | "post-asset"
     | "profile-image"
     | "emoji-draft-image"
-    | "emoji-image"
+    | "emoji-image-archive"
     | "emoji-public-image"
-    | "meme-emoji-image";
+    | "meme-emoji-image"
+    | "promotion-image";
+
+const BYTES_PER_MIB = 1024 * 1024;
+const MAX_UPLOAD_SIZE_MIB: Record<PresignUploadFileType, number> = {
+  "role-doc": 10,
+  "product-image": 5,
+  "product-cert": 10,
+  "post-asset": 10,
+  "profile-image": 5,
+  "emoji-draft-image": 5,
+  "emoji-image-archive": 10,
+  "emoji-public-image": 5,
+  "meme-emoji-image": 10,
+  "promotion-image": 5,
+};
 
 export type PresignUploadFileRequest = {
+  clientFileId: string;
   filename: string;
   mimeType: string;
   size: number;
   type: PresignUploadFileType;
   productName?: string;
   productId?: string;
+  memeEmojiId?: string;
 };
 
 export type PresignUploadsRequest = {
   files: PresignUploadFileRequest[];
+  workflowType: string;
+  workflowPayload: string;
 };
 
 export type PresignUploadItem = {
@@ -36,11 +55,7 @@ export type PresignUploadItem = {
   headers?: Record<string, string>;
 };
 
-export type PresignUploadsResponse =
-    | PresignUploadItem
-    | {
-  items: PresignUploadItem[];
-};
+export type PresignUploadsResponse = unknown;
 
 export type RegisterUploadedFileRequest = {
   pubId: string;
@@ -61,15 +76,24 @@ export type RegisterUploadedFilesResponse = {
 };
 
 export async function presignUploads(
-    accessToken: string,
+    _accessToken: string,
     request: PresignUploadsRequest,
 ): Promise<PresignUploadItem[]> {
+  for (const { filename, size, type } of request.files) {
+    const maxSizeMiB = MAX_UPLOAD_SIZE_MIB[type];
+    if (!Number.isSafeInteger(size) || size < 1) {
+      throw new Error(`${filename}: 비어 있거나 크기가 올바르지 않은 파일입니다.`);
+    }
+    if (size > maxSizeMiB * BYTES_PER_MIB) {
+      throw new Error(`${filename}: 파일은 최대 ${maxSizeMiB} MiB까지 업로드할 수 있습니다.`);
+    }
+  }
+
   const response = await fetch(UPLOADS_PRESIGN_URL, {
     method: "POST",
     credentials: REQUEST_CREDENTIALS.INCLUDE,
     headers: {
       Accept: "application/json",
-      Authorization: `Bearer ${accessToken}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify(request),
@@ -107,10 +131,11 @@ export async function uploadPresignedFile(
         response.status,
     );
   }
+
 }
 
 export async function registerUploadedFiles(
-    accessToken: string,
+    _accessToken: string,
     request: RegisterUploadedFilesRequest,
 ): Promise<RegisterUploadedFilesResponse> {
   const response = await fetch(REGISTER_UPLOADED_FILES_URL, {
@@ -118,7 +143,6 @@ export async function registerUploadedFiles(
     credentials: REQUEST_CREDENTIALS.INCLUDE,
     headers: {
       Accept: "application/json",
-      Authorization: `Bearer ${accessToken}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify(request),
@@ -134,17 +158,43 @@ export async function registerUploadedFiles(
 }
 
 function normalizePresignItems(data: PresignUploadsResponse | null): PresignUploadItem[] {
-  if (!data) return [];
-  if ("items" in data) return data.items.filter(isPresignUploadItem);
-  return isPresignUploadItem(data) ? [data] : [];
+  const entries = getPresignEntries(data);
+  return entries.map(toPresignUploadItem).filter((item): item is PresignUploadItem => item !== null);
 }
 
-function isPresignUploadItem(value: unknown): value is PresignUploadItem {
-  return Boolean(
-      value &&
-      typeof value === "object" &&
-      typeof (value as PresignUploadItem).url === "string" &&
-      typeof (value as PresignUploadItem).key === "string",
+function getPresignEntries(data: unknown): unknown[] {
+  if (Array.isArray(data)) return data;
+  if (!data || typeof data !== "object") return [];
+
+  const record = data as Record<string, unknown>;
+  for (const field of ["items", "uploads", "presignedUploads", "presignedFiles"]) {
+    if (Array.isArray(record[field])) return record[field];
+  }
+
+  return [data];
+}
+
+function toPresignUploadItem(value: unknown): PresignUploadItem | null {
+  if (!value || typeof value !== "object") return null;
+
+  const record = value as Record<string, unknown>;
+  const url = firstText(record.url, record.uploadUrl, record.presignedUrl, record.presignedPutUrl);
+  const key = firstText(record.key, record.fileKey, record.s3Key);
+  if (!url || !key) return null;
+
+  const headers = toHeaderRecord(record.headers ?? record.uploadHeaders);
+  return { url, key, ...(headers ? { headers } : {}) };
+}
+
+function firstText(...values: unknown[]): string | null {
+  return values.find((value): value is string => typeof value === "string" && value.length > 0) ?? null;
+}
+
+function toHeaderRecord(value: unknown): Record<string, string> | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+
+  return Object.fromEntries(
+      Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
   );
 }
 

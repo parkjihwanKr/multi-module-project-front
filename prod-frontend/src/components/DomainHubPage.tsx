@@ -9,7 +9,19 @@ export type HubItem = {
   onClick?: () => void;
 };
 
-export default function DomainHubPage({ title, description, icon, items }: { title: string; description: string; icon: string; items: HubItem[] }) {
+export type DomainGuideLink = {
+  title: string;
+  description: string;
+  path: string;
+};
+
+export default function DomainHubPage({ title, description, icon, guide, items }: {
+  title: string;
+  description: string;
+  icon: string;
+  guide: DomainGuideLink;
+  items: HubItem[];
+}) {
   return (
     <SiteLayout>
       <section className="hub-page" aria-labelledby="hub-page-title">
@@ -20,6 +32,13 @@ export default function DomainHubPage({ title, description, icon, items }: { tit
           </div>
           <p>{description}</p>
         </header>
+        <Link className="hub-guide-card" to={guide.path}>
+          <span>GUIDE</span>
+          <div>
+            <strong>{guide.title}</strong>
+            <p>{guide.description}</p>
+          </div>
+        </Link>
         <div className="hub-grid">
           {items.map((item, index) => item.path ? (
             <Link className="hub-card" key={`${item.path}-${index}`} to={item.path}>

@@ -90,9 +90,6 @@ export default function MenuAction() {
                 </div>
               </>
             ) : null}
-            {logoutModalState === "error" ? (
-              <p className="header-modal-error">로그아웃에 실패했습니다. 잠시 후 다시 시도해 주세요.</p>
-            ) : null}
           </div>
         </HeaderModal>
       ) : null}

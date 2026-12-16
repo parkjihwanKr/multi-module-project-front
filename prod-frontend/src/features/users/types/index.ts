@@ -3,6 +3,7 @@ import type { UserRole } from "./role";
 export type UserGender = "MALE" | "FEMALE" | "OTHER";
 
 export type MyInfo = {
+  id?: string;
   name: string;
   nickname: string;
   phoneNumber: string;

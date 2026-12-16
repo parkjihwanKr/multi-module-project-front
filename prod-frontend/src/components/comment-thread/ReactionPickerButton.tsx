@@ -11,7 +11,9 @@ const PREV_LABEL = "\uC774\uC804";
 const NEXT_LABEL = "\uB2E4\uC74C";
 
 export default function ReactionPickerButton({
+  allowFallback = true,
   count,
+  hideTrigger = false,
   isActive,
   isOpen,
   isLoading = false,
@@ -24,7 +26,9 @@ export default function ReactionPickerButton({
   triggerClassName,
   triggerLabel,
 }: {
+  allowFallback?: boolean;
   count: number;
+  hideTrigger?: boolean;
   isActive: boolean;
   isOpen: boolean;
   isLoading?: boolean;
@@ -37,7 +41,7 @@ export default function ReactionPickerButton({
   triggerClassName?: string;
   triggerLabel?: string;
 }) {
-  const items = resources.length > 0 ? resources : ownedReactionResources;
+  const items = resources.length === 0 && allowFallback ? ownedReactionResources : resources;
   const totalPages = Math.max(1, Math.ceil(items.length / REACTION_PAGE_SIZE));
   const visibleItems = useMemo(
     () => items.slice((page - 1) * REACTION_PAGE_SIZE, page * REACTION_PAGE_SIZE),
@@ -46,16 +50,17 @@ export default function ReactionPickerButton({
 
   return (
     <span className="comment-reaction-picker">
-      <button className={`${triggerClassName ?? ""}${isActive ? " is-active" : ""}`.trim() || undefined} type="button" onClick={() => onToggle(targetId)}>
+      {!hideTrigger ? <button className={`${triggerClassName ?? ""}${isActive ? " is-active" : ""}`.trim() || undefined} type="button" aria-expanded={isOpen} onClick={() => onToggle(targetId)}>
         <img src={emojiIcon} alt="" aria-hidden="true" />
         <span>{triggerLabel ?? (isActive ? CANCEL_LABEL : count)}</span>
-      </button>
+      </button> : null}
       {isOpen ? (
         <div className="comment-reaction-dropdown">
           <strong>{OWNED_REACTION_LABEL}</strong>
+          {!allowFallback && !isLoading && items.length === 0 ? <p>보유한 이모지·밈모지가 없습니다.</p> : null}
           <ul>
             {(isLoading ? [] : visibleItems).map((resource) => (
-              <li key={resource.id}>
+              <li key={resource.type + ":" + resource.id}>
                 <button type="button" onClick={() => onSelect(targetId, resource)}>
                   {resource.image ? <img src={resource.image} alt="" /> : <span>{resource.symbol}</span>}
                   <b>{resource.label}</b>

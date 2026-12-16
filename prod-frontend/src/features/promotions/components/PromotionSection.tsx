@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { registerMememojiPromotion, registerPromotion } from "../api/registerPromotion";
-import { promotionBanners } from "../constants/mockPromotions";
+import { ACCESS_TOKEN_ROLE_CLAIM } from "../../auth/api/jwtClaims";
+import { useAuth } from "../../auth/hooks/useAuth";
+import { usePromotionBanners } from "../hooks/usePromotionBanners";
 
 type PromotionPaginationProps = {
   currentIndex: number;
@@ -28,9 +29,19 @@ function PromotionPagination({ currentIndex, total, onSelect }: PromotionPaginat
 }
 
 export default function PromotionSection() {
+  const { authStatus, claims, user } = useAuth();
+  const promotionBanners = usePromotionBanners();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [motionDirection, setMotionDirection] = useState<"next" | "previous">("next");
   const currentPromotion = promotionBanners[currentIndex];
+  const isRestrictedPromotionRegistration = currentPromotion.id === "main-promotion-0002"
+    && hasAnyRole(
+      authStatus,
+      ["USER", "ROLE_USER", "ILLUSTRATOR", "ROLE_ILLUSTRATOR"],
+      user?.role,
+      claims[ACCESS_TOKEN_ROLE_CLAIM],
+      claims.role,
+    );
 
   const showPreviousPromotion = () => {
     setMotionDirection("previous");
@@ -47,49 +58,55 @@ export default function PromotionSection() {
     setCurrentIndex(index);
   };
 
-  const registerCurrentPromotion = async () => {
-    const startAt = new Date();
-    const endAt = new Date(startAt);
-    endAt.setDate(endAt.getDate() + 14);
-
-    if (currentPromotion.id === "mememoji-create") {
-      await registerMememojiPromotion();
-      return;
-    }
-
-    await registerPromotion({
-      productId: currentPromotion.id,
-      type: "MAIN_BANNER",
-      title: currentPromotion.title,
-      description: currentPromotion.description,
-      promotionFee: "0",
-      startAt: startAt.toISOString(),
-      endAt: endAt.toISOString(),
-      termsAgreed: true,
-    });
-  };
-
   return (
     <section className="promotion" aria-label="프로모션">
       <div className="promotion-track">
         <article
           className={`promotion-card promotion-card-${motionDirection}${
             currentPromotion.variant === "secondary" ? " promotion-card-secondary" : ""
+          }${
+            currentPromotion.imageSrc ? " promotion-card-has-image" : ""
           }`}
           key={currentPromotion.id}
         >
-          <div className="promotion-copy">
-            <strong>{currentPromotion.title}</strong>
-            <p>{currentPromotion.description}</p>
-          </div>
-          <a
-            className="promotion-visual-link"
-            href={currentPromotion.href}
-            onClick={() => void registerCurrentPromotion()}
-            aria-label={`${currentPromotion.title} 페이지로 이동`}
-          >
-            <span className="promotion-visual-panel" aria-hidden="true" />
-          </a>
+          {currentPromotion.imageSrc ? (
+            isRestrictedPromotionRegistration ? (
+              <div
+                className="promotion-card-image-link promotion-card-image-link-disabled"
+                aria-label="프로모션 등록은 판매자 또는 관리자 권한이 필요합니다."
+              >
+                <picture>
+                  {currentPromotion.mobileImageSrc ? <source media="(max-width: 520px)" srcSet={currentPromotion.mobileImageSrc} /> : null}
+                  <img className="promotion-visual-image" src={currentPromotion.imageSrc} alt="" />
+                </picture>
+              </div>
+            ) : (
+              <a
+                className="promotion-card-image-link"
+                href={currentPromotion.href}
+                aria-label={`${currentPromotion.title} 페이지로 이동`}
+              >
+                <picture>
+                  {currentPromotion.mobileImageSrc ? <source media="(max-width: 520px)" srcSet={currentPromotion.mobileImageSrc} /> : null}
+                  <img className="promotion-visual-image" src={currentPromotion.imageSrc} alt="" />
+                </picture>
+              </a>
+            )
+          ) : (
+            <>
+              <div className="promotion-copy">
+                <strong>{currentPromotion.title}</strong>
+                <p>{currentPromotion.description}</p>
+              </div>
+              <a
+                className="promotion-visual-link"
+                href={currentPromotion.href}
+                aria-label={`${currentPromotion.title} 페이지로 이동`}
+              >
+                <span className="promotion-visual-panel" aria-hidden="true" />
+              </a>
+            </>
+          )}
         </article>
       </div>
       <div className="promotion-controls" aria-label="프로모션 페이지 이동">
@@ -113,4 +130,11 @@ export default function PromotionSection() {
       </div>
     </section>
   );
+}
+
+function hasAnyRole(authStatus: string, allowedRoles: string[], ...roles: unknown[]): boolean {
+  const normalizedAllowedRoles = new Set(allowedRoles.map((role) => role.toUpperCase()));
+
+  return authStatus === "authenticated"
+    && roles.some((role) => normalizedAllowedRoles.has(String(role ?? "").trim().toUpperCase()));
 }

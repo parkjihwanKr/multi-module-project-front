@@ -1,10 +1,13 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Pagination from "../../../components/Pagination";
 import SiteLayout from "../../../components/SiteLayout";
+import { getCommerceCatalogSummaryPage } from "../api/getCommerceCatalogSummaryPage";
 import ProductPreviewGrid from "../components/ProductPreviewGrid";
-import { products } from "../constants/mockProducts";
 import { PRODUCTS_PER_PAGE } from "../constants/productPage";
 import { PRODUCT_CATEGORY_CODES, type ProductCategoryCode } from "../constants/types";
+import type { ProductSummary } from "../types";
+
+import { categoryLabels, PRODUCT_DETAIL_CATEGORY_CODES } from "../constants/catalogClassification";
 
 const FILTER_PAGE_SIZE = 10;
 
@@ -15,37 +18,9 @@ type ProductCategoryItem = {
   code: ProductCategoryFilter;
 };
 
-const categoryLabels: Record<ProductCategoryCode, string> = {
-  DIGITAL: "디지털",
-  INTERIOR: "인테리어",
-  FOOD: "푸드",
-  OFFICE: "오피스",
-  GOODS: "굿즈",
-  LIFE: "라이프",
-  FASHION: "패션",
-  BEAUTY: "뷰티",
-  ACCESSORY: "액세서리",
-  ELECTRONICS: "전자기기",
-  KITCHEN: "키친",
-  FURNITURE: "가구",
-  PET: "반려동물",
-  SPORTS: "스포츠",
-  HOBBY: "취미",
-  STATIONERY: "문구",
-  BOOK: "도서",
-  TOY: "토이",
-  BABY: "유아",
-  TRAVEL: "여행",
-  HEALTH: "건강",
-  AUTOMOTIVE: "자동차",
-  GIFT: "선물",
-  CUSTOM: "커스텀",
-  ETC: "기타",
-};
-
 const categories: ProductCategoryItem[] = [
   { label: "전체", code: "ALL" },
-  ...PRODUCT_CATEGORY_CODES.map((category) => ({
+  ...[...new Set<ProductCategoryCode>([...PRODUCT_DETAIL_CATEGORY_CODES, ...PRODUCT_CATEGORY_CODES])].map((category) => ({
     label: categoryLabels[category],
     code: category,
   })),
@@ -55,22 +30,60 @@ export default function CategoryProductsPage() {
   const [selectedCategory, setSelectedCategory] = useState<ProductCategoryFilter>("ALL");
   const [currentPage, setCurrentPage] = useState(1);
   const [visibleFilterCount, setVisibleFilterCount] = useState(FILTER_PAGE_SIZE);
+  const [products, setProducts] = useState<ProductSummary[]>([]);
+  const [cursorByPage, setCursorByPage] = useState<Record<number, string | null>>({ 1: null });
+  const [hasMore, setHasMore] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const currentCursor = cursorByPage[currentPage] ?? null;
 
   const visibleCategories = categories.slice(0, visibleFilterCount);
   const canLoadMoreCategories = visibleFilterCount < categories.length;
 
-  const filteredProducts = useMemo(
-    () => (selectedCategory === "ALL" ? products : products.filter((product) => product.category === selectedCategory)),
-    [selectedCategory],
-  );
-
-  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE));
-  const visibleProducts = filteredProducts.slice((currentPage - 1) * PRODUCTS_PER_PAGE, currentPage * PRODUCTS_PER_PAGE);
+  const totalPages = Math.max(1, currentPage + (hasMore ? 1 : 0));
 
   const handleSelectCategory = (categoryCode: ProductCategoryFilter) => {
     setSelectedCategory(categoryCode);
     setCurrentPage(1);
+    setCursorByPage({ 1: null });
   };
+
+  useEffect(() => {
+    let isActive = true;
+    setIsLoading(true);
+    setErrorMessage("");
+
+    void getCommerceCatalogSummaryPage({
+      category: selectedCategory === "ALL" ? undefined : selectedCategory,
+      cursor: currentCursor,
+      size: PRODUCTS_PER_PAGE,
+      status: "ON_SALE",
+    })
+      .then((page) => {
+        if (!isActive) return;
+
+        setProducts(page.items);
+        setHasMore(page.hasMore);
+        setCursorByPage((current) => ({
+          ...current,
+          [currentPage + 1]: page.nextCursor,
+        }));
+      })
+      .catch(() => {
+        if (!isActive) return;
+
+        setProducts([]);
+        setHasMore(false);
+        setErrorMessage("카테고리 상품 목록을 불러오지 못했습니다.");
+      })
+      .finally(() => {
+        if (isActive) setIsLoading(false);
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [currentCursor, currentPage, selectedCategory]);
 
   return (
     <SiteLayout>
@@ -102,11 +115,13 @@ export default function CategoryProductsPage() {
         </header>
 
         <ProductPreviewGrid
-          products={visibleProducts}
+          products={products}
           getBadge={(product) => ({
-            label: selectedCategory === "ALL" ? `#${product.tags[0]}` : categoryLabels[product.category],
+            label: selectedCategory === "ALL" ? `#${product.tags[0]}` : categoryLabels[selectedCategory],
           })}
         />
+        {isLoading ? <p className="products-status" role="status">상품 목록을 불러오고 있습니다.</p> : null}
+        {errorMessage ? <p className="products-status" role="alert">{errorMessage}</p> : null}
 
         <Pagination
           ariaLabel="카테고리 상품 페이지 이동"

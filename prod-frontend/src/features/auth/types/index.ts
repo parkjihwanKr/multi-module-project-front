@@ -24,19 +24,18 @@ export type AuthSession = {
   nickname?: string;
   username: string;
   sessionId?: string;
-  accessToken?: string;
 };
 
 export type StandardResponse<T> = {
   statusCode: number;
   ok: boolean;
-  data: T;
+  data: T | null;
+  message: string;
 };
 
 export type RefreshResponse = {
   message: string;
   sessionId: string;
-  accessToken?: string;
   refreshTtlSec: number;
   cookieDomain?: string;
 };

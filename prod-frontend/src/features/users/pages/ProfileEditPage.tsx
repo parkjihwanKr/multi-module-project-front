@@ -1,9 +1,8 @@
 import { type FormEvent, useEffect, useState } from "react";
 import CommerceActionButton from "../../../components/CommerceActionButton";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import SiteLayout from "../../../components/SiteLayout";
-import HeaderModal from "../../../components/header/HeaderModal";
-import { ACCESS_TOKEN_USER_ID_CLAIM } from "../../auth/api/jwtClaims";
+import { showStandardResponseSuccess } from "../../../components/StandardResponseSuccessModal";
 import { useAuth } from "../../auth/hooks/useAuth";
 import { checkNickname } from "../api/checkNickname";
 import { getMyInfo } from "../api/getMyInfo";
@@ -38,19 +37,20 @@ const EDITABLE_GENDER_OPTIONS: ReadonlyArray<{ value: EditableUserGender; label:
 ];
 
 export default function ProfileEditPage() {
-  const { authorize, claims, logout, refreshAccessToken, setUser } = useAuth();
+  const navigate = useNavigate();
+  const { authorize, claims, logout, setUser } = useAuth();
   const [form, setForm] = useState<ProfileForm>(EMPTY_FORM);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState("");
   const [nicknameCheckState, setNicknameCheckState] = useState<NicknameCheckState>("idle");
   const [nicknameCheckMessage, setNicknameCheckMessage] = useState("");
-  const [modalMessage, setModalMessage] = useState<string | null>(null);
-  const [logoutAfterModal, setLogoutAfterModal] = useState(false);
+  const [checkedNickname, setCheckedNickname] = useState("");
 
   useEffect(() => {
     void authorize(getMyInfo)
       .then((myInfo) => {
+        setUser(myInfo);
         setForm({
           name: myInfo.name,
           gender: toEditableGender((profileClaimValue(claims, "gender") as UserGender) || myInfo.gender),
@@ -62,7 +62,7 @@ export default function ProfileEditPage() {
       })
       .catch(() => setMessage("회원 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."))
       .finally(() => setIsLoading(false));
-  }, [authorize, claims]);
+  }, [authorize, claims, setUser]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -76,6 +76,13 @@ export default function ProfileEditPage() {
       setMessage("마스킹된 값은 저장할 수 없습니다. 해당 정보를 전체 값으로 다시 입력해 주세요.");
       return;
     }
+    if (
+      nicknameCheckState !== "available"
+      || normalizeNickname(checkedNickname) !== normalizeNickname(form.nickname)
+    ) {
+      setMessage("프로필 저장 전 닉네임 중복 확인을 완료해 주세요.");
+      return;
+    }
 
     setIsSubmitting(true);
     try {
@@ -85,25 +92,15 @@ export default function ProfileEditPage() {
         phoneNumber: form.phoneNumber,
         address: form.address,
       };
-      const changedClaimFields = changedProfileClaimFields(claims, request);
-      const response = await authorize((accessToken) => patchMyInfo(accessToken, request));
+      const response = await authorize(() => patchMyInfo(request));
       setUser(response);
-
-      if (changedClaimFields.length > 0) {
-        const refreshedClaims = await refreshAccessToken();
-        const staleClaimFields = changedClaimFields.filter(
-          (field) => normalizeClaimValue(profileClaimValue(refreshedClaims, field)) !== normalizeClaimValue(request[field]),
-        );
-        setMessage(
-          staleClaimFields.length === 0
-            ? "프로필 정보와 인증 토큰을 갱신했습니다."
-            : `프로필은 저장됐지만 Cognito claim이 아직 동기화되지 않았습니다: ${staleClaimFields.join(", ")}`,
-        );
-      } else {
-        setMessage("프로필 정보를 저장했습니다.");
-      }
-      setLogoutAfterModal(true);
-      setModalMessage("프로필 정보를 저장했습니다. 다시 로그인해주세요.");
+      showStandardResponseSuccess(
+        "프로필 정보를 저장했습니다. 사용자 정보 수정으로 인해 자동으로 로그아웃됩니다.",
+        async () => {
+          await logout();
+          navigate("/login", { replace: true });
+        },
+      );
     } catch {
       setMessage("프로필 저장에 실패했습니다. 입력값을 확인한 뒤 다시 시도해 주세요.");
     } finally {
@@ -116,15 +113,7 @@ export default function ProfileEditPage() {
     if (field === "nickname") {
       setNicknameCheckState("idle");
       setNicknameCheckMessage("");
-    }
-  };
-
-  const closeModal = async () => {
-    const shouldLogout = logoutAfterModal;
-    setModalMessage(null);
-    setLogoutAfterModal(false);
-    if (shouldLogout) {
-      await logout();
+      setCheckedNickname("");
     }
   };
 
@@ -136,22 +125,16 @@ export default function ProfileEditPage() {
       return;
     }
 
-    const userId = claimAsString(claims[ACCESS_TOKEN_USER_ID_CLAIM]) || claimAsString(claims.sub);
-    if (!userId) {
-      setNicknameCheckState("error");
-      setNicknameCheckMessage("사용자 정보를 확인할 수 없습니다. 다시 로그인 후 시도해 주세요.");
-      return;
-    }
-
     setNicknameCheckState("checking");
     setNicknameCheckMessage("");
     try {
-      const response = await authorize((accessToken) => checkNickname(accessToken, userId, nickname));
+      const response = await authorize(() => checkNickname(nickname));
       setNicknameCheckState("available");
-      setModalMessage(`${response.nickname}은 사용할 수 있는 닉네임입니다.`);
+      setCheckedNickname(nickname);
       setNicknameCheckMessage(`${response.nickname}은 사용할 수 있는 닉네임입니다.`);
     } catch {
       setNicknameCheckState("error");
+      setCheckedNickname("");
       setNicknameCheckMessage("이미 사용 중이거나 확인할 수 없는 닉네임입니다.");
     }
   };
@@ -177,13 +160,6 @@ export default function ProfileEditPage() {
           <button type="submit" disabled={isLoading || isSubmitting}>{isSubmitting ? "저장 중" : "프로필 저장"}</button>
           {message ? <p role="status">{message}</p> : null}
         </form>
-        {modalMessage ? (
-          <HeaderModal labelledBy="profile-edit-modal-title" onClose={() => void closeModal()}>
-            <h2 id="profile-edit-modal-title">알림</h2>
-            <p>{modalMessage}</p>
-            <CommerceActionButton onClick={() => void closeModal()} variant="primary">확인</CommerceActionButton>
-          </HeaderModal>
-        ) : null}
       </section>
     </SiteLayout>
   );
@@ -205,16 +181,6 @@ function profileClaimValue(claims: Record<string, unknown>, field: ProfileField)
   return "";
 }
 
-function changedProfileClaimFields(
-  claims: Record<string, unknown>,
-  request: PatchMyInfoRequest,
-): ProfileField[] {
-  return (Object.keys(PROFILE_CLAIM_KEYS) as ProfileField[]).filter((field) => {
-    const currentClaimValue = profileClaimValue(claims, field);
-    return currentClaimValue && normalizeClaimValue(currentClaimValue) !== normalizeClaimValue(request[field]);
-  });
-}
-
-function normalizeClaimValue(value: string): string {
+function normalizeNickname(value: string): string {
   return value.trim().toLowerCase();
 }

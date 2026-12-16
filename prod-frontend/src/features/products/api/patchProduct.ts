@@ -13,7 +13,7 @@ import type {
 export type PatchProductRequest = {
   category?: ProductCategoryCode;
   certificateKeyList?: string[];
-  color?: ProductColorCode;
+  color?: ProductColorCode[];
   coverImageKey?: string;
   description?: string;
   imageKeyList?: string[];
@@ -26,7 +26,7 @@ export type PatchProductRequest = {
   searchBoostScore?: number;
   saleEndAt?: string;
   saleStartAt?: string;
-  size?: ProductSizeCode;
+  size?: ProductSizeCode[];
   type?: ProductTypeCode;
 };
 
@@ -52,5 +52,5 @@ export async function patchProduct(
     body: JSON.stringify(request),
   });
 
-  return readStandardResponse<PatchProductResponse>(response, "Patch product request");
+  return readStandardResponse<PatchProductResponse>(response, "Patch product request", { showSuccess: true });
 }

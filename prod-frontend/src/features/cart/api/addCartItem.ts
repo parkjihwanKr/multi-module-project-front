@@ -1,52 +1,35 @@
 import type { ProductSummary } from "../../products/types";
+import { showStandardResponseError } from "../../../components/StandardResponseErrorModal";
 import type { CartApiItem, CartItem, CreateCartItemRequest } from "../types";
 import { requestCartJson, toCartItem } from "./cartApiClient";
-import { mockCartItems } from "./getCartItems";
 
 type CartProductSummary = Pick<ProductSummary, "id" | "title" | "kind">;
 
-function toCartItemType(kind: ProductSummary["kind"]): CreateCartItemRequest["itemType"] {
+export function toCartItemType(kind: ProductSummary["kind"]): CreateCartItemRequest["itemType"] {
   if (kind === "emoji") return "EMOJI";
   if (kind === "mememoji") return "MEME-EMOJI";
   return "PRODUCT";
 }
 
-export async function addCartItem(product: CartProductSummary, quantity = 1): Promise<CartItem> {
+export async function addCartItem(product: CartProductSummary): Promise<CartItem> {
   try {
     const response = await requestCartJson<CartApiItem>("/v1/carts/items", {
       method: "POST",
       body: {
         itemType: toCartItemType(product.kind),
         itemId: product.id,
-        quantity,
       } satisfies CreateCartItemRequest,
     });
 
     return toCartItem(response);
-  } catch {
-    return addMockCartItem(product, quantity);
+  } catch (error) {
+    if (error instanceof TypeError) {
+      showStandardResponseError({
+        code: null,
+        message: "장바구니 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+        status: 500,
+      });
+    }
+    throw error;
   }
-}
-
-function addMockCartItem(product: CartProductSummary, quantity: number): CartItem {
-  const existingItem = mockCartItems.find((item) => item.productId === product.id);
-
-  if (existingItem) {
-    existingItem.quantity += quantity;
-    existingItem.updatedAt = new Date().toISOString();
-    return existingItem;
-  }
-
-  const response: CartItem = {
-    id: `cart-${Date.now()}`,
-    productId: product.id,
-    name: product.title,
-    option: product.kind === "product" ? "기본 옵션" : product.kind === "emoji" ? "EMOJI" : "MEME-EMOJI",
-    quantity,
-    price: 12900,
-    updatedAt: new Date().toISOString(),
-  };
-
-  mockCartItems.unshift(response);
-  return response;
 }

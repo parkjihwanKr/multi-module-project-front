@@ -3,13 +3,14 @@ import { REQUEST_CREDENTIALS } from "../../auth/constants/authConstants";
 import { readStandardResponse } from "../../auth/api/standardResponse";
 
 type MemeEmojiJsonOptions = {
+  accessToken?: string;
   body?: unknown;
   method?: "GET" | "POST" | "PATCH" | "DELETE";
 };
 
 export async function requestMemeEmojiJson<T>(
   path: string,
-  { body, method = "GET" }: MemeEmojiJsonOptions = {},
+  { accessToken: _accessToken, body, method = "GET" }: MemeEmojiJsonOptions = {},
 ): Promise<T> {
   const response = await fetch(new URL(path, API_GATEWAY), {
     method,

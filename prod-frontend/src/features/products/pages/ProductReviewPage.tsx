@@ -1,18 +1,41 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import urgentSaleIcon from "../../../asset/icon/products/urgent-sale.svg";
 import Pagination from "../../../components/Pagination";
-import SiteLayout from "../../../components/SiteLayout";
+import ReviewHeaderMenu from "../../../components/review/ReviewHeaderMenu";
+import ReviewListPageFrame from "../../../components/review/ReviewListPageFrame";
+import ReviewListTable from "../../../components/review/ReviewListTable";
 import { useAuth } from "../../auth/hooks/useAuth";
+import { getEmojiList } from "../../emojis/api/getEmojiList";
+import { getMemeEmojiSummaryPage } from "../../memeemojis/api/getMemeEmojiSummaryPage";
 import { getProductSummaryPage } from "../api/getProductSummaryPage";
-import type { ProductSummary } from "../types";
+import { getMyCommerceCatalogSummaryPage } from "../api/getCommerceCatalogSummaryPage";
+import { isSaleStartingToday } from "../utils/isSaleStartingToday";
 
 const REVIEW_PAGE_SIZE = 20;
+type ReviewTarget = "product" | "emoji" | "meme-emoji";
+type ReviewItem = {
+  id: string;
+  name: string;
+  description: string;
+  status: string;
+  type: string;
+  detailPath: string;
+  numberMarker?: { src: string; label: string };
+};
+
+const reviewTargetCopy: Record<ReviewTarget, { label: string; description: string }> = {
+  product: { label: "상품", description: "검수 대기 상태의 상품만 조회합니다." },
+  emoji: { label: "이모지", description: "등록한 이모지 목록을 조회합니다." },
+  "meme-emoji": { label: "밈모지", description: "등록한 밈모지 목록을 조회합니다." },
+};
 
 export default function ProductReviewPage() {
   const navigate = useNavigate();
   const { authorize } = useAuth();
+  const [reviewTarget, setReviewTarget] = useState<ReviewTarget>("product");
   const [currentPage, setCurrentPage] = useState(1);
-  const [products, setProducts] = useState<ProductSummary[]>([]);
+  const [products, setProducts] = useState<ReviewItem[]>([]);
   const [cursorByPage, setCursorByPage] = useState<Record<number, string | null>>({ 1: null });
   const [hasMore, setHasMore] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -25,12 +48,87 @@ export default function ProductReviewPage() {
     setIsLoading(true);
     setErrorMessage("");
 
-    void authorize((accessToken) => getProductSummaryPage(accessToken, {
-      cursor: currentCursor,
-      mine: false,
-      size: REVIEW_PAGE_SIZE,
-      status: "REVIEW_PENDING",
-    }))
+    void authorize(async (accessToken) => {
+      const type = reviewTarget === "product"
+        ? "PRODUCT"
+        : reviewTarget === "emoji"
+          ? "EMOJI"
+          : "MEME_EMOJI";
+      const catalogPage = await getMyCommerceCatalogSummaryPage(accessToken, {
+        cursor: currentCursor,
+        size: REVIEW_PAGE_SIZE,
+        status: "REVIEW_PENDING",
+        type,
+      });
+      return {
+        items: catalogPage.items.map((product) => ({
+          id: product.id,
+          name: product.title,
+          description: `${product.category} / ${product.color} / ${product.size}`,
+          status: "REVIEW_PENDING",
+          type: reviewTargetCopy[reviewTarget].label,
+          numberMarker: isSaleStartingToday(product.targetSaleStartAt || product.saleStartAt)
+            ? { src: urgentSaleIcon, label: "당일 판매 요청" }
+            : undefined,
+          detailPath: reviewTarget === "emoji"
+            ? `/products/reviews/emojis/${product.id}`
+            : `/products/reviews/${product.id}`,
+        })),
+        hasMore: catalogPage.hasMore,
+        nextCursor: catalogPage.nextCursor,
+      };
+
+      /* Legacy source-domain requests are intentionally unreachable. */
+      if (reviewTarget === "emoji") {
+        const emojis = await getEmojiList();
+        return {
+          items: emojis.map((emoji) => ({
+            id: emoji.id,
+            name: emoji.label,
+            description: "이모지 팩",
+            status: "REVIEW_PENDING",
+            type: "이모지",
+            detailPath: `/products/reviews/emojis/${emoji.id}`,
+          })),
+          hasMore: false,
+          nextCursor: null,
+        };
+      }
+      if (reviewTarget === "meme-emoji") {
+        const page = await getMemeEmojiSummaryPage({ cursor: currentCursor, size: REVIEW_PAGE_SIZE });
+        return {
+          items: page.items.map((memeEmoji) => ({
+            id: memeEmoji.id,
+            name: memeEmoji.name,
+            description: memeEmoji.description || "-",
+            status: memeEmoji.status,
+            type: "밈모지",
+            detailPath: `/meme-emojis/${memeEmoji.id}`,
+          })),
+          hasMore: page.hasMore,
+          nextCursor: page.nextCursor,
+        };
+      }
+
+      const page = await getProductSummaryPage(accessToken, {
+        cursor: currentCursor,
+        mine: false,
+        size: REVIEW_PAGE_SIZE,
+        status: "REVIEW_PENDING",
+      });
+      return {
+        items: page.items.map((product) => ({
+          id: product.id,
+          name: product.title,
+          description: `${product.category} · ${product.color} · ${product.size}`,
+          status: "REVIEW_PENDING",
+          type: "상품",
+          detailPath: `/products/reviews/${product.id}`,
+        })),
+        hasMore: page.hasMore,
+        nextCursor: page.nextCursor,
+      };
+    })
       .then((page) => {
         if (!isActive) return;
         setProducts(page.items);
@@ -48,58 +146,37 @@ export default function ProductReviewPage() {
       });
 
     return () => { isActive = false; };
-  }, [authorize, currentCursor, currentPage]);
+  }, [authorize, currentCursor, currentPage, reviewTarget]);
+
+  const selectReviewTarget = (target: ReviewTarget) => {
+    setReviewTarget(target);
+    setCurrentPage(1);
+    setCursorByPage({ 1: null });
+  };
+
+  const copy = reviewTargetCopy[reviewTarget];
 
   return (
-    <SiteLayout>
-      <section className="products-page product-review-page" aria-labelledby="product-review-title">
-        <header>
-          <h1 id="product-review-title">상품 검수</h1>
-          <p>검수 대기 상태의 상품만 조회합니다.</p>
-        </header>
+    <ReviewListPageFrame
+      title="상품 검수"
+      description={copy.description}
+      headerAccessory={
+        <ReviewHeaderMenu
+          ariaLabel="검수 대상 선택"
+          items={(Object.keys(reviewTargetCopy) as ReviewTarget[]).map((target) => ({
+            value: target,
+            label: reviewTargetCopy[target].label,
+          }))}
+          onSelect={selectReviewTarget}
+        />
+      }
+    >
         {isLoading ? <p role="status">상품 검수 목록을 불러오고 있습니다.</p> : null}
         {errorMessage ? <p className="promotion-form-message" role="alert">{errorMessage}</p> : null}
         {!isLoading && !errorMessage ? (
-          <div className="product-review-table-wrap">
-            <table className="product-review-table">
-              <thead><tr><th scope="col">번호</th><th scope="col">이미지</th><th scope="col">상품명</th><th scope="col">카테고리</th><th scope="col">색상</th><th scope="col">사이즈</th></tr></thead>
-              <tbody>
-                {products.length ? products.map((product, index) => (
-                  <tr key={product.id} tabIndex={0} onClick={() => navigate(`/products/reviews/${product.id}`)} onKeyDown={(event) => { if (event.key === "Enter") navigate(`/products/reviews/${product.id}`); }}>
-                    <td>{(currentPage - 1) * REVIEW_PAGE_SIZE + index + 1}</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="product-review-image-link"
-                        aria-label={`${product.title} 상세 보기`}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          navigate(`/products/${product.id}`);
-                        }}
-                      >
-                        {product.coverImageUrl ? <img src={product.coverImageUrl} alt="" /> : <span className="product-review-image-fallback">{product.imageLabel}</span>}
-                      </button>
-                    </td>
-                    <td>
-                      <button
-                        type="button"
-                        className="product-review-name-link"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          navigate(`/products/${product.id}`);
-                        }}
-                      >
-                        {product.title}
-                      </button>
-                    </td><td>{product.category}</td><td>{product.color}</td><td>{product.size}</td>
-                  </tr>
-                )) : <tr><td colSpan={6}>검수 대기 중인 상품이 없습니다.</td></tr>}
-              </tbody>
-            </table>
-          </div>
+          <ReviewListTable items={products} currentPage={currentPage} pageSize={REVIEW_PAGE_SIZE} emptyMessage={`${copy.label} 목록이 없습니다.`} onSelect={(product) => navigate(product.detailPath)} />
         ) : null}
         <Pagination ariaLabel="상품 검수 목록 페이지 이동" currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
-      </section>
-    </SiteLayout>
+    </ReviewListPageFrame>
   );
 }

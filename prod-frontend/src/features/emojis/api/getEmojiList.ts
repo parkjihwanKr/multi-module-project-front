@@ -1,23 +1,71 @@
+import { API_GATEWAY } from "../../auth/api/authConfig";
+import { readStandardResponse } from "../../auth/api/standardResponse";
+import { REQUEST_CREDENTIALS } from "../../auth/constants/authConstants";
 import type { EmojiItem } from "../../memeemojis/types";
 
-export async function getEmojiList(): Promise<EmojiItem[]> {
-  await new Promise((resolve) => window.setTimeout(resolve, 120));
+type EmojiPackSummary = {
+  id?: string | null;
+  itemId?: string | null;
+  name?: string | null;
+  description?: string | null;
+  status?: string | null;
+  ownerNickname?: string | null;
+  purchasedAt?: string | null;
+  emojiItemCoverImageKey?: string | null;
+  emojiItemImageKeyList?: string[] | null;
+};
+type PageResponse<T> = {
+  items?: T[];
+  content?: T[];
+  results?: T[];
+  nextCursor?: string | null;
+  hasMore?: boolean;
+};
 
-  return [
-    { id: "sunglasses", symbol: "😎", label: "선글라스" },
-    { id: "money", symbol: "🤑", label: "머니" },
-    { id: "fire", symbol: "🔥", label: "불타는 반응" },
-    { id: "cry", symbol: "😭", label: "오열" },
-    { id: "cat", symbol: "🐱", label: "고양이" },
-    { id: "laugh", symbol: "😂", label: "웃참 실패" },
-    { id: "thinking", symbol: "🤔", label: "고민 중" },
-    { id: "heart-eyes", symbol: "😍", label: "반함" },
-    { id: "angry", symbol: "😡", label: "분노" },
-    { id: "surprised", symbol: "😮", label: "놀람" },
-    { id: "sleepy", symbol: "😴", label: "졸림" },
-    { id: "skull", symbol: "💀", label: "멘탈 사망" },
-    { id: "clap", symbol: "👏", label: "박수" },
-    { id: "thumbs-up", symbol: "👍", label: "좋아요" },
-    { id: "party", symbol: "🥳", label: "축하" },
-  ];
+const PAGE_SIZE = 10;
+
+export async function getEmojiList(request: { isDerivative?: boolean } = {}): Promise<EmojiItem[]> {
+  const items: EmojiPackSummary[] = [];
+  let cursor: string | null = null;
+  let hasMore = true;
+
+  while (hasMore) {
+    const url = new URL("/v1/my-emoji-items", API_GATEWAY);
+    url.searchParams.set("type", "EMOJI");
+    url.searchParams.set("size", String(PAGE_SIZE));
+    if (request.isDerivative !== undefined) url.searchParams.set("isDerivative", String(request.isDerivative));
+    if (cursor) url.searchParams.set("cursor", cursor);
+
+    const response = await fetch(url, {
+      credentials: REQUEST_CREDENTIALS.INCLUDE,
+      headers: { Accept: "application/json" },
+    });
+    const page = await readStandardResponse<PageResponse<EmojiPackSummary> | EmojiPackSummary[]>(
+      response,
+      "Get my emoji item entitlements",
+    );
+    const pageItems = Array.isArray(page) ? page : page.items ?? page.content ?? page.results ?? [];
+    items.push(...pageItems);
+    cursor = Array.isArray(page) ? null : page.nextCursor ?? null;
+    hasMore = !Array.isArray(page) && Boolean(page.hasMore && cursor);
+  }
+
+  return items.flatMap(({
+    id, itemId, name, description, status, ownerNickname, purchasedAt, emojiItemCoverImageKey, emojiItemImageKeyList,
+  }) => {
+    const emojiId = itemId || id;
+    return emojiId && name?.trim()
+      ? [{
+          id: emojiId,
+          label: name.trim(),
+          description: description?.trim() || undefined,
+          entitlementStatus: status ?? undefined,
+          ownerNickname: ownerNickname?.trim() || undefined,
+          purchasedAt: purchasedAt ?? undefined,
+          symbol: "😊",
+          coverImageKey: emojiItemCoverImageKey ?? undefined,
+          imageKeys: emojiItemImageKeyList ?? [],
+        }]
+      : [];
+  });
 }

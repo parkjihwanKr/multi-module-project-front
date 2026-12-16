@@ -24,12 +24,19 @@ export const PRODUCT_CATEGORY_CODES = [
   "GIFT",
   "CUSTOM",
   "ETC",
+  "HOODIE",
+  "TOP",
+  "BOTTOM",
+  "OUTER",
+  "SHOES",
+  "BAG",
 ] as const;
 
 export type ProductCategoryCode = (typeof PRODUCT_CATEGORY_CODES)[number];
 
 export const PRODUCT_TAG_CODES = [
   "DAILY",
+  "FASHION",
   "HOODIE",
   "TOP",
   "BOTTOM",
@@ -78,6 +85,7 @@ export const PRODUCT_TAG_CODES = [
 export type ProductTagCode = (typeof PRODUCT_TAG_CODES)[number];
 
 export type ProductColorCode =
+    | "DEFAULT"
     | "BLACK"
     | "WHITE"
     | "GRAY"
@@ -92,16 +100,26 @@ export type ProductColorCode =
     | "ORANGE"
     | "PURPLE";
 
+export const PRODUCT_CLOTHING_SIZE_CODES = ["XS", "S", "M", "L", "XL", "XXL", "FREE"] as const;
+
+// 신발 사이즈는 mm 단위로 230부터 300까지 5씩 증가한다.
+export const PRODUCT_SHOE_SIZE_CODES = [
+  "230", "235", "240", "245", "250", "255", "260", "265",
+  "270", "275", "280", "285", "290", "295", "300",
+] as const;
+
 export type ProductSizeCode =
-    | "S"
-    | "M"
-    | "L"
-    | "XL"
-    | "XXL";
+    | (typeof PRODUCT_CLOTHING_SIZE_CODES)[number]
+    | (typeof PRODUCT_SHOE_SIZE_CODES)[number]
+    | "ONE_SIZE" | "A4" | "A5" | "B5"
+    | `WAIST_${number}_IN` | `RING_${number}` | `LENGTH_${number}_CM`
+    | `DIMENSIONS_${string}_MM`;
 
 export type ProductStatusCode =
     | "ACTIVE"
     | "ON_SALE"
+    | "TEMPORARILY_SOLD_OUT"
+    | "SALE_ENDED"
     | "SOLD_OUT"
     | "REVIEW_PENDING"
     | "REJECTED"
@@ -112,6 +130,7 @@ export type ProductTypeCode =
     | "GENERAL"
     | "MEME_EMOJI"
     | "EMOJI"
+    | "EMOJI_ITEM"
     | "ALL";
 
 export type ProductKind =
@@ -133,11 +152,18 @@ export type ProductSummary = {
   category: ProductCategoryCode;
   kind: ProductKind;
   tag: string;
-  tags: ProductTags;
+  tags: readonly ProductTagCode[];
+  price?: number | null;
   color: ProductColorCode;
   size: ProductSizeCode;
   status: ProductStatusCode;
   type: ProductTypeCode;
   imageLabel: string;
   coverImageUrl?: string;
+  saleStartAt?: string | null;
+  saleEndAt?: string | null;
+  targetSaleStartAt?: string | null;
+  targetSaleEndAt?: string | null;
+  thumbnailImageKey?: string | null;
+  imageKeyList?: string[];
 };

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import Checkbox from "../../../components/Checkbox";
 import checkIcon from "../../../asset/icon/common/check.svg";
 import minusIcon from "../../../asset/icon/common/minus.svg";
 import plusIcon from "../../../asset/icon/common/plus.svg";
@@ -35,7 +36,7 @@ export default function CartItemList({
   return (
     <div className="cart-list-block">
       <div className="cart-list-toolbar" aria-label="장바구니 선택 관리">
-        <span>전체 선택 ({visibleSelectedCount}/{items.length})</span>
+        <span className="cart-list-selection-count">전체 선택 ({visibleSelectedCount}/{items.length})</span>
         <div className="cart-list-toolbar-actions">
           <button type="button" onClick={onSelectVisible}>
             <img src={checkIcon} alt="" aria-hidden="true" />
@@ -57,27 +58,19 @@ export default function CartItemList({
 
           return (
               <li className={isSelected ? "is-selected" : undefined} key={item.id}>
-                <div className={`cart-page-select-cell ${isSelected ? "is-selected" : ""}`}>
-                  <button
-                      type="button"
+                <div className="cart-page-select-cell">
+                  <Checkbox
                       className="cart-page-select"
-                      aria-pressed={isSelected}
-                      aria-label={`${item.name} 장바구니 선택 ${isSelected ? "해제" : "선택"}`}
-                      onClick={() => onToggleSelected(item.id)}
-                  >
-                    <input
-                        type="checkbox"
-                        checked={isSelected}
-                        readOnly
-                        tabIndex={-1}
-                        aria-hidden="true"
-                    />
-                  </button>
+                      checked={isSelected}
+                      aria-label={`${item.name} 장바구니 선택`}
+                      onChange={() => onToggleSelected(item.id)}
+                  />
                 </div>
                 <div className="cart-page-item-card">
                   <Link className="cart-page-item-main" to={`/products/${item.productId}`}>
                     <div className="cart-page-thumb" aria-hidden="true">
-                      {item.name.slice(0, 1)}
+                      <span>{item.name.slice(0, 1)}</span>
+                      {item.imageUrl ? <img src={item.imageUrl} alt="" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : null}
                     </div>
                     <div>
                       <strong>{item.name}</strong>
@@ -86,7 +79,7 @@ export default function CartItemList({
                   </Link>
                   <div className="cart-page-purchase-column">
                     <div className="cart-page-quantity" aria-label={`${item.name} 수량`}>
-                      <button type="button" aria-label="수량 감소"
+                      <button type="button" aria-label="수량 감소" disabled={item.option !== "PRODUCT" || item.quantity <= 1}
                               onClick={() => onQuantityChange(item.id, item.quantity - 1)}>
                         <img src={minusIcon} alt="" aria-hidden="true"/>
                       </button>
@@ -94,10 +87,11 @@ export default function CartItemList({
                           aria-label="수량"
                           type="number"
                           min={1}
+                          readOnly={item.option !== "PRODUCT"}
                           value={item.quantity}
                           onChange={(event) => onQuantityChange(item.id, Number(event.target.value) || 1)}
                       />
-                      <button type="button" aria-label="수량 증가"
+                      <button type="button" aria-label="수량 증가" disabled={item.option !== "PRODUCT"}
                               onClick={() => onQuantityChange(item.id, item.quantity + 1)}>
                         <img src={plusIcon} alt="" aria-hidden="true"/>
                       </button>

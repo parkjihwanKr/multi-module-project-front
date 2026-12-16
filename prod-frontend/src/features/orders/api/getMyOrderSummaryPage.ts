@@ -9,9 +9,11 @@ export type MyOrderSummary = {
   targetId: string;
   itemName: string | null;
   quantity: number;
+  price: number | null;
   itemOwnerNickname: string | null;
   orderStatus: OrderStatus;
-  totalPrice: number | string;
+  refundReviewPending?: boolean;
+  totalPrice: string;
   createdAt: string;
   paidAt: string | null;
   cancelledAt: string | null;
@@ -19,6 +21,7 @@ export type MyOrderSummary = {
   paymentProvider: string | null;
   paymentMethod: string | null;
   itemCoverImageKey: string | null;
+  items?: Array<{ targetType: string; targetId: string }>;
 };
 
 export type MyOrderSummaryPage = {
@@ -36,7 +39,7 @@ type GetMyOrderSummaryPageRequest = {
 
 export async function getMyOrderSummaryPage(accessToken: string, request: GetMyOrderSummaryPageRequest): Promise<MyOrderSummaryPage> {
   const url = new URL("/v1/orders/me", API_GATEWAY);
-  url.searchParams.set("size", String(request.size ?? 20));
+  url.searchParams.set("size", String(request.size ?? 10));
   if (request.cursor) url.searchParams.set("cursor", request.cursor);
   if (request.status) url.searchParams.set("status", request.status);
   if (request.type) url.searchParams.set("type", request.type);

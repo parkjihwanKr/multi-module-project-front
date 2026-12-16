@@ -5,6 +5,7 @@ export type PromotionPeriodAvailabilityRequest = {
   type: PromotionType;
   startAt: string;
   endAt: string;
+  timeZone: string;
 };
 
 export type PromotionPeriodAvailabilityResponse = {
@@ -20,18 +21,7 @@ export type PromotionPeriodAvailabilityResponse = {
 export async function checkPromotionPeriodAvailability(
   request: PromotionPeriodAvailabilityRequest,
 ): Promise<PromotionPeriodAvailabilityResponse> {
-  try {
-    return await requestPromotionJson<PromotionPeriodAvailabilityResponse>("/v1/promotions/period", {
-      searchParams: request,
-    });
-  } catch {
-    return {
-      available: true,
-      isAvailable: true,
-      limit: 5,
-      registeredCount: 0,
-      remainingCount: 5,
-      type: request.type,
-    };
-  }
+  return requestPromotionJson<PromotionPeriodAvailabilityResponse>("/v1/promotions/period", {
+    searchParams: request,
+  });
 }

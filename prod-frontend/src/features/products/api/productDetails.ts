@@ -1,3 +1,4 @@
+import { commerceCatalogApi } from "./commerceCatalogApi";
 import { API_GATEWAY } from "../../auth/api/authConfig";
 import { REQUEST_CREDENTIALS } from "../../auth/constants/authConstants";
 import { readStandardResponse } from "../../auth/api/standardResponse";
@@ -19,21 +20,38 @@ export type ProductSeller = {
   shippedFrom: string;
 };
 
-type ProductDetailsApiResponse = {
+export type ProductStockVariant = {
+  inventoryId: string;
+  color: string;
+  size: string;
+  quantity: number;
+  availableQty: number;
+  reservedQty: number;
+  totalQty: number;
+};
+
+export type ProductDetailsApiResponse = {
   id: string;
+  sourceId?: string | null;
+  sourceType?: string | null;
   name: string;
   description: string;
   price: number | string;
   status: string | null;
-  categories: string | null;
-  color?: string | null;
-  size?: string | null;
+  category?: string | null;
+  categories?: string | null;
+  color?: string[] | string | null;
+  size?: string[] | string | null;
+  variants?: ProductStockVariant[] | null;
   ownerNickname: string | null;
   createdAt: string | null;
   updatedAt?: string | null;
+  saleStartAt?: string | null;
+  saleEndAt?: string | null;
   certificatesToString?: string[] | null;
-  imageListToString?: string[] | null;
   coverImageKey?: string | null;
+  thumbnailImageKey?: string | null;
+  thumbnailProductImageKey?: string | null;
   imageKeyList?: string[] | null;
   tags?: string[] | null;
   certVisibility: boolean;
@@ -42,16 +60,24 @@ type ProductDetailsApiResponse = {
 
 export type ProductDetail = Pick<ProductSummary, "id" | "title" | "tag" | "imageLabel" | "kind"> & {
   price: number;
+  priceAvailable?: boolean;
+  primaryTag?: string;
   detail: string;
   status: string;
   category: string;
   color: string;
+  colors?: string[];
+  sizes?: string[];
+  variants?: ProductStockVariant[];
   ownerNickname: string;
   createdAt: string;
   updatedAt: string;
+  saleStartAt: string;
+  saleEndAt: string;
   certificates: string[];
   imageLabels: string[];
   coverImageKey: string;
+  thumbnailProductImageKey?: string;
   imageKeys: string[];
   certVisibility: boolean;
   size: string;
@@ -72,7 +98,6 @@ const productPrices: Record<string, number> = {
 
 export async function getProductDetail(
   productId: string | undefined,
-  accessToken?: string,
 ): Promise<ProductDetail | null> {
   if (!productId) {
     return null;
@@ -80,49 +105,160 @@ export async function getProductDetail(
 
   try {
     const response = await fetch(new URL(`/v1/products/${encodeURIComponent(productId)}`, API_GATEWAY), {
-      method: "GET",
       credentials: REQUEST_CREDENTIALS.INCLUDE,
-      headers: {
-        Accept: "application/json",
-        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-      },
+      headers: { Accept: "application/json" },
     });
-
     const data = await readStandardResponse<ProductDetailsApiResponse>(response, "Product detail request");
-    return toProductDetail(data);
+    return toProductDetail(data, "product");
   } catch {
     return getMockProductDetail(productId);
   }
 }
 
-function toProductDetail(response: ProductDetailsApiResponse): ProductDetail {
-  const category = response.categories ?? "PRODUCT";
-  const imageKeys = response.imageKeyList?.length ? response.imageKeyList : response.imageListToString ?? [];
-  const coverImageKey = response.coverImageKey ?? imageKeys[0] ?? response.name;
+export async function getBurstProductDetail(productId: string): Promise<ProductDetail> {
+  const response = await fetch(new URL(`/v1/products/burst/${encodeURIComponent(productId)}`, API_GATEWAY), {
+    credentials: REQUEST_CREDENTIALS.INCLUDE, headers: { Accept: "application/json" },
+  });
+  const data = await readStandardResponse<ProductDetailsApiResponse>(response, "Burst product detail request");
+  return toProductDetail(data, "product");
+}
+
+export async function getProductSourceDetail(
+  productId: string | undefined,
+  accessToken: string,
+): Promise<ProductDetail | null> {
+  if (!productId) return null;
+
+  return getCommerceCatalogItemDetail("product", productId, accessToken);
+}
+
+type EmojiLikeDetailsApiResponse = {
+  id: string;
+  name: string;
+  description?: string | null;
+  status?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  saleStartAt?: string | null;
+  saleEndAt?: string | null;
+  emojiImageRefs?: Array<{ fileKey?: string | null; originalFilename?: string | null; primary?: boolean | null }> | null;
+};
+
+export async function getEmojiLikeProductDetail(
+  type: "emoji" | "meme-emoji",
+  id: string | undefined,
+  accessToken?: string,
+): Promise<ProductDetail | null> {
+  if (!id) return null;
+
+  return getNoAuthCommerceCatalogItemDetail(type, id);
+
+  /* Legacy source-domain mapping kept temporarily for the moderation-only endpoints. */
+
+  const sourceId = id as string;
+  const path = type === "emoji" ? `/v1/emojis/${encodeURIComponent(sourceId)}` : `/v1/meme-emojis/${encodeURIComponent(sourceId)}`;
+  const response = await fetch(new URL(path, API_GATEWAY), {
+    method: "GET",
+    credentials: REQUEST_CREDENTIALS.INCLUDE,
+    headers: { Accept: "application/json", ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) },
+  });
+  const data = await readStandardResponse<EmojiLikeDetailsApiResponse>(response, "Emoji detail request");
+  const images = data.emojiImageRefs ?? [];
+  const coverImageKey = images.find((image) => image.primary)?.fileKey || images[0]?.fileKey || data.name;
+  const category = type === "emoji" ? "EMOJI" : "MEME_EMOJI";
 
   return {
-    id: response.id,
+    id: data.id,
+    title: data.name,
+    tag: `#${category}`,
+    imageLabel: data.name,
+    kind: type === "emoji" ? "emoji" : "mememoji",
+    price: 0,
+    detail: data.description || "등록된 설명이 없습니다.",
+    status: data.status || "PENDING",
+    category,
+    color: "-",
+    ownerNickname: "나",
+    createdAt: data.createdAt || "",
+    updatedAt: data.updatedAt || data.createdAt || "",
+    saleStartAt: data.saleStartAt || "",
+    saleEndAt: data.saleEndAt || "",
+    certificates: [],
+    imageLabels: images.map((image) => image.originalFilename || data.name),
+    coverImageKey,
+    imageKeys: images.map((image) => image.fileKey).filter((key): key is string => Boolean(key)),
+    certVisibility: false,
+    size: "-",
+    viewCount: 0,
+    seller: { name: "나", rating: 0, responseRate: 0, shippedFrom: "-" },
+    tags: [`#${category}`],
+    reviews: [],
+  };
+}
+
+export async function getCommerceCatalogItemDetail(
+  type: "product" | "emoji" | "meme-emoji",
+  sourceId: string,
+  accessToken: string,
+): Promise<ProductDetail> {
+  const data = await commerceCatalogApi.getItem<ProductDetailsApiResponse>(
+    accessToken,
+    toCommerceCatalogId(type, sourceId),
+  );
+  return toProductDetail(data, type);
+}
+
+export async function getNoAuthCommerceCatalogItemDetail(
+  type: "product" | "emoji" | "meme-emoji",
+  sourceId: string,
+): Promise<ProductDetail> {
+  const data = await commerceCatalogApi.getNoAuthItem<ProductDetailsApiResponse>(
+    toCommerceCatalogId(type, sourceId),
+  );
+  return toProductDetail(data, type);
+}
+
+function toProductDetail(
+  response: ProductDetailsApiResponse,
+  resourceType: "product" | "emoji" | "meme-emoji",
+): ProductDetail {
+  const category = response.category ?? response.categories ?? response.sourceType ?? "PRODUCT";
+  const imageKeys = response.imageKeyList ?? [];
+  const coverImageKey = response.coverImageKey ?? imageKeys[0] ?? response.thumbnailImageKey ?? response.name;
+  const thumbnailProductImageKey = (response.thumbnailProductImageKey ?? response.thumbnailImageKey)?.trim() || undefined;
+  const ownerNickname = response.ownerNickname?.trim() || "-";
+
+  return {
+    id: response.sourceId ?? response.id,
     title: response.name,
     tag: `#${category}`,
     imageLabel: createImageLabel(coverImageKey, response.name),
-    kind: toProductKind(category),
+    kind: resourceType === "emoji" ? "emoji" : resourceType === "meme-emoji" ? "mememoji" : "product",
     price: Number(response.price) || 0,
+    priceAvailable: response.price != null && String(response.price).trim() !== "" && Number.isFinite(Number(response.price)) && Number(response.price) >= 0,
+    primaryTag: response.tags?.[0]?.trim() || undefined,
     detail: response.description || "상품 상세 설명이 준비 중입니다.",
     status: response.status ?? "UNKNOWN",
     category,
-    color: response.color ?? "-",
-    ownerNickname: response.ownerNickname ?? "MeMeowHub 셀러",
+    color: formatOptions(response.color),
+    colors: optionCodes(response.color),
+    sizes: optionCodes(response.size),
+    variants: response.variants ?? [],
+    ownerNickname,
     createdAt: response.createdAt ?? "",
     updatedAt: response.updatedAt ?? response.createdAt ?? "",
+    saleStartAt: response.saleStartAt ?? "",
+    saleEndAt: response.saleEndAt ?? "",
     certificates: response.certificatesToString ?? [],
     imageLabels: createProductImageLabels(coverImageKey, imageKeys, response.name),
     coverImageKey,
+    thumbnailProductImageKey,
     imageKeys,
     certVisibility: response.certVisibility,
-    size: response.size ?? "-",
+    size: formatOptions(response.size),
     viewCount: response.viewCount,
     seller: {
-      name: response.ownerNickname ?? "MeMeowHub 셀러",
+      name: ownerNickname,
       rating: 4.8,
       responseRate: 97,
       shippedFrom: "MeMeowHub 물류센터",
@@ -154,9 +290,12 @@ function getMockProductDetail(productId: string): ProductDetail | null {
     ownerNickname: "MeMeowHub 셀러",
     createdAt: new Date(2026, 5, 5).toISOString(),
     updatedAt: new Date(2026, 5, 5).toISOString(),
+    saleStartAt: "",
+    saleEndAt: "",
     certificates: isFreshBox ? ["origin-certificate.pdf", "freshness-report.pdf", "seller-license.pdf"] : [],
     imageLabels,
     coverImageKey: product.imageLabel,
+    thumbnailProductImageKey: product.imageLabel,
     imageKeys: imageLabels,
     certVisibility: isFreshBox,
     size: product.size,
@@ -204,11 +343,13 @@ function toProductTags(
   return productTags?.length ? Array.from(new Set(productTags)).slice(0, 4) : createApiProductTags(category, status, ownerNickname);
 }
 
-function toProductKind(category: string): ProductSummary["kind"] {
-  const normalized = category.toUpperCase();
-  if (normalized.includes("MEME")) return "mememoji";
-  if (normalized.includes("EMOJI")) return "emoji";
-  return "product";
+function toCommerceCatalogId(
+  type: "product" | "emoji" | "meme-emoji",
+  sourceId: string,
+) {
+  if (sourceId.includes("#")) return sourceId;
+  const sourceType = type === "product" ? "PRODUCT" : type === "emoji" ? "EMOJI" : "MEME_EMOJI";
+  return `${sourceType}#${sourceId}`;
 }
 
 function createMockReviews(productId: string): ProductReview[] {
@@ -238,4 +379,13 @@ export async function prepareMockTossPayment(product: ProductDetail, quantity: n
     amount: product.price * quantity,
     customerName: "MeMeowHub 고객",
   });
+}
+
+function formatOptions(values: string[] | string | null | undefined): string {
+  return Array.isArray(values) ? values.join(", ") || "-" : values || "-";
+}
+
+function optionCodes(values: string[] | string | null | undefined): string[] {
+  const options = Array.isArray(values) ? values : values ? values.split(/[,/]/) : [];
+  return [...new Set(options.map((value) => value.trim()).filter((value) => value && value !== "-"))];
 }

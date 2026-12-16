@@ -6,38 +6,78 @@ export type FinalImageDecisionRequest = {
   rejectReason?: string;
 };
 
-export async function approveMemeEmojiDraft(id: string) {
-  return requestWithFallback(`/v1/meme-emojis/drafts/${encodeURIComponent(id)}/approve`);
+export type RequesterFinalApprovalRequest = {
+  name: string;
+  description: string;
+  price: string;
+  saleStartAt: string;
+  saleEndAt: string;
+  tags: string[];
+  imageDecisions: FinalImageDecisionRequest[];
+};
+
+export type SubmitMemeEmojiFinalImageRequest = {
+  fileKey: string;
+  originalFilename: string;
+  mimeType: string;
+  size: number;
+  isPrimary: boolean;
+};
+
+export async function submitMemeEmojiFinal(
+  id: string,
+  imageOneDtoList: SubmitMemeEmojiFinalImageRequest[],
+  accessToken: string,
+) {
+  return requestMemeEmojiJson<{ id?: string; status?: string }>(
+    `/v1/meme-emojis/${encodeURIComponent(id)}/finals`,
+    { accessToken, body: { imageOneDtoList }, method: "PATCH" },
+  );
 }
 
-export async function rejectMemeEmojiDraft(id: string, reason: string) {
-  return requestWithFallback(`/v1/meme-emojis/drafts/${encodeURIComponent(id)}/reject`, {
-    reason,
-  });
+export async function approveMemeEmojiDraft(id: string, accessToken: string) {
+  return requestMemeEmojiJson<{ id?: string; status?: string }>(
+    `/v1/meme-emojis/drafts/${encodeURIComponent(id)}/approve`,
+    { accessToken, method: "PATCH" },
+  );
 }
 
-export async function approveMemeEmojiFinal(id: string, imageDecisions: FinalImageDecisionRequest[]) {
-  return requestWithFallback(`/v1/meme-emojis/${encodeURIComponent(id)}/final`, {
-    imageDecisions,
-  });
+export async function rejectMemeEmojiDraft(id: string, reason: string, accessToken: string) {
+  return requestMemeEmojiJson<{ id?: string; status?: string }>(
+    `/v1/meme-emojis/drafts/${encodeURIComponent(id)}/reject`,
+    { accessToken, body: { reason: "OTHER", reasonDetails: reason }, method: "PATCH" },
+  );
 }
 
-export async function rejectMemeEmojiFinal(id: string, imageDecisions: FinalImageDecisionRequest[]) {
-  return requestWithFallback(`/v1/meme-emojis/${encodeURIComponent(id)}/final/reject`, {
-    imageDecisions,
-  });
+export async function approveMemeEmojiFinal(
+  id: string,
+  imageDecisions: FinalImageDecisionRequest[],
+  accessToken: string,
+) {
+  return requestMemeEmojiJson<{ id?: string; status?: string }>(
+    `/v1/meme-emojis/${encodeURIComponent(id)}/final`,
+    { accessToken, body: { imageDecisions }, method: "PATCH" },
+  );
 }
 
-async function requestWithFallback(path: string, body?: unknown) {
-  try {
-    return await requestMemeEmojiJson<{ id?: string; status?: string }>(path, {
-      body,
-      method: "PATCH",
-    });
-  } catch {
-    return {
-      id: path.split("/").filter(Boolean).at(-2) ?? `meme-emoji-${Date.now()}`,
-      status: "mocked",
-    };
-  }
+export async function approveMemeEmojiFinalByRequester(
+  id: string,
+  body: RequesterFinalApprovalRequest,
+  accessToken: string,
+) {
+  return requestMemeEmojiJson<{ id?: string; status?: string }>(
+    `/v1/meme-emojis/${encodeURIComponent(id)}/approval-requests`,
+    { accessToken, body, method: "PATCH" },
+  );
+}
+
+export async function rejectMemeEmojiFinal(
+  id: string,
+  imageDecisions: FinalImageDecisionRequest[],
+  accessToken: string,
+) {
+  return requestMemeEmojiJson<{ id?: string; status?: string }>(
+    `/v1/meme-emojis/${encodeURIComponent(id)}/final/reject`,
+    { accessToken, body: { imageDecisions }, method: "PATCH" },
+  );
 }

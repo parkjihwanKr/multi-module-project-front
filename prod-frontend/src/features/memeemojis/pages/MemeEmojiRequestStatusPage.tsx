@@ -1,215 +1,124 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import summaryExpireIcon from "../../../asset/icon/promotion/summary-expired.svg";
-import summaryAllIcon from "../../../asset/icon/promotion/summary-all.svg";
-import summaryEndedIcon from "../../../asset/icon/promotion/summary-ended.svg";
-import summaryPaymentPendingIcon from "../../../asset/icon/promotion/summary-payment-pending.svg";
-import summaryRequestedIcon from "../../../asset/icon/promotion/summary-requested.svg";
-import summaryScheduledIcon from "../../../asset/icon/promotion/summary-scheduled.svg";
+import menuVerticalDotsIcon from "../../../asset/icon/common/menu-vertical-dots.svg";
 import shoppingCat from "../../../asset/logo/shopping-cat.png";
 import CommerceSelect, { type CommerceSelectOption } from "../../../components/CommerceSelect";
+import NotImplementedModal from "../../../components/NotImplementedModal";
 import Pagination from "../../../components/Pagination";
 import SiteLayout from "../../../components/SiteLayout";
-import { memeEmojiReviewItems, memeEmojiStatusSteps, type MemeEmojiStatus } from "../data/memeEmojiReviewItems";
+import { useAuth } from "../../auth/hooks/useAuth";
+import { getMemeEmojiSummaryPage, type MemeEmojiSummary } from "../api/getMemeEmojiSummaryPage";
 
-const statusSteps = memeEmojiStatusSteps;
-const pageSize = 10;
-const statusItems: { icon: string; label: string; status: MemeEmojiStatus; value: number }[] = [
-  { icon: summaryAllIcon, label: "초안 등록", status: "초안 등록", value: 14 },
-  { icon: summaryRequestedIcon, label: "초안 검토", status: "초안 검토", value: 11 },
-  { icon: summaryScheduledIcon, label: "초안 승인", status: "초안 승인", value: 8 },
-  { icon: summaryExpireIcon, label: "최종안 제출", status: "최종안 제출", value: 7 },
-  { icon: summaryEndedIcon, label: "최종안 승인", status: "최종안 승인", value: 6 },
-  { icon: summaryPaymentPendingIcon, label: "결제 완료", status: "결제 완료", value: 5 }
+const pageSize = 20;
+const statusChangeable = new Set(["REVIEW_PENDING", "DRAFT_ADMIN_APPROVED", "DRAFT_ILLUSTRATOR_APPROVED", "FINAL_PENDING", "FINAL_ADMIN_APPROVED", "FINAL_OWNER_APPROVED"]);
+const cancellable = new Set(["REVIEW_PENDING", "DRAFT_ADMIN_APPROVED", "DRAFT_ILLUSTRATOR_APPROVED", "DRAFT_APPROVED", "PAYMENT_CONFIRMED", "FINAL_PENDING", "FINAL_ADMIN_APPROVED", "FINAL_OWNER_APPROVED"]);
+const statusOptions: CommerceSelectOption[] = [
+  { label: "전체 상태", value: "" },
+  ...["REVIEW_PENDING", "DRAFT_ADMIN_APPROVED", "DRAFT_ILLUSTRATOR_APPROVED", "DRAFT_APPROVED", "PAYMENT_CONFIRMED", "FINAL_PENDING", "FINAL_ADMIN_APPROVED", "FINAL_OWNER_APPROVED", "ACTIVE", "COMING_SOON", "ON_SALE", "SALE_ENDED", "DRAFT_REJECTED", "FINAL_REJECTED", "DELETED"].map((status) => ({ label: statusLabel(status), value: status })),
 ];
 
-const statusReviewLinks: Partial<Record<MemeEmojiStatus, { buildPath: (id: string) => string; sampleId: string }>> = {
-  "초안 검토": {
-    buildPath: (id) => `/custom-emojis/requests/${id}/draft-review`,
-    sampleId: "MEME-REQ-202606-002",
-  },
-  "초안 승인": {
-    buildPath: (id) => `/custom-emojis/admin/draft-reviews/${id}`,
-    sampleId: "MEME-REQ-202606-003",
-  },
-  "최종안 제출": {
-    buildPath: (id) => `/custom-emojis/final-submissions/${id}`,
-    sampleId: "MEME-REQ-202606-005",
-  },
-  "최종안 승인": {
-    buildPath: (id) => `/custom-emojis/final-reviews/${id}`,
-    sampleId: "MEME-REG-202606-005",
-  },
-};
-
-const requestItems = memeEmojiReviewItems;
-
 export default function MemeEmojiRequestStatusPage() {
+  const { authorize } = useAuth();
   const [keyword, setKeyword] = useState("");
   const [submittedKeyword, setSubmittedKeyword] = useState("");
-  const [selectedYear, setSelectedYear] = useState("2026");
-  const [selectedMonth, setSelectedMonth] = useState("06");
+  const [selectedStatus, setSelectedStatus] = useState("");
+  const [items, setItems] = useState<MemeEmojiSummary[]>([]);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const yearOptions: CommerceSelectOption[] = Array.from(new Set(requestItems.map((item) => item.createdAt.slice(0, 4))))
-    .sort((a, b) => Number(b) - Number(a))
-    .map((year) => ({ label: `${year}년`, value: year }));
-  const monthOptions: CommerceSelectOption[] = Array.from({ length: 12 }, (_, index) => {
-    const month = String(index + 1).padStart(2, "0");
-    return { label: `${Number(month)}월`, value: month };
-  });
-  const filteredItems = requestItems.filter((item) => {
-    const matchesPeriod = item.createdAt.startsWith(`${selectedYear}.${selectedMonth}`);
+  const [pageCursors, setPageCursors] = useState<(string | null)[]>([null]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [message, setMessage] = useState("");
+  const [openedMenuId, setOpenedMenuId] = useState("");
+  const [modalTitle, setModalTitle] = useState("");
+
+  useEffect(() => {
+    const cursor = pageCursors[currentPage - 1] ?? null;
+    let active = true;
+    setIsLoading(true);
+    setMessage("");
+    setOpenedMenuId("");
+    void authorize(() => getMemeEmojiSummaryPage({ cursor, size: pageSize, status: selectedStatus || undefined }))
+      .then((page) => {
+        if (!active) return;
+        setItems(page.items);
+        setNextCursor(page.nextCursor);
+        setPageCursors((current) => {
+          const next = current.slice(0, currentPage);
+          if (page.nextCursor) next[currentPage] = page.nextCursor;
+          return next.length === current.length && next.every((value, index) => value === current[index]) ? current : next;
+        });
+      })
+      .catch((error) => { if (active) setMessage(error instanceof Error ? error.message : "밈모지 요청 목록을 불러오지 못했습니다."); })
+      .finally(() => { if (active) setIsLoading(false); });
+    return () => { active = false; };
+  }, [authorize, currentPage, pageCursors, selectedStatus]);
+
+  const filteredItems = useMemo(() => {
     const query = submittedKeyword.trim().toLowerCase();
-    const matchesKeyword = !query || `${item.title} ${item.requesterName} ${item.requesterPhone} ${item.id}`.toLowerCase().includes(query);
+    if (!query) return items;
+    return items.filter((item) => `${item.id} ${item.name} ${item.description ?? ""} ${item.memeId} ${item.emojiId}`.toLowerCase().includes(query));
+  }, [items, submittedKeyword]);
 
-    return matchesPeriod && matchesKeyword;
-  });
-  const totalPages = Math.max(1, Math.ceil(filteredItems.length / pageSize));
-  const currentItems = filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-
-  const handleSearch = () => {
-    setSubmittedKeyword(keyword);
+  const applyStatus = (status: string) => {
+    setSelectedStatus(status);
     setCurrentPage(1);
+    setPageCursors([null]);
   };
-
-  const handlePeriodChange = (nextYear: string, nextMonth: string) => {
-    setSelectedYear(nextYear);
-    setSelectedMonth(nextMonth);
-    setCurrentPage(1);
-  };
+  const totalPages = nextCursor ? currentPage + 1 : currentPage;
 
   return (
     <SiteLayout>
-      <section className="seller-orders-dashboard" aria-labelledby="meme-request-status-title">
+      <section className="seller-orders-dashboard meme-request-status-dashboard" aria-labelledby="meme-request-status-title">
         <header>
           <img src={shoppingCat} alt="" aria-hidden="true" />
           <div className="meme-request-status-header">
             <h1 id="meme-request-status-title">커스텀 밈모지 요청 현황</h1>
-            <p>배정된 요청의 초안부터 최종안 승인까지 진행 상태를 확인하세요.</p>
+            <p>초안 요청부터 판매 상태까지 전체 밈모지 진행 상태를 확인하세요.</p>
           </div>
         </header>
-        <section className="seller-orders-status-summary meme-request-status-summary">
-          {statusItems.map((item, index) => {
-            const summaryPath = getStatusSummaryPath(item.status);
-
-            return (
-              <article key={item.label}>
-                {summaryPath ? (
-                  <Link className="meme-request-status-link" to={summaryPath}>
-                    <span className={index === 0 ? "is-active" : undefined}>
-                      <img src={item.icon} alt="" />
-                    </span>
-                    <strong>{item.label}</strong>
-                    <b>{item.value}건</b>
-                  </Link>
-                ) : (
-                  <div className="meme-request-status-link">
-                  <span className={index === 0 ? "is-active" : undefined}>
-                    <img src={item.icon} alt="" />
-                  </span>
-                  <strong>{item.label}</strong>
-                  <b>{item.value}건</b>
-                  </div>
-                )}
-              </article>
-            );
-          })}
-        </section>
-        <form
-          className="seller-orders-toolbar"
-          onSubmit={(event) => {
-            event.preventDefault();
-            handleSearch();
-          }}
-        >
-          <label>
-            <span className="sr-only">조회 연도</span>
-            <CommerceSelect ariaLabel="조회 연도" options={yearOptions} value={selectedYear} onChange={(value) => handlePeriodChange(value, selectedMonth)} />
-          </label>
-          <label>
-            <span className="sr-only">조회 월</span>
-            <CommerceSelect ariaLabel="조회 월" options={monthOptions} value={selectedMonth} onChange={(value) => handlePeriodChange(selectedYear, value)} />
-          </label>
-          <label>
-            <span className="sr-only">밈모지 요청 검색</span>
-            <input value={keyword} onChange={(event) => setKeyword(event.target.value)} placeholder="요청자명 또는 요청번호 검색" />
-          </label>
-          <button className="seller-orders-search-button" type="submit">
-            검색
-          </button>
+        <form className="seller-orders-toolbar" onSubmit={(event) => { event.preventDefault(); setSubmittedKeyword(keyword); }}>
+          <label><span className="sr-only">밈모지 상태</span><CommerceSelect ariaLabel="밈모지 상태" options={statusOptions} value={selectedStatus} onChange={applyStatus} /></label>
+          <label><span className="sr-only">밈모지 요청 검색</span><input value={keyword} onChange={(event) => setKeyword(event.target.value)} placeholder="이름 또는 요청 ID 검색" /></label>
+          <button className="seller-orders-search-button" type="submit">검색</button>
         </form>
+        {message ? <p className="seller-orders-empty" role="alert">{message}</p> : null}
         <ul className="seller-orders-list">
-          {currentItems.map((item, index) => {
-            const itemIndex = (currentPage - 1) * pageSize + index;
-            const statusIndex = Math.max(0, statusSteps.indexOf(item.status));
-            const reviewPath = getStatusReviewPath(item.status, item.id);
-            const cardContent = (
-              <>
-                <div className="seller-order-date">
-                  <strong>{item.createdAt}</strong>
-                  <span>{itemIndex % 2 ? "10:35" : "16:10"}</span>
-                  <small>{item.id}</small>
-                </div>
-                <div className="seller-order-buyer">
-                  <strong>{maskName(item.requesterName)}</strong>
-                  <span>{maskPhone(item.requesterPhone)}</span>
-                </div>
-                <div className="seller-order-product">
-                  <span>REQ</span>
-                  <div>
-                    <strong>{item.title}</strong>
-                    <small>기준 이모지: {item.baseEmoji}</small>
-                  </div>
-                </div>
-                <div className="seller-order-price">
-                  <strong>{(7200 + itemIndex * 1300).toLocaleString("ko-KR")}원</strong>
-                </div>
-                <div className={`seller-order-progress meme-registration-progress is-step-${statusIndex}`}>
-                  {statusSteps.map((step, stepIndex) => (
-                    <span key={step}>
-                      <i />
-                      {stepIndex === statusIndex ? <b>{step}</b> : <small>{step}</small>}
-                    </span>
-                  ))}
-                </div>
-              </>
-            );
-
-            return (
-              <li className={`meme-request-card${reviewPath ? " is-clickable" : ""}`} key={item.id}>
-                {reviewPath ? (
-                  <Link className="meme-request-card-link" to={reviewPath}>
-                    {cardContent}
-                  </Link>
-                ) : cardContent}
-              </li>
-            );
-          })}
-          {!currentItems.length ? <li className="seller-orders-empty">조회된 밈모지 요청 현황이 없습니다.</li> : null}
+          {filteredItems.map((item) => <MemeEmojiRequestRow item={item} isMenuOpen={openedMenuId === item.id} onCloseMenu={() => setOpenedMenuId("")} onOpenMenu={() => setOpenedMenuId((current) => current === item.id ? "" : item.id)} onOpenModal={setModalTitle} key={item.id} />)}
+          {!isLoading && !message && !filteredItems.length ? <li className="seller-orders-empty">조회된 밈모지 요청 현황이 없습니다.</li> : null}
+          {isLoading ? <li className="seller-orders-empty">밈모지 요청 현황을 불러오는 중입니다.</li> : null}
         </ul>
-        <Pagination ariaLabel="커스텀 밈모지 요청 현황 페이지 이동" currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
+        <Pagination ariaLabel="커스텀 밈모지 요청 현황 페이지 이동" currentPage={currentPage} totalPages={totalPages} onPageChange={(page) => { if (page <= totalPages) setCurrentPage(page); }} />
+        {modalTitle ? <NotImplementedModal title={modalTitle} onClose={() => setModalTitle("")} /> : null}
       </section>
     </SiteLayout>
   );
 }
 
-function maskName(name: string) {
-  if (!name) return "";
-  if (name.length <= 2) return `${name[0]}*`;
-
-  return `${name[0]}${"*".repeat(name.length - 2)}${name[name.length - 1]}`;
+function MemeEmojiRequestRow({ item, isMenuOpen, onCloseMenu, onOpenMenu, onOpenModal }: { item: MemeEmojiSummary; isMenuOpen: boolean; onCloseMenu: () => void; onOpenMenu: () => void; onOpenModal: (title: string) => void }) {
+  return (
+    <li className="meme-request-card" style={{ position: "relative" }}>
+      <div className="seller-order-date"><strong>{formatDate(item.createdAt)}</strong><small>{item.id}</small></div>
+      <div className="seller-order-product"><span>MEME</span><div><strong>{item.name}</strong><small>{item.description || "요청 설명이 없습니다."}</small></div></div>
+      <div className="seller-order-progress"><span><b>{statusLabel(item.status)}</b></span></div>
+      <div className="meme-request-row-actions">
+        <button aria-expanded={isMenuOpen} aria-label={`${item.name} 작업 메뉴`} className="meme-request-menu-button" type="button" onClick={onOpenMenu}><img src={menuVerticalDotsIcon} alt="" aria-hidden="true" /></button>
+        {isMenuOpen ? <div className="meme-request-action-menu" role="menu">
+          {statusChangeable.has(item.status) ? <button type="button" role="menuitem" onClick={() => { onCloseMenu(); onOpenModal("밈모지 상태 수정"); }}>밈모지 상태 수정</button> : null}
+          {cancellable.has(item.status) ? <button type="button" role="menuitem" onClick={() => { onCloseMenu(); onOpenModal("밈모지 요청 취소"); }}>밈모지 요청 취소</button> : null}
+          {item.status !== "DELETED" ? <Link role="menuitem" to={`/custom-emojis/requests/${encodeURIComponent(item.id)}/delete`}>밈모지 요청 삭제</Link> : null}
+          <button type="button" role="menuitem" onClick={() => { onCloseMenu(); onOpenModal("밈모지 조회"); }}>밈모지 조회</button>
+        </div> : null}
+      </div>
+    </li>
+  );
 }
 
-function maskPhone(phone: string) {
-  return phone.replace(/(\d{3})-(\d{4})-(\d{4})/, "$1-****-$3");
+function statusLabel(status: string) {
+  const labels: Record<string, string> = { REVIEW_PENDING: "초안 검토 대기", DRAFT_ADMIN_APPROVED: "관리자 초안 승인", DRAFT_ILLUSTRATOR_APPROVED: "일러스트레이터 초안 승인", DRAFT_APPROVED: "초안 승인", PAYMENT_CONFIRMED: "결제 완료", FINAL_PENDING: "최종안 검토 대기", FINAL_ADMIN_APPROVED: "관리자 최종 승인", FINAL_OWNER_APPROVED: "소유자 최종 승인", ACTIVE: "활성", COMING_SOON: "출시 예정", ON_SALE: "판매 중", SALE_ENDED: "판매 종료", DELETED: "삭제됨", DRAFT_REJECTED: "초안 반려", FINAL_REJECTED: "최종안 반려" };
+  return labels[status] ?? status;
 }
 
-function getStatusReviewPath(status: MemeEmojiStatus, id: string) {
-  return statusReviewLinks[status]?.buildPath(id);
-}
-
-function getStatusSummaryPath(status: MemeEmojiStatus) {
-  const link = statusReviewLinks[status];
-
-  return link?.buildPath(link.sampleId);
+function formatDate(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString("ko-KR");
 }

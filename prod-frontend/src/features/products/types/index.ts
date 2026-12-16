@@ -13,10 +13,11 @@ export type {
 export type ProductKind = "product" | "emoji" | "mememoji";
 
 export type ProductSummary = ProductCodeSummary & {
+  searchBoostScore?: number | null;
   tag: string;
   kind: ProductKind;
 };
 
-export type ProductPageMode = "all" | "product" | "emoji" | "mememoji";
+export type ProductPageMode = "all" | "product" | "emojiItem" | "emoji" | "mememoji";
 
 export type PaymentProvider = "TOSS" | "NAVER" | "KAKAOPAY";

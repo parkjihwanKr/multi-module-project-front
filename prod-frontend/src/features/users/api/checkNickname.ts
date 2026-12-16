@@ -3,12 +3,8 @@ import { readStandardResponse } from "../../auth/api/standardResponse";
 import { REQUEST_CREDENTIALS } from "../../auth/constants/authConstants";
 import type { CheckNicknameResponse } from "../types";
 
-export async function checkNickname(
-  accessToken: string,
-  userId: string,
-  nickname: string,
-): Promise<CheckNicknameResponse> {
-  const url = new URL(`/v1/users/${encodeURIComponent(userId)}`, API_GATEWAY);
+export async function checkNickname(nickname: string): Promise<CheckNicknameResponse> {
+  const url = new URL("/v1/users/nickname", API_GATEWAY);
   url.searchParams.set("nickname", nickname);
 
   const response = await fetch(url, {
@@ -16,7 +12,6 @@ export async function checkNickname(
     credentials: REQUEST_CREDENTIALS.INCLUDE,
     headers: {
       Accept: "application/json",
-      Authorization: `Bearer ${accessToken}`,
     },
   });
 
