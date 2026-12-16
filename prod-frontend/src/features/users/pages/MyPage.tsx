@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import SiteLayout from "../../../components/SiteLayout";
+import { hasProductManagementRole } from "../../products/utils/productAccess";
+import { useAuth } from "../../auth/hooks/useAuth";
+import { getMyPage } from "../api/getMyPage";
 import { softDeleteMyUser } from "../api/softDeleteMyUser";
 import MyPageProfileHeader from "../components/MyPageProfileHeader";
 import MyPageRecentOrders from "../components/MyPageRecentOrders";
@@ -9,13 +12,13 @@ import MyPageSellerActivity from "../components/MyPageSellerActivity";
 import MyPageSellerBanner from "../components/MyPageSellerBanner";
 import MyPageSummary from "../components/MyPageSummary";
 import WithdrawUserModal from "../components/WithdrawUserModal";
-import { getMyInfo } from "../api/getMyInfo";
 import { mockMyInfo } from "../constants/mockMyInfo";
-import type { MyInfo } from "../types";
+import type { MyPageResponse } from "../types";
 
 export default function MyPage() {
   const navigate = useNavigate();
-  const [myInfo, setMyInfo] = useState<MyInfo>(mockMyInfo);
+  const { authorize, user } = useAuth();
+  const [myPage, setMyPage] = useState<MyPageResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isUsingMockData, setIsUsingMockData] = useState(true);
   const [showAllOrders, setShowAllOrders] = useState(false);
@@ -24,21 +27,32 @@ export default function MyPage() {
   const [withdrawMessage, setWithdrawMessage] = useState("");
 
   useEffect(() => {
-    void getMyInfo()
+    void authorize(getMyPage)
       .then((response) => {
-        setMyInfo(response);
+        setMyPage(response);
         setIsUsingMockData(false);
       })
       .catch(() => setIsUsingMockData(true))
       .finally(() => setIsLoading(false));
-  }, []);
+  }, [authorize, navigate]);
+
+  const myInfo = myPage ?? mockMyInfo;
+  const summaryValues = myPage?.orderSummaryHistorySnapshot
+    ? ([
+        myPage.orderSummaryHistorySnapshot.totalCount,
+        myPage.myCartTotalCount,
+        myPage.myProductTotalCount,
+        myPage.myPromotionTotalCount,
+        myPage.myEmojiTotalCount + myPage.myMemeEmojiTotalCount,
+      ] as const)
+    : undefined;
 
   const handleWithdraw = async () => {
     setIsWithdrawing(true);
     setWithdrawMessage("");
 
     try {
-      await softDeleteMyUser();
+      await authorize(softDeleteMyUser);
       navigate("/login");
     } catch {
       setWithdrawMessage("회원 탈퇴 요청에 실패했습니다. 잠시 후 다시 시도해 주세요.");
@@ -58,16 +72,21 @@ export default function MyPage() {
         ) : null}
 
         <MyPageProfileHeader myInfo={myInfo} onWithdrawClick={() => setIsWithdrawModalOpen(true)} />
-        <MyPageSummary />
+        <MyPageSummary values={summaryValues} />
 
         <div className="my-page-dashboard">
           <div className="my-page-main-column">
-            <MyPageRecentOrders showAllOrders={showAllOrders} onToggleShowAll={() => setShowAllOrders((current) => !current)} />
+            <MyPageRecentOrders
+              histories={myPage?.orderSummaryHistorySnapshot?.histories}
+              showAllOrders={showAllOrders}
+              onToggleShowAll={() => setShowAllOrders((current) => !current)}
+            />
             <MyPageSellerBanner />
           </div>
 
           <aside className="my-page-side-column">
-            <MyPageSellerActivity />
+            <MyPageSellerActivity productCount={myPage?.myProductTotalCount} />
+            {hasProductManagementRole(user?.role) && <Link to="/orders/seller/settlements">판매 정산</Link>}
             <MyPageSecurityPanel />
           </aside>
         </div>

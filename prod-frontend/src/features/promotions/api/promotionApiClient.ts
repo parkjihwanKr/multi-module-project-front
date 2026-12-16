@@ -1,16 +1,19 @@
 import { API_GATEWAY } from "../../auth/api/authConfig";
 import { REQUEST_CREDENTIALS } from "../../auth/constants/authConstants";
-import type { StandardResponse } from "../../auth/types";
+import { readStandardResponse } from "../../auth/api/standardResponse";
 
 type RequestJsonOptions = {
   body?: unknown;
+  headers?: Record<string, string>;
   method?: "GET" | "POST" | "PATCH" | "DELETE";
-  searchParams?: Record<string, string | number | null | undefined>;
+  searchParams?: Record<string, string | number | boolean | null | undefined>;
+  showSuccess?: boolean;
+  suppressErrorModal?: boolean;
 };
 
 export async function requestPromotionJson<T>(
   path: string,
-  { body, method = "GET", searchParams }: RequestJsonOptions = {},
+  { body, headers, method = "GET", searchParams, showSuccess, suppressErrorModal }: RequestJsonOptions = {},
 ): Promise<T> {
   const url = new URL(path, API_GATEWAY);
 
@@ -25,20 +28,14 @@ export async function requestPromotionJson<T>(
     credentials: REQUEST_CREDENTIALS.INCLUDE,
     headers: {
       Accept: "application/json",
+      ...headers,
       ...(body === undefined ? {} : { "Content-Type": "application/json" }),
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
 
-  if (!response.ok) {
-    throw new Error(`Promotion API request failed: ${response.status} ${response.statusText}`);
-  }
-
-  const payload = (await response.json()) as StandardResponse<T>;
-
-  if (!payload.ok) {
-    throw new Error("Promotion API request failed: invalid response");
-  }
-
-  return payload.data;
+  return readStandardResponse<T>(response, "Promotion API request", {
+    showSuccess: showSuccess ?? method !== "GET",
+    suppressErrorModal,
+  });
 }

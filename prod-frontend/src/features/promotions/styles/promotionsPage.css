@@ -1,0 +1,52 @@
+.promotions-page-description {
+  grid-column: 1 / -1;
+  margin: 0 0 8px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.promotions-page-message {
+  padding: 40px 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  text-align: center;
+}
+
+.promotions-page .promotion-summary-body {
+  align-content: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.promotion-summary-body > span {
+  justify-self: center;
+}
+
+.promotion-summary-description {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--muted);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.promotion-summary-meta {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.promotion-summary-meta > div {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 10px;
+}
+
+.promotion-summary-meta dt { color: var(--muted); }
+.promotion-summary-meta dd { margin: 0; overflow-wrap: anywhere; }
+.promotions-page .posts-table td { padding: 10px; }

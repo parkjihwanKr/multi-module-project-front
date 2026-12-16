@@ -1,22 +1,16 @@
-import { products } from "./mockProducts";
-import type { ProductSummary } from "./types";
 import type { CommerceSelectOption } from "../../../components/CommerceSelect";
+import { categoryLabels, productTagLabels } from "./catalogClassification";
+import { PRODUCT_CATEGORY_CODES, PRODUCT_TAG_CODES, type ProductCategoryCode, type ProductTagCode } from "./types";
 
-export type ProductKind = ProductSummary["kind"];
-export type ProductCategoryFilter = "" | ProductKind;
-export type ProductTagFilter = "" | ProductSummary["tag"];
+export type ProductCategoryFilter = "" | ProductCategoryCode;
+export type ProductTagFilter = "" | ProductTagCode;
 
 export const productCategoryOptions: CommerceSelectOption<ProductCategoryFilter>[] = [
   { label: "전체 카테고리", value: "" },
-  { label: "일반 상품", value: "product" },
-  { label: "이모지", value: "emoji" },
-  { label: "밈모지", value: "mememoji" },
+  ...PRODUCT_CATEGORY_CODES.map((code) => ({ label: categoryLabels[code], value: code })),
 ];
 
 export const productTagOptions: CommerceSelectOption<ProductTagFilter>[] = [
   { label: "전체 태그", value: "" },
-  ...Array.from(new Set(products.map((product) => product.tag))).map((tag) => ({
-    label: tag,
-    value: tag,
-  })),
+  ...PRODUCT_TAG_CODES.map((code) => ({ label: productTagLabels[code], value: code })),
 ];

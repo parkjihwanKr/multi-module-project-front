@@ -1,39 +1,24 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import cartIcon from "../../asset/icon/cart/cart.svg";
-import closeIcon from "../../asset/icon/common/close.svg";
-import HeaderModal from "./HeaderModal";
-import ModalPagination from "./ModalPagination";
+import cartCat from "../../asset/logo/cart-cat.png";
+import ActionSummaryModal from "./ActionSummaryModal";
+import ModalButton from "../ModalButton";
 import { useCartAction } from "../hooks/useCartAction";
 
-const MODAL_ITEMS_PER_PAGE = 15;
 const formatPrice = (price: number) => `${price.toLocaleString("ko-KR")}원`;
+const itemTypeLabel = (itemType: string) => {
+  if (!itemType) return "상품";
+  switch (itemType.replaceAll("-", "_").toUpperCase()) {
+    case "PRODUCT": return "상품";
+    case "EMOJI": return "이모지";
+    case "MEME_EMOJI": return "밈모지";
+    default: return itemType;
+  }
+};
 
 export default function CartAction() {
-  const { cartItems, isOpen, setIsOpen, totalPrice } = useCartAction();
-  const [currentPage, setCurrentPage] = useState(1);
-  const totalPages = Math.max(1, Math.ceil(cartItems.length / MODAL_ITEMS_PER_PAGE));
-  const shouldPaginate = cartItems.length > MODAL_ITEMS_PER_PAGE;
-
-  const visibleCartItems = useMemo(() => {
-    if (!shouldPaginate) {
-      return cartItems;
-    }
-
-    const startIndex = (currentPage - 1) * MODAL_ITEMS_PER_PAGE;
-    return cartItems.slice(startIndex, startIndex + MODAL_ITEMS_PER_PAGE);
-  }, [cartItems, currentPage, shouldPaginate]);
-
-  useEffect(() => {
-    if (!isOpen) {
-      setCurrentPage(1);
-    }
-  }, [isOpen]);
-
-  useEffect(() => {
-    setCurrentPage((page) => Math.min(page, totalPages));
-  }, [totalPages]);
-
+  const { cartItems, errorMessage, isLoading, isOpen, setIsOpen, totalPrice } = useCartAction();
+  const displayedItems = isLoading || errorMessage ? [] : cartItems;
+  const totalQuantity = displayedItems.reduce((quantity, item) => quantity + item.quantity, 0);
   return (
     <>
       <button
@@ -47,44 +32,44 @@ export default function CartAction() {
         <img className="cart-icon" src={cartIcon} alt="" aria-hidden="true" />
       </button>
       {isOpen ? (
-        <HeaderModal labelledBy="cart-modal-title" onClose={() => setIsOpen(false)}>
-          <header className="header-modal-header">
-            <h2 id="cart-modal-title">장바구니</h2>
-            <button type="button" aria-label="장바구니 모달 닫기" onClick={() => setIsOpen(false)}>
-              <img className="modal-close-icon" src={closeIcon} alt="" aria-hidden="true" />
-            </button>
-          </header>
+        <ActionSummaryModal className="cart-header-modal" titleId="cart-modal-title" title="장바구니" eyebrow="CART" description={isLoading ? "장바구니를 불러오는 중입니다." : displayedItems.length ? `${displayedItems.length}종의 상품이 담겨 있습니다.` : "담아둔 상품을 여기에서 확인할 수 있습니다."} viewAllTo="/cart" closeLabel="장바구니 모달 닫기" onClose={() => setIsOpen(false)}>
           <div className="cart-modal-content">
-            <ul className="cart-list">
-              {visibleCartItems.map((item) => (
-                  <li key={item.id}>
-                    <div>
-                      <strong>{item.name}</strong>
-                      <span>{item.option}</span>
+            <ul className="cart-list" aria-label="장바구니 상품">
+              {isLoading || errorMessage ? <li className="cart-empty-state" role={errorMessage ? "alert" : "status"}>
+                <img src={cartCat} alt="" aria-hidden="true" />
+                <strong>{isLoading ? "장바구니를 불러오는 중입니다." : errorMessage}</strong>
+                <span>{isLoading ? "잠시만 기다려 주세요." : "잠시 후 다시 확인해 주세요."}</span>
+              </li> : displayedItems.length ? displayedItems.map((item) => (
+                  <li className="cart-modal-item" key={item.id}>
+                    <div className="cart-modal-item-image" aria-hidden="true">
+                      <span>{item.name.slice(0, 1)}</span>
+                      {item.imageUrl ? <img src={item.imageUrl} alt="" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : null}
                     </div>
-                    <p>
-                      {item.quantity}개 · {formatPrice(item.price * item.quantity)}
-                    </p>
+                    <div className="cart-modal-item-copy">
+                      <span className="cart-modal-item-type">{itemTypeLabel(item.option)}</span>
+                      <strong>{item.name}</strong>
+                      <span className="cart-modal-item-unit-price">{formatPrice(item.price)} · {item.quantity}개</span>
+                    </div>
+                    <strong className="cart-modal-item-price">{formatPrice(item.price * item.quantity)}</strong>
                   </li>
-              ))}
+              )) : (
+                <li className="cart-empty-state">
+                  <img src={cartCat} alt="" aria-hidden="true" />
+                  <strong>장바구니가 비어 있습니다.</strong>
+                  <span>마음에 드는 상품을 담아보세요.</span>
+                </li>
+              )}
             </ul>
             <div className="cart-total">
-              <span>예상 결제 금액</span>
-              <strong>{formatPrice(totalPrice)}</strong>
+              <span>예상 결제 금액 <small>{displayedItems.length}종 · {totalQuantity}개</small></span>
+              <strong>{formatPrice(displayedItems.length ? totalPrice : 0)}</strong>
             </div>
-            <Link className="cart-shop-link" to="/cart" onClick={() => setIsOpen(false)}>
-              장바구니로 가기
-            </Link>
-            {shouldPaginate ? (
-                <ModalPagination
-                    ariaLabel="장바구니 모달 페이지 이동"
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    onPageChange={setCurrentPage}
-                />
-            ) : null}
+            <div className="cart-modal-actions">
+              <ModalButton color="white" to="/products/all" onClick={() => setIsOpen(false)}>계속 쇼핑</ModalButton>
+              {displayedItems.length ? <ModalButton to="/cart" onClick={() => setIsOpen(false)}>주문하기</ModalButton> : null}
+            </div>
           </div>
-        </HeaderModal>
+        </ActionSummaryModal>
       ) : null}
     </>
   );

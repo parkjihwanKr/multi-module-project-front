@@ -1,13 +1,17 @@
 import { API_GATEWAY } from "../../auth/api/authConfig";
 import { REQUEST_CREDENTIALS } from "../../auth/constants/authConstants";
-import type { StandardResponse } from "../../auth/types";
+import { readStandardResponse } from "../../auth/api/standardResponse";
 
 type PostJsonOptions = {
   body?: unknown;
+  showSuccess?: boolean;
+  suppressErrorModal?: boolean;
   method?: "GET" | "POST" | "PATCH" | "DELETE";
 };
 
-export async function requestPostJson<T>(path: string, { body, method = "GET" }: PostJsonOptions = {}): Promise<T> {
+export async function requestPostJson<T>(path: string, {
+  body, method = "GET", showSuccess = method !== "GET", suppressErrorModal = false,
+}: PostJsonOptions = {}): Promise<T> {
   const response = await fetch(new URL(path, API_GATEWAY), {
     method,
     credentials: REQUEST_CREDENTIALS.INCLUDE,
@@ -18,19 +22,9 @@ export async function requestPostJson<T>(path: string, { body, method = "GET" }:
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
 
-  if (!response.ok) {
-    throw new Error(`Post API request failed: ${response.status} ${response.statusText}`);
-  }
-
   if (response.status === 204) {
     return undefined as T;
   }
 
-  const payload = (await response.json()) as StandardResponse<T>;
-
-  if (!payload.ok) {
-    throw new Error("Post API request failed: invalid response");
-  }
-
-  return payload.data;
+  return readStandardResponse<T>(response, "Post API request", { showSuccess, suppressErrorModal });
 }

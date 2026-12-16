@@ -1,57 +1,56 @@
+import SettlementPolicyNotice, { useSettlementPolicy } from "../../settlements/components/SettlementPolicyNotice";
+import { CONTENT_TEXT_GUIDELINES } from "../../../constants/contentTextPolicy";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../auth/hooks/useAuth";
 import guidelineIcon from "../../../asset/icon/common/guideline.svg";
-import shoppingCat from "../../../asset/logo/shopping-cat.png";
 import FormSection from "../../../components/FormSection";
+import ContentTextFeedback from "../../../components/ContentTextFeedback";
+import SummaryPanel from "../../../components/SummaryPanel";
+import CautionModal from "../../../common/CautionModal";
 import SiteLayout from "../../../components/SiteLayout";
-import { products } from "../../products/constants/mockProducts";
-import PromotionGuidelineModal from "../components/PromotionGuidelineModal";
-import PromotionPeriodValidationModal from "../components/PromotionPeriodValidationModal";
-import PromotionRegistrationBlockedModal from "../components/PromotionRegistrationBlockedModal";
+import { showStandardResponseSuccess } from "../../../components/StandardResponseSuccessModal";
+import PromotionScheduleModal from "../components/PromotionScheduleModal";
 import PromotionTermsAgreementModal from "../components/PromotionTermsAgreementModal";
+import TimeSaleStockAllocationFields from "../components/TimeSaleStockAllocationFields";
 import PromotionTypeSelector from "../components/PromotionTypeSelector";
+import PromotionTargetProductSelector from "../components/PromotionTargetProductSelector";
+import type { PromotionTargetCatalogType } from "../api/getPromotionTargetProducts";
 import { getRegisterNotice, usePromotionCreateForm } from "../hooks/usePromotionCreateForm";
+import { usePromotionTargetProducts } from "../hooks/usePromotionTargetProducts";
 
 export default function PromotionCreatePage() {
+  const policyAgreement = useSettlementPolicy();
   const navigate = useNavigate();
+  const { authorize } = useAuth();
   const [isGuidelineOpen, setIsGuidelineOpen] = useState(false);
+  const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
+  const [targetCatalogType, setTargetCatalogType] = useState<PromotionTargetCatalogType>("PRODUCT");
+  const { products: myProducts, isLoading: isProductsLoading, message: productsMessage } =
+    usePromotionTargetProducts(targetCatalogType);
   const {
     availability,
+    confirmPeriod,
     earliestStartDate,
     form,
     handleAgreeTermsSubmit,
-    handleCheckPeriod,
     handleSubmit,
-    isRegistrationBlockedOpen,
+    isPeriodConfirmed,
     isTermsAgreementOpen,
-    periodAvailabilityModalMessage,
-    periodMessage,
-    periodValidationModalMessage,
     promotionDays,
     promotionFee,
-    registrationErrorModalMessage,
     selectedPromotionType,
-    setIsRegistrationBlockedOpen,
     setIsTermsAgreementOpen,
-    setPeriodAvailabilityModalMessage,
-    setPeriodValidationModalMessage,
-    setRegistrationErrorModalMessage,
-    submitMessage,
-    updateEndDate,
     updateForm,
-    updateStartDate,
   } = usePromotionCreateForm();
 
-  const previewTitle = form.title.trim() || "프로모션 제목을 입력해 주세요";
-  const previewDescription = form.description.trim() || "등록할 프로모션의 혜택과 특징을 소개해 주세요.";
-  const myProducts = products.filter((product) => product.kind === "product").slice(0, 12);
   const selectedProducts = myProducts.filter((product) => form.productIds.includes(product.id));
   const toggleProduct = (productId: string) => {
     updateForm(
       "productIds",
       form.productIds.includes(productId)
-        ? form.productIds.filter((id) => id !== productId)
-        : [...form.productIds, productId],
+        ? []
+        : [productId],
     );
   };
 
@@ -75,7 +74,10 @@ export default function PromotionCreatePage() {
           </div>
         </header>
 
-        <form className="promotion-create-layout" onSubmit={handleSubmit}>
+        <form
+          className="promotion-create-layout"
+          onSubmit={(event) => handleSubmit(event, selectedProducts[0])}
+        >
           <div className="promotion-create-fields">
             <FormSection number={1} title="기본 정보">
               <label className="promotion-create-field">
@@ -89,12 +91,12 @@ export default function PromotionCreatePage() {
                   />
                   <small>{form.title.length} / 80</small>
                 </div>
+                <ContentTextFeedback value={form.title} fieldName="프로모션명" />
               </label>
               <label className="promotion-create-field">
                 <span>설명 <b>*</b></span>
                 <div className="promotion-create-input-count">
                   <textarea
-                    required
                     maxLength={1000}
                     placeholder="프로모션 설명을 입력하세요"
                     value={form.description}
@@ -103,101 +105,82 @@ export default function PromotionCreatePage() {
                   />
                   <small>{form.description.length} / 1000</small>
                 </div>
+                <ContentTextFeedback value={form.description} fieldName="설명" description />
               </label>
             </FormSection>
 
-            <FormSection number={2} title="대상 상품 선택">
-              <div className="promotion-create-product-toolbar">
-                <span>상품 명 <b>*</b></span>
-                <strong>{selectedProducts.length}개 선택</strong>
-              </div>
-              <div className="promotion-create-product-options" role="group" aria-label="나의 상품 다중 선택">
-                {myProducts.map((product) => {
-                  const isSelected = form.productIds.includes(product.id);
-                  return (
-                    <button
-                      key={product.id}
-                      type="button"
-                      className={isSelected ? "is-selected" : undefined}
-                      aria-pressed={isSelected}
-                      onClick={() => toggleProduct(product.id)}
-                    >
-                      <span className="promotion-create-product-check" aria-hidden="true">{isSelected ? "✓" : ""}</span>
-                      <span><strong>{product.title}</strong><small>{product.tag} · {product.id}</small></span>
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="promotion-create-product-preview">
-                <img src={shoppingCat} alt="" aria-hidden="true" />
-                <div>
-                  <strong>{selectedProducts.length ? selectedProducts.map((product) => product.title).join(", ") : "상품을 선택해 주세요"}</strong>
-                  <span>{selectedProducts.length ? "선택한 상품별로 프로모션 등록 요청이 생성됩니다." : "나의 상품 목록에서 여러 상품을 선택할 수 있습니다."}</span>
-                </div>
-                <span className="promotion-create-selected-count">{selectedProducts.length ? `${selectedProducts.length}개 선택` : "선택 전"}</span>
-              </div>
-            </FormSection>
+            <PromotionTargetProductSelector
+              products={myProducts}
+              selectedProductIds={form.productIds}
+              isLoading={isProductsLoading}
+              message={productsMessage}
+              targetType={targetCatalogType}
+              onTargetTypeChange={(type) => {
+                setTargetCatalogType(type);
+                updateForm("productIds", []);
+              }}
+              onToggle={toggleProduct}
+            >
+              {form.type === "TIME_SALE" && targetCatalogType !== "PRODUCT" ? (
+                <label>판매 한도 (선택)
+                  <input type="number" min="1" max="999999999" step="1" value={form.salesLimit}
+                    onChange={(event) => updateForm("salesLimit", event.target.value)} />
+                  <small>비워 두면 행사 종료 시각까지 판매합니다. 설정하면 해당 수량의 결제 완료 시 조기 종료합니다.</small>
+                </label>
+              ) : null}
+              {form.type === "TIME_SALE" && targetCatalogType === "PRODUCT" && selectedProducts[0] ? (
+                <>
+                  <label>행사 판매가 (원, 선택)
+                    <input type="number" min="1" max="999999999999" step="1" value={form.timeSaleUnitPrice}
+                      onChange={(event) => updateForm("timeSaleUnitPrice", event.target.value)} />
+                    <small>비워 두면 현재 상품 판매가를 사용합니다.</small>
+                  </label>
+                  <TimeSaleStockAllocationFields key={selectedProducts[0].id} productId={selectedProducts[0].id}
+                    value={form.stockAllocations} onChange={(value) => updateForm("stockAllocations", value)} />
+                </>
+              ) : null}
+            </PromotionTargetProductSelector>
 
             <FormSection number={3} title="노출 유형 및 혜택 설정">
               <PromotionTypeSelector selectedType={form.type} onSelect={(type) => updateForm("type", type)} />
               <div className="promotion-create-benefit-grid">
                 <div>
-                  <span>예상 할인율</span>
-                  <strong>15%</strong>
-                  <small>프로모션 미리보기용 혜택</small>
+                  <span>{form.type === "TIME_SALE" ? "행사 등록비" : "예상 할인율"}</span>
+                  <strong>{form.type === "TIME_SALE" ? "1,000원" : "15%"}</strong>
+                  <small>{form.type === "TIME_SALE" ? "상품별 고정 요금" : "프로모션 미리보기용 혜택"}</small>
                 </div>
                 <div>
-                  <span>최대 할인 금액</span>
-                  <strong>10,000원</strong>
-                  <small>상품 1개당 최대 혜택</small>
+                  <span>{form.type === "TIME_SALE" ? "판매 가격" : "최대 할인 금액"}</span>
+                  <strong>{form.type === "TIME_SALE" ? "등록 상품 가격" : "10,000원"}</strong>
+                  <small>{form.type === "TIME_SALE" ? "일반 판매는 계속 유지됩니다." : "상품 1개당 최대 혜택"}</small>
                 </div>
               </div>
             </FormSection>
 
             <FormSection number={4} title="프로모션 기간">
+              {form.type === "TIME_SALE" ? (
+                <div className="promotion-create-field">
+                  <span>행사 날짜</span>
+                  <input type="date" min={earliestStartDate} value={form.startDate}
+                    onChange={(event) => confirmPeriod(event.target.value, event.target.value)} />
+                  <button type="button" onClick={() => confirmPeriod(form.startDate, form.startDate)}>날짜 확정</button>
+                </div>
+              ) : (<>
               <div className="promotion-create-period">
-                <label>
-                  <span>시작일 <b>*</b></span>
-                  <input
-                    required
-                    min={earliestStartDate}
-                    type="date"
-                    value={form.startDate}
-                    onChange={(event) => updateStartDate(event.target.value)}
-                  />
-                </label>
-                <span>~</span>
-                <label>
-                  <span>종료일 <b>*</b></span>
-                  <input
-                    required
-                    min={earliestStartDate}
-                    type="date"
-                    value={form.endDate}
-                    onChange={(event) => updateEndDate(event.target.value)}
-                  />
-                </label>
-                <button type="button" onClick={() => void handleCheckPeriod()}>
-                  기간 확인
+                <div className="promotion-create-period-selected">
+                  {formatPromotionPeriod(form.startDate, form.endDate, promotionDays)}
+                </div>
+                <button type="button" onClick={() => setIsScheduleModalOpen(true)}>
+                  스케줄 확인
                 </button>
               </div>
               <p className="promotion-create-help">월요일부터 일요일까지 1주 단위로 등록할 수 있습니다.</p>
-              {periodMessage && <p className="promotion-form-message">{periodMessage}</p>}
-            </FormSection>
-
-            <FormSection number={5} title="예산 설정">
-              <div className="promotion-budget-settings">
-                <div>
-                  <span>총 예상 비용</span>
-                  <strong>{promotionFee.toLocaleString("ko-KR")}원</strong>
-                </div>
-              </div>
+              </>)}
             </FormSection>
           </div>
 
           <aside className="promotion-create-sidebar">
-            <section className="promotion-create-preview">
-              <h2>프로모션 요약 <span aria-hidden="true"></span></h2>
+            <SummaryPanel title="프로모션 요약" className="promotion-create-preview">
               <dl>
                 <div><dt>프로모션 명</dt><dd>{form.title.trim() || "입력 전"}</dd></div>
                 <div><dt>설명</dt><dd>{form.description.trim() || "입력 전"}</dd></div>
@@ -207,26 +190,39 @@ export default function PromotionCreatePage() {
                 <div><dt>총 예상 비용</dt><dd>{promotionFee.toLocaleString("ko-KR")}원</dd></div>
               </dl>
               <p className="promotion-create-notice">프로모션은 검토 후 노출됩니다. 검토는 영업일 기준 최대 1일 소요될 수 있습니다.</p>
-            </section>
-            <button type="submit" className="promotion-create-submit">등록 신청</button>
-            {submitMessage && <p className="promotion-form-message" role="status">{submitMessage}</p>}
+            </SummaryPanel>
+            <SettlementPolicyNotice agreement={policyAgreement} required={false} />
+            <button type="submit" className="promotion-create-submit" disabled={!isPeriodConfirmed}>등록 신청</button>
           </aside>
         </form>
       </section>
 
-      {isGuidelineOpen && <PromotionGuidelineModal onClose={() => setIsGuidelineOpen(false)} />}
-      {isRegistrationBlockedOpen && <PromotionRegistrationBlockedModal onClose={() => setIsRegistrationBlockedOpen(false)} />}
-      {periodValidationModalMessage && <PromotionPeriodValidationModal message={periodValidationModalMessage} onClose={() => setPeriodValidationModalMessage("")} />}
-      {periodAvailabilityModalMessage && <PromotionPeriodValidationModal message={periodAvailabilityModalMessage} onClose={() => setPeriodAvailabilityModalMessage("")} />}
-      {registrationErrorModalMessage && <PromotionPeriodValidationModal message={registrationErrorModalMessage} onClose={() => setRegistrationErrorModalMessage("")} />}
+      {isGuidelineOpen && <CautionModal title="프로모션 등록 가이드라인" items={[...CONTENT_TEXT_GUIDELINES, "프로모션 비용은 선택한 프로모션 타입과 기간 기준으로 자동 계산됩니다.", "기간은 월요일부터 일요일까지 일주일 단위로만 등록할 수 있습니다.", "시작 일시는 월요일 09:00, 종료 일시는 월요일 08:59로 고정됩니다.", "등록 후 심사 상태에 따라 실제 노출 여부가 결정됩니다."]} onClose={() => setIsGuidelineOpen(false)} />}
+      {isScheduleModalOpen && (
+        <PromotionScheduleModal
+          startDate={form.startDate}
+          endDate={form.endDate}
+          type={form.type}
+          earliestStartDate={earliestStartDate}
+          onClose={() => setIsScheduleModalOpen(false)}
+          onSelectPeriod={(startDate, endDate) => {
+            confirmPeriod(startDate, endDate);
+            setIsScheduleModalOpen(false);
+          }}
+        />
+      )}
       {isTermsAgreementOpen && (
         <PromotionTermsAgreementModal
           notice={getRegisterNotice(form.type, promotionDays)}
           availability={availability}
           onClose={() => setIsTermsAgreementOpen(false)}
           onAgree={(termsAgreed) => {
-            void handleAgreeTermsSubmit(termsAgreed).then((isSuccess) => {
-              if (isSuccess) navigate("/promotions/my");
+            void authorize(() => handleAgreeTermsSubmit(
+              termsAgreed, targetCatalogType, selectedProducts[0],
+            )).then((isSuccess) => {
+              if (isSuccess) {
+                showStandardResponseSuccess("프로모션 등록 요청이 완료되었습니다.", () => navigate("/promotions/my"));
+              }
             });
           }}
         />

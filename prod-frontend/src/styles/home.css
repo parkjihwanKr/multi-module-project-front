@@ -1,0 +1,112 @@
+/* 가장 좁았던 프로모션 표시 폭: 1080px - 좌우 여백 56px씩 */
+.main-page {
+  width: min(calc(100% - clamp(18px, 4vw, 56px)), 968px);
+  margin-inline: auto;
+  container-type: inline-size;
+}
+
+.main-page > section {
+  width: 100%;
+  padding-inline: 0;
+}
+
+/* 섹션 사이의 위·아래 여백을 기존 값의 1.5배로 늘린다. */
+.main-page .tag-section {
+  padding-top: 39px;
+  padding-bottom: 42px;
+}
+
+.main-page .best-products {
+  padding-top: 27px;
+  padding-bottom: 66px;
+}
+
+.main-page .promotion-track,
+.main-page .tag-list,
+.main-page .product-grid,
+.main-page .ranking-list {
+  width: 100%;
+}
+
+.main-page-shell .site-ad-layout-standard {
+  column-gap: clamp(6px, 1vw, 12px);
+}
+
+@media (min-width: 1200px) {
+  /* 섹션 968 + 중앙 여백 56 + 광고 300 + gap 24 + 바깥 여백 42 */
+  .main-page-shell .site-ad-layout-standard {
+    max-width: 1390px;
+  }
+
+  .main-page .promotion {
+    padding-top: 42px;
+  }
+}
+
+.test-environment-notice-actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 34px;
+  margin: 0 30px 24px;
+}
+
+.test-environment-notice-actions > .modal-action-row {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.test-environment-notice-footer {
+  display: flex;
+  justify-content: flex-end;
+  max-width: calc(50% - 40px);
+}
+
+.test-environment-notice-footer label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.test-environment-notice-footer label span {
+  text-align: right;
+}
+
+.test-environment-notice-footer .app-checkbox {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+}
+
+@media (max-width: 600px) {
+  .test-environment-notice-actions {
+    margin: 0 14px 20px;
+  }
+}
+
+/* 광고를 제외한 실제 콘텐츠 폭에 맞춰 목록을 재배치한다. */
+@container (max-width: 700px) {
+  .main-page .product-grid,
+  .main-page .ranking-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .main-page .tag-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* 이미지 비율을 카드에도 적용해 모바일의 패딩·최소 높이 여백을 없앤다. */
+.main-page .promotion-card-has-image { min-height: 0; padding: 0; }
+.main-page .promotion-card-image-link picture { display: block; width: 100%; }
+.main-page .promotion-card-image-link .promotion-visual-image {
+  height: auto;
+  object-position: center;
+  box-shadow: none;
+}

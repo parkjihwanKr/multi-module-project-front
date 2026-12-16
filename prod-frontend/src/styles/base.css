@@ -162,83 +162,104 @@ button {
   min-width: 0;
 }
 
-.site-side-ad {
+/* 공통 사이드 광고 영역: AdSense 사용자 지정 크기 150 × 300 CSS px */
+.site-ad-layout.site-ad-layout-standard {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 150px;
+  width: min(100%, 1860px);
+  margin-inline: auto;
+  padding-inline: 21px;
+}
+
+.site-standard-ad {
   position: sticky;
   top: 110px;
+  width: 150px;
+  margin-top: 42px;
+}
+
+.site-standard-ad-slot {
   display: grid;
-  align-content: start;
+  align-content: center;
   justify-items: center;
   gap: 8px;
-  min-height: 420px;
-  margin-top: 42px;
-  padding: 18px 12px;
+  width: 150px;
+  height: 300px;
+  padding: 0;
   color: var(--muted);
   background: rgb(251 247 241 / 84%);
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  outline: 1px solid var(--line);
   box-shadow: 0 12px 28px rgb(72 56 42 / 8%);
   text-align: center;
 }
 
-.site-side-ad-left {
-  margin-left: clamp(12px, 2vw, 28px);
+.site-standard-ad-slot > span {
+  color: var(--muted);
+  font-size: 11px;
 }
 
-.site-side-ad-right {
-  margin-right: clamp(12px, 2vw, 28px);
-}
-
-.site-side-ad span {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  place-items: center;
-  color: #ffffff;
-  background: var(--accent);
-  border-radius: 50%;
-  font-family: var(--font-display);
-  font-size: 13px;
-}
-
-.site-side-ad strong {
+.site-standard-ad-slot > strong {
   color: var(--ink);
   font-family: var(--font-commerce);
   font-size: 13px;
-  line-height: 1.35;
 }
 
-@media (max-width: 1180px) {
-  .site-ad-layout {
+@media (max-width: 1199px) {
+  .site-ad-layout.site-ad-layout-standard {
     grid-template-columns: minmax(0, 1fr);
+    padding-inline: 0;
   }
 
-  .site-ad-content {
+  .site-ad-layout-standard > .site-ad-content {
     order: 1;
   }
 
-  .site-side-ad {
+  .site-standard-ad {
     position: static;
     order: 2;
-    width: min(100% - 32px, 1180px);
-    min-height: 92px;
-    margin-right: auto;
-    margin-left: auto;
-    padding: 16px;
+    width: 728px;
+    margin: 24px auto 0;
   }
 
-  .site-side-ad-left {
-    margin-top: 24px;
+  .site-standard-ad .site-standard-ad-slot {
+    width: 728px;
+    height: 90px;
   }
 
-  .site-side-ad-right {
-    margin-top: 10px;
+  .site-standard-ad-right {
+    margin-top: 16px;
     margin-bottom: 40px;
   }
 }
 
+@media (max-width: 760px) {
+  .site-standard-ad {
+    width: 320px;
+  }
+
+  .site-standard-ad .site-standard-ad-slot {
+    width: 320px;
+    height: 100px;
+  }
+}
+
+@media (max-width: 351px) {
+  .site-standard-ad,
+  .site-standard-ad .site-standard-ad-slot {
+    width: 300px;
+  }
+}
+
+@media (max-width: 299px) {
+  .site-standard-ad {
+    display: none;
+  }
+}
+
+
 .site-header,
 .promotion,
-.categories,
+.tag-section,
 .best-products,
 .order-ranking,
 .site-footer {

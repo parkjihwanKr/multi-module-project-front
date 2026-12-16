@@ -2,6 +2,7 @@ import type { ProductPageMode, ProductSummary, ProductTagCode, ProductTypeCode }
 
 const pageModeTypes: Record<Exclude<ProductPageMode, "all">, ProductTypeCode> = {
   product: "GENERAL",
+  emojiItem: "EMOJI_ITEM",
   emoji: "EMOJI",
   mememoji: "MEME_EMOJI",
 };
@@ -14,16 +15,17 @@ export function matchesProductPageMode(product: ProductSummary, mode: ProductPag
   return mode === "all" || product.type === pageModeTypes[mode];
 }
 
-export function getProductPrimaryTag(product: ProductSummary): ProductTagCode {
+export function getProductPrimaryTag(product: ProductSummary): ProductTagCode | undefined {
   return product.tags[0];
 }
 
 export function getProductTagLabel(product: ProductSummary) {
-  return `#${getProductPrimaryTag(product)}`;
+  const tag = getProductPrimaryTag(product);
+  return tag ? `#${tag}` : "";
 }
 
 export function getProductTagPathValue(product: ProductSummary) {
-  return normalizeTag(getProductPrimaryTag(product));
+  return normalizeTag(getProductPrimaryTag(product) ?? "");
 }
 
 export function hasProductTag(product: ProductSummary, tag: string) {

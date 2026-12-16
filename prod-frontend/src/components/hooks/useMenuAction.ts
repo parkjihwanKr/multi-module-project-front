@@ -1,75 +1,66 @@
 import { useState } from "react";
-import { requestAuthSession, requestLogout } from "../../features/auth/api/authSession";
+import { useAuth } from "../../features/auth/hooks/useAuth";
+import { ACCESS_TOKEN_ROLE_CLAIM } from "../../features/auth/api/jwtClaims";
 import { getMyInfo } from "../../features/users/api/getMyInfo";
-import { mockMyInfo } from "../../features/users/constants/mockMyInfo";
 
-export type LogoutModalState = "closed" | "checking" | "confirm" | "notLoggedIn" | "error";
+export type LogoutModalState = "closed" | "confirm";
+const ADMIN_ROLES = new Set(["ADMIN", "ROLE_ADMIN"]);
 
 export function useMenuAction() {
+  const { authStatus, authorize, claims, logout, setUser, user } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
   const [logoutModalState, setLogoutModalState] = useState<LogoutModalState>("closed");
   const [notReadyOpen, setNotReadyOpen] = useState(false);
 
   const closeLogoutModal = () => setLogoutModalState("closed");
+  const role = String(user?.role ?? claims[ACCESS_TOKEN_ROLE_CLAIM] ?? claims.role ?? "").trim().toUpperCase();
 
   const handleMenuToggle = async () => {
-    if (isMenuOpen) {
-      setIsMenuOpen(false);
+    const nextOpen = !isMenuOpen;
+    setIsMenuOpen(nextOpen);
+
+    if (!nextOpen || authStatus !== "authenticated") {
       return;
     }
 
-    const session = await requestAuthSession();
-    setIsLoggedIn(session.isLoggedIn);
-    if (session.isLoggedIn) {
-      try {
-        const myInfo = await getMyInfo();
-        setIsAdmin(myInfo.role === "ADMIN");
-      } catch {
-        setIsAdmin(mockMyInfo.role === "ADMIN");
-      }
-    } else {
-      setIsAdmin(false);
+    if (user) {
+      return;
     }
-    setIsMenuOpen(true);
+
+    try {
+      const myInfo = await authorize(getMyInfo);
+      setUser(myInfo);
+    } catch {
+      // 메뉴 자체는 계속 사용할 수 있게 두고, role 동기화 실패만 조용히 무시합니다.
+    }
   };
 
-  const handleLogoutMenuClick = async () => {
+  const handleLogoutMenuClick = () => {
     setIsMenuOpen(false);
-    setLogoutModalState("checking");
-
-    const session = await requestAuthSession();
-    setLogoutModalState(session.isLoggedIn ? "confirm" : "notLoggedIn");
+    setLogoutModalState("confirm");
   };
 
   const handleLogoutConfirm = async () => {
     try {
-      await requestLogout();
-      setIsLoggedIn(false);
+      await logout();
       closeLogoutModal();
     } catch {
-      setLogoutModalState("error");
+      // requestLogout이 StandardResponseErrorModal로 오류를 표시한다.
+      closeLogoutModal();
     }
   };
-
-  const logoutModalTitle =
-    logoutModalState === "confirm"
-      ? "로그 아웃"
-      : logoutModalState === "checking"
-        ? "로그인 상태 확인"
-        : "로그 아웃 안내";
 
   return {
     closeLogoutModal,
     handleLogoutConfirm,
     handleLogoutMenuClick,
     handleMenuToggle,
-    isAdmin,
-    isLoggedIn,
+    isAdmin: ADMIN_ROLES.has(role),
+    isUserRole: ["USER", "ROLE_USER"].includes(role),
+    isLoggedIn: authStatus === "authenticated",
     isMenuOpen,
     logoutModalState,
-    logoutModalTitle,
+    logoutModalTitle: "로그 아웃",
     notReadyOpen,
     setNotReadyOpen,
   };

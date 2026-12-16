@@ -8,19 +8,19 @@ type MyPageProfileHeaderProps = {
 };
 
 export default function MyPageProfileHeader({ myInfo, onWithdrawClick }: MyPageProfileHeaderProps) {
+  const nickname = myInfo.nickname?.trim() || "사용자";
+
   return (
     <header className="my-page-profile">
       <div className="my-page-avatar" aria-hidden="true">
-        {myInfo.nickname.slice(0, 1)}
+        {nickname.slice(0, 1)}
       </div>
       <div className="my-page-profile-copy">
         <div className="my-page-profile-title">
-          <h1 id="my-page-title">{myInfo.nickname}</h1>
+          <h1 id="my-page-title">{nickname}</h1>
           <RoleBadge role={myInfo.role ?? "USER"} />
         </div>
-        <small>
-          {myInfo.name} · {myInfo.phoneNumber} · {myInfo.email} · {myInfo.address}
-        </small>
+        <small>내 계정 정보는 프로필 수정 화면에서만 확인할 수 있습니다.</small>
       </div>
       <div className="my-page-profile-actions">
         <Link to="/mypage/profile/edit" className="my-page-outline-button">

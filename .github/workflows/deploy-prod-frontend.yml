@@ -1,6 +1,11 @@
 name: Deploy prod-frontend to S3 + CloudFront (/prod, OAC + HTTPS)
 
 on:
+  pull_request:
+    branches: [ master ]
+    paths:
+      - "prod-frontend/**"
+      - ".github/workflows/deploy-prod-frontend.yml"
   push:
     branches: [ master ]
     paths:
@@ -20,6 +25,9 @@ env:
   CUSTOM_DOMAINS: ${{ secrets.PROD_CUSTOM_DOMAINS }}                            # optional: "prod.memeowhub.com"
   HOSTED_ZONE_ID: ${{ secrets.HOSTED_ZONE_ID }}                                 # optional: Route53 Hosted Zone ID
   ACM_CERT_ARN: ${{ secrets.ACM_CERT_ARN }}                                     # optional (us-east-1)
+  MEME_STACK_NAME: ${{ vars.MEME_STACK_NAME || 'memeowhub-meme-dev' }}
+  FILE_STACK_NAME: ${{ secrets.FILE_STACK_NAME || 'memeowhub-file-dev' }}
+  PUBLIC_JSON_STACK_NAME: ${{ vars.PUBLIC_JSON_STACK_NAME || 'memeowhub-public-json-dev' }}
   APP_PREFIX: "/prod"                                                           # /prod 경로로 배포
 
 jobs:
@@ -37,6 +45,45 @@ jobs:
       - name: Install deps
         working-directory: prod-frontend
         run: npm ci
+
+      - name: Configure AWS credentials for asset origin lookup
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.fork == false
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_TO_ASSUME }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: github-actions-build-frontend
+
+      - name: Resolve public asset CDN origin
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.fork == false
+        run: |
+          asset_origin="$(aws cloudformation describe-stacks \
+            --stack-name "$FILE_STACK_NAME" \
+            --region "$AWS_REGION" \
+            --query "Stacks[0].Outputs[?OutputKey=='PublicAssetBaseUrl'].OutputValue | [0]" \
+            --output text)"
+
+          if [[ -z "$asset_origin" || "$asset_origin" == "None" ]]; then
+            echo "PublicAssetBaseUrl output was not found in stack: $FILE_STACK_NAME" >&2
+            exit 1
+          fi
+
+          echo "VITE_PUBLIC_ASSET_ORIGIN=$asset_origin" >> "$GITHUB_ENV"
+
+      - name: Resolve shared public JSON origin
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.fork == false
+        run: |
+          json_origin="$(aws cloudformation describe-stacks \
+            --stack-name "$PUBLIC_JSON_STACK_NAME" \
+            --region "$AWS_REGION" \
+            --query "Stacks[0].Outputs[?OutputKey=='PublicJsonBaseUrl'].OutputValue | [0]" \
+            --output text)"
+          if [[ -z "$json_origin" || "$json_origin" == "None" ]]; then
+            echo "PublicJsonBaseUrl output is missing from $PUBLIC_JSON_STACK_NAME" >&2
+            exit 1
+          fi
+          echo "VITE_PUBLIC_JSON_ORIGIN=$json_origin" >> "$GITHUB_ENV"
+          echo "VITE_MEME_SNAPSHOT_URL=$json_origin/meme/meme.json" >> "$GITHUB_ENV"
 
       - name: Build
         working-directory: prod-frontend
@@ -140,32 +187,33 @@ jobs:
             fi
           fi
 
-          # (b) 같은 S3 origin은 dev/prod가 공유할 수 있으므로 alias 또는 /prod SPA error page 기준으로 기존 배포 검색
+          # (b) 커스텀 alias를 우선하고, alias가 없는 분배는 동일한 기본 S3 origin과 prefix일 때만 재사용
           if [[ -n "${CUSTOM_DOMAINS:-}" ]]; then
             PRIMARY_ALIAS="$(echo "$CUSTOM_DOMAINS" | cut -d',' -f1 | xargs | tr '[:upper:]' '[:lower:]')"
-            ERR_PAGE_FOR_PREFIX="${APP_PREFIX%/}/index.html"
             aws cloudfront list-distributions --output json > cloudfront-distributions.json
             CF_ID="$(jq -r \
               --arg alias "$PRIMARY_ALIAS" \
               --arg origin "$REST_ORIGIN" \
-              --arg err "$ERR_PAGE_FOR_PREFIX" \
+              --arg prefix "${APP_PREFIX%/}" \
               '
                 (.DistributionList.Items // [])
-                | map(select(
-                    (((.Aliases.Items // []) | map(ascii_downcase) | index($alias)) != null)
-                    or
-                    (
-                      ((.Origins.Items // []) | map(.DomainName) | index($origin) != null)
-                      and
-                      ((.CustomErrorResponses.Items // []) | map(.ResponsePagePath) | index($err) != null)
-                    )
-                  ))
-                | sort_by(.LastModifiedTime // "")
+                | map(. as $dist
+                    | ((.Aliases.Items // []) | map(ascii_downcase)) as $aliases
+                    | (($aliases | index($alias)) != null) as $alias_matches
+                    | select($alias_matches or (
+                        ($aliases | length) == 0
+                        and any($dist.Origins.Items[]?;
+                          .Id == $dist.DefaultCacheBehavior.TargetOriginId
+                          and .DomainName == $origin
+                          and .OriginPath == $prefix)
+                    ))
+                    | {Id, alias_matches: $alias_matches, LastModifiedTime})
+                | sort_by(.alias_matches, (.LastModifiedTime // ""))
                 | last
                 | .Id // empty
               ' cloudfront-distributions.json)"
-            if [[ "$CF_ID" != "None" && -n "$CF_ID" ]]; then
-              echo "Found reusable CloudFront distribution for ${PRIMARY_ALIAS} or ${ERR_PAGE_FOR_PREFIX}: $CF_ID"
+            if [[ -n "$CF_ID" ]]; then
+              echo "Found reusable CloudFront distribution for ${PRIMARY_ALIAS} or the ${APP_PREFIX} origin"
               enable_cf_distribution "$CF_ID"
               exit 0
             fi
@@ -249,29 +297,38 @@ jobs:
           ETAG="$(echo "$RAW" | jq -r '.ETag')"
           CFG="$(echo "$RAW" | jq -r '.DistributionConfig')"
 
-          PREFIX_TRIMMED="${APP_PREFIX#/}"     # "/prod" -> "prod"
-          PREFIX_SLASHED="/${PREFIX_TRIMMED}"  # "prod" -> "/prod"
-          ERR_PAGE="/index.html"
+          # 브라우저는 /index.html로 요청하고, S3는 OriginPath를 붙인 prod/index.html을 읽는다.
+          UPDATED_CFG="$(jq --arg dom "$REST_ORIGIN" --arg oac "$CF_OAC_ID" --arg prefix "${APP_PREFIX%/}" '
+            .DefaultCacheBehavior.TargetOriginId as $target
+            | if ([.Origins.Items[] | select(.Id == $target)] | length) != 1
+              then error("The default cache behavior must reference one origin")
+              else .
+              end
+            | .DefaultRootObject = "index.html"
+            | .Origins.Items |= map(if .Id == $target then
+                .DomainName = $dom
+                | .OriginPath = $prefix
+                | .S3OriginConfig = { "OriginAccessIdentity": "" }
+                | .OriginAccessControlId = $oac
+                | del(.CustomOriginConfig)
+              else . end)
+            | (((.CustomErrorResponses.Items // [])
+                | map(select(.ErrorCode != 403 and .ErrorCode != 404)))
+                + ([403, 404] | map({
+                    ErrorCode: ., ResponseCode: "200", ResponsePagePath: "/index.html", ErrorCachingMinTTL: 0
+                  }))) as $responses
+            | .CustomErrorResponses = { Items: $responses, Quantity: ($responses | length) }
+          ' <<< "$CFG")"
 
-          # S3 REST + OAC로 전환
-          CFG="$(echo "$CFG" | jq --arg dom "$REST_ORIGIN" --arg oac "$CF_OAC_ID" --arg origin_path "$PREFIX_SLASHED" '
-            .Origins.Items[0].DomainName = $dom
-            | .Origins.Items[0].OriginPath = $origin_path
-            | .Origins.Items[0] += { "S3OriginConfig": { "OriginAccessIdentity": "" } }
-            | .Origins.Items[0].OriginAccessControlId = $oac
-            | del(.Origins.Items[0].CustomOriginConfig)
-          ')"
-
-          # SPA 라우팅: 403/404 -> ERR_PAGE, Quantity 일치, ErrorCachingMinTTL 명시(권장)
-          CFG="$(echo "$CFG" | jq --arg err "$ERR_PAGE" '
-            .CustomErrorResponses = {
-              "Items": [
-                { "ErrorCode": 403, "ResponseCode": "200", "ResponsePagePath": $err, "ErrorCachingMinTTL": 300 },
-                { "ErrorCode": 404, "ResponseCode": "200", "ResponsePagePath": $err, "ErrorCachingMinTTL": 300 }
-              ],
-              "Quantity": 2
-            }
-          ')"
+          # 처음 적용할 때 기존 세부 URL에 남은 403/404 캐시도 제거한다.
+          if ! jq -e --argjson updated "$UPDATED_CFG" '
+            def spa_errors: (.CustomErrorResponses.Items // [])
+              | map(select(.ErrorCode == 403 or .ErrorCode == 404)) | sort_by(.ErrorCode);
+            spa_errors == ($updated | spa_errors)
+          ' <<< "$CFG" > /dev/null; then
+            echo "SPA_ERROR_MAPPING_CHANGED=true" >> "$GITHUB_ENV"
+          fi
+          CFG="$UPDATED_CFG"
 
           echo "$CFG" > dist-config.json
           aws cloudfront update-distribution \
@@ -481,9 +538,14 @@ jobs:
               --change-batch file://change-batch.json
           done
 
-      # 9) CF 캐시 무효화 (/prod/index.html)
-      - name: Invalidate CloudFront (prefix index.html)
+      # 9) 매핑 전환 시 세부 URL까지, 일반 배포에서는 엔트리와 자산 캐시를 무효화한다.
+      - name: Invalidate CloudFront SPA cache
         run: |
+          set -euo pipefail
+          paths=("/" "/index.html" "/assets/*")
+          if [[ "${SPA_ERROR_MAPPING_CHANGED:-}" == "true" ]]; then
+            paths=("/*")
+          fi
           aws cloudfront create-invalidation \
             --distribution-id "$CF_DIST_ID" \
-            --paths "/" "/index.html" "/assets/*"
+            --paths "${paths[@]}"

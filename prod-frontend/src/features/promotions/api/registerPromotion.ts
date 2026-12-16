@@ -1,42 +1,17 @@
 import type { RegisterPromotionRequest } from "../types";
+import { toRegisterPromotionApiPayload } from "../utils/registerPromotionPayload";
 import { requestPromotionJson } from "./promotionApiClient";
 
-export async function registerPromotion(request: RegisterPromotionRequest) {
-  try {
-    return await requestPromotionJson("/v1/promotions", {
-      body: request,
-      method: "POST",
-    });
-  } catch {
-    return Promise.resolve({
-      id: `promotion-draft-${Date.now()}`,
-      ...request,
-    });
-  }
-}
-
-export async function registerMememojiPromotion() {
-  const startAt = nextPromotionStartAt(new Date());
-  const endAt = new Date(startAt);
-  endAt.setDate(endAt.getDate() + 6);
-  endAt.setHours(8, 59, 0, 0);
-
-  return registerPromotion({
-    productId: "mememoji",
-    type: "MAIN_BANNER",
-    title: "Mememoji",
-    description: "Register a mememoji promotion.",
-    promotionFee: "0",
-    startAt: startAt.toISOString(),
-    endAt: endAt.toISOString(),
-    termsAgreed: true,
+export async function registerPromotion(
+  request: RegisterPromotionRequest,
+  { showSuccess = true, suppressErrorModal = false }: { showSuccess?: boolean; suppressErrorModal?: boolean } = {},
+) {
+  // API Gateway custom-domain mapping(v1/promotions) 뒤에 루트 경로(/)를 남긴다.
+  return requestPromotionJson("/v1/promotions/", {
+    body: toRegisterPromotionApiPayload(request),
+    method: "POST",
+    showSuccess,
+    suppressErrorModal,
   });
 }
 
-function nextPromotionStartAt(date: Date): Date {
-  const startAt = new Date(date);
-  const daysUntilNextMonday = (8 - startAt.getDay()) % 7 || 7;
-  startAt.setDate(startAt.getDate() + daysUntilNextMonday);
-  startAt.setHours(9, 0, 0, 0);
-  return startAt;
-}

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { deleteCartItems } from "../api/deleteCartItems";
 import { getCartItems } from "../api/getCartItems";
-import { patchCartItemQuantity } from "../api/patchCartItemQuantity";
 import type { CartItem } from "../types";
 
 const CART_ITEMS_PER_PAGE = 20;
@@ -10,15 +9,25 @@ export function useCartPage() {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedItemIds, setSelectedItemIds] = useState<string[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const sortByLatest = (items: CartItem[]) =>
     [...items].sort((first, second) => new Date(second.updatedAt).getTime() - new Date(first.updatedAt).getTime());
 
   useEffect(() => {
-    void getCartItems().then((items) => {
-      setCartItems(sortByLatest(items));
-      setSelectedItemIds(items.map((item) => item.id));
-    });
+    let active = true;
+    void getCartItems()
+      .then((items) => {
+        if (!active) return;
+        setCartItems(sortByLatest(items));
+        setSelectedItemIds(items.map((item) => item.id));
+      })
+      .catch(() => {
+        if (active) setErrorMessage("장바구니를 불러오지 못했습니다.");
+      })
+      .finally(() => { if (active) setIsLoading(false); });
+    return () => { active = false; };
   }, []);
 
   const selectedItems = useMemo(() => {
@@ -54,16 +63,10 @@ export function useCartPage() {
 
   const visibleItemIds = useMemo(() => visibleCartItems.map((item) => item.id), [visibleCartItems]);
 
-  const updateQuantity = async (itemId: string, quantity: number) => {
-    const nextQuantity = Math.max(1, quantity);
-
-    const updatedItem = await patchCartItemQuantity(itemId, nextQuantity);
-
-    setCartItems((items) =>
-        items.map((item) =>
-            item.id === itemId ? updatedItem : item,
-        ),
-    );
+  const updateQuantity = (itemId: string, quantity: number) => {
+    if (!Number.isSafeInteger(quantity) || quantity < 1) return;
+    setCartItems((items) => items.map((item) =>
+      item.id === itemId ? { ...item, quantity } : item));
   };
 
   const toggleSelectedItem = (itemId: string) => {
@@ -89,9 +92,14 @@ export function useCartPage() {
       return;
     }
 
-    await deleteCartItems(selectedVisibleIds);
-    setCartItems((items) => items.filter((item) => !selectedVisibleIds.includes(item.id)));
-    setSelectedItemIds((ids) => ids.filter((id) => !selectedVisibleIds.includes(id)));
+    try {
+      await deleteCartItems(selectedVisibleIds);
+      setErrorMessage(null);
+      setCartItems((items) => items.filter((item) => !selectedVisibleIds.includes(item.id)));
+      setSelectedItemIds((ids) => ids.filter((id) => !selectedVisibleIds.includes(id)));
+    } catch {
+      setErrorMessage("선택한 장바구니 항목을 삭제하지 못했습니다.");
+    }
   };
 
   const deleteVisibleItems = async () => {
@@ -99,17 +107,25 @@ export function useCartPage() {
       return;
     }
 
-    await deleteCartItems(visibleItemIds);
-    setCartItems((items) => items.filter((item) => !visibleItemIds.includes(item.id)));
-    setSelectedItemIds((ids) => ids.filter((id) => !visibleItemIds.includes(id)));
+    try {
+      await deleteCartItems(visibleItemIds);
+      setErrorMessage(null);
+      setCartItems((items) => items.filter((item) => !visibleItemIds.includes(item.id)));
+      setSelectedItemIds((ids) => ids.filter((id) => !visibleItemIds.includes(id)));
+    } catch {
+      setErrorMessage("장바구니 항목을 삭제하지 못했습니다.");
+    }
   };
 
   return {
     currentPage,
+    errorMessage,
+    isLoading,
     clearVisibleSelectedItems,
     deleteVisibleItems,
     deleteVisibleSelectedItems,
     selectedItemIds,
+    selectedItems,
     selectedPrice,
     selectedQuantity,
     selectVisibleItems,

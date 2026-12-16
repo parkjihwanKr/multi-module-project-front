@@ -1,7 +1,8 @@
 import { API_GATEWAY } from "../../auth/api/authConfig";
 import { REQUEST_CREDENTIALS } from "../../auth/constants/authConstants";
-import type { StandardResponse } from "../../auth/types";
+import { readStandardResponse } from "../../auth/api/standardResponse";
 import type { CartApiItem, CartItem } from "../types";
+import { toPublicProductImageUrl } from "../../products/utils/productImage";
 
 type RequestJsonOptions = {
   body?: unknown;
@@ -31,27 +32,20 @@ export async function requestCartJson<T>(
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
 
-  if (!response.ok) {
-    throw new Error(`Cart API request failed: ${response.status} ${response.statusText}`);
-  }
-
-  const payload = (await response.json()) as StandardResponse<T>;
-
-  if (!payload.ok) {
-    throw new Error("Cart API request failed: invalid response");
-  }
-
-  return payload.data;
+  if (response.status === 204) return undefined as T;
+  return readStandardResponse<T>(response, "Cart API request", { showSuccess: method !== "GET" });
 }
 
 export function toCartItem(item: CartApiItem): CartItem {
+  const title = typeof item.title === "string" ? item.title.trim() : "";
   return {
     id: item.id,
     productId: item.itemId,
-    name: item.title,
+    name: title || "상품명 없음",
     option: item.itemType,
-    quantity: item.quantity,
+    quantity: 1,
     price: Number(item.unitPrice),
+    imageUrl: toPublicProductImageUrl(item.thumbnailImageKey),
     updatedAt: item.updatedAt,
   };
 }

@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import type { OwnedReactionResource } from "../../../components/CommentReactionThread";
 import { guestSession } from "../../auth/api/authSession";
-import { addCartItem } from "../../cart/api/addCartItem";
+import { useAuth } from "../../auth/hooks/useAuth";
+import { addCartItem, toCartItemType } from "../../cart/api/addCartItem";
 import { deleteCartItems } from "../../cart/api/deleteCartItems";
+import { getActiveCartSummaryPage } from "../../cart/api/getActiveCartSummaryPage";
 import { createComment, createReply, deleteComment, deleteReply, patchComment, patchReply } from "../../posts/api/comments";
 import { createReaction, deleteReaction } from "../../posts/api/reactionActions";
 import {
@@ -13,7 +15,7 @@ import {
   type ProductComment,
   type ProductReply,
 } from "../api/comments";
-import { getProductDetail, prepareMockTossPayment, type ProductDetail } from "../api/productDetails";
+import { getEmojiLikeProductDetail, getProductDetail, prepareMockTossPayment, type ProductDetail } from "../api/productDetails";
 import {
   getProductCommentTopReactions,
   getProductReviewTopReactions,
@@ -21,8 +23,10 @@ import {
 } from "../api/reactions";
 import type { ReviewPanel } from "../components/ProductReviews";
 
-export function useProductDetailPage() {
-  const { productId } = useParams();
+export function useProductDetailPage(resourceType: "product" | "emoji" | "meme-emoji" = "product") {
+  const { productId, emojiId, memeEmojiId } = useParams();
+  const resourceId = resourceType === "emoji" ? emojiId : resourceType === "meme-emoji" ? memeEmojiId : productId;
+  const { authStatus, authorize } = useAuth();
   const [product, setProduct] = useState<ProductDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
@@ -35,19 +39,31 @@ export function useProductDetailPage() {
   const [myReactionIdsByTarget, setMyReactionIdsByTarget] = useState<Record<string, string | undefined>>({});
   const [openReplyCommentId, setOpenReplyCommentId] = useState<string | null>(null);
   const [openInlineReactionId, setOpenInlineReactionId] = useState<string | null>(null);
-  const [cartItemId, setCartItemId] = useState<string | null>(null);
+  const [cartItemIds, setCartItemIds] = useState<string[]>([]);
+  const [hasCheckedCart, setHasCheckedCart] = useState(false);
   const [isCartToggling, setIsCartToggling] = useState(false);
 
   useEffect(() => {
+    if (authStatus === "checking") {
+      return;
+    }
+
     setIsLoading(true);
-    void getProductDetail(productId).then((nextProduct) => {
-      setProduct(nextProduct);
-      setIsLoading(false);
-      setQuantity(1);
-      setCartItemId(null);
-      setMyReactionIdsByTarget({});
-    });
-  }, [productId]);
+    const detailRequest = resourceType === "product"
+      ? getProductDetail(resourceId)
+      : getEmojiLikeProductDetail(resourceType, resourceId);
+
+    void detailRequest
+      .then((nextProduct) => {
+        setProduct(nextProduct);
+        setQuantity(1);
+        setCartItemIds([]);
+        setHasCheckedCart(false);
+        setMyReactionIdsByTarget({});
+      })
+      .catch(() => setProduct(null))
+      .finally(() => setIsLoading(false));
+  }, [authStatus, authorize, resourceId, resourceType]);
 
   const totalPrice = useMemo(() => (product ? product.price * quantity : 0), [product, quantity]);
 
@@ -79,18 +95,26 @@ export function useProductDetailPage() {
   };
 
   const handleToggleCart = async () => {
-    if (!product) return;
+    if (!product || authStatus === "checking" || isCartToggling) return;
 
     setIsCartToggling(true);
     try {
-      if (cartItemId) {
-        await deleteCartItems([cartItemId]);
-        setCartItemId(null);
+      const existingIds = authStatus === "authenticated"
+        ? (await getActiveCartSummaryPage())
+            .filter((item) => item.productId === product.id && item.option === toCartItemType(product.kind))
+            .map((item) => item.id)
+        : [];
+      setHasCheckedCart(true);
+      if (existingIds.length) {
+        await deleteCartItems(existingIds);
+        setCartItemIds([]);
         return;
       }
 
-      const item = await addCartItem(product, quantity);
-      setCartItemId(item.id);
+      const item = await addCartItem(product);
+      setCartItemIds([item.id]);
+    } catch {
+      // API 오류는 공통 오류 모달에서 표시합니다.
     } finally {
       setIsCartToggling(false);
     }
@@ -293,8 +317,9 @@ export function useProductDetailPage() {
   };
 
   return {
-    isCartAdded: Boolean(cartItemId),
-    isCartToggling,
+    isCartAdded: cartItemIds.length > 0,
+    isCartStatusKnown: hasCheckedCart || authStatus === "guest",
+    isCartToggling: isCartToggling || authStatus === "checking",
     commentsByReview,
     isLoading,
     isPaymentOpen,

@@ -11,6 +11,7 @@ export type MemeEmojiReviewItem = {
   id: string;
   baseEmoji: string;
   createdAt: string;
+  updatedAt?: string | null;
   creatorName: string;
   creatorPhone: string;
   description: string;
@@ -24,8 +25,10 @@ export type MemeEmojiReviewItem = {
   price: number;
   requesterName: string;
   requesterPhone: string;
+  saleEndAt?: string;
+  saleStartAt?: string;
   title: string;
-  status: MemeEmojiStatus;
+  status: string;
 };
 
 export const memeEmojiStatusSteps: MemeEmojiStatus[] = [
@@ -173,6 +176,24 @@ export const memeEmojiReviewItems: MemeEmojiReviewItem[] = [
   },
 ];
 
-export function getMemeEmojiReviewItem(id?: string) {
-  return memeEmojiReviewItems.find((item) => item.id === id) ?? memeEmojiReviewItems[0];
+export function getMemeEmojiReviewItem(id?: string): MemeEmojiReviewItem {
+  const found = memeEmojiReviewItems.find((item) => item.id === id);
+  if (found) return found;
+
+  return {
+    id: id ?? "",
+    baseEmoji: "정보 조회 필요",
+    createdAt: "-",
+    creatorName: "-",
+    creatorPhone: "-",
+    description: "선택한 밈모지의 상세 정보를 불러오는 중입니다.",
+    details: "상세 정보는 밈모지 조회 API 응답으로 표시됩니다.",
+    draftImageKey: "-",
+    finalImages: [],
+    price: 0,
+    requesterName: "-",
+    requesterPhone: "-",
+    status: "초안 검토",
+    title: "밈모지 검토",
+  };
 }

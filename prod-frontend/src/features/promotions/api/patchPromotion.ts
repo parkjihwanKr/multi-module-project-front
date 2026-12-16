@@ -1,5 +1,5 @@
 import type { GetPromotionResponse } from "../types";
-import { patchMockPromotion } from "./getMyPromotions";
+import { toPromotionResponse } from "./getMyPromotions";
 import { requestPromotionJson } from "./promotionApiClient";
 
 export type PatchPromotionRequest = {
@@ -8,38 +8,24 @@ export type PatchPromotionRequest = {
   endAt?: string;
   promotionFee?: string;
   startAt?: string;
-  status?: string;
+  status:
+    | "DRAFT_SUBMITTED"
+    | "DRAFT_REJECTED"
+    | "FINALS_REQUESTER_REJECTED"
+    | "FINALS_ADMIN_REJECTED";
   title?: string;
 };
 
-type PatchPromotionApiResponse = GetPromotionResponse | { data?: GetPromotionResponse };
+type PatchPromotionApiResponse = Omit<GetPromotionResponse, "productId"> & { targetId: string };
 
 export async function patchPromotion(
   promotionId: string,
   request: PatchPromotionRequest,
 ): Promise<GetPromotionResponse> {
-  try {
-    const response = await requestPromotionJson<PatchPromotionApiResponse>(`/v1/promotions/${promotionId}`, {
-      body: request,
-      method: "PATCH",
-    });
+  const response = await requestPromotionJson<PatchPromotionApiResponse>(`/v1/promotions/${promotionId}`, {
+    body: request,
+    method: "PATCH",
+  });
 
-    return unwrapPromotionResponse(response);
-  } catch {
-    const updatedPromotion = patchMockPromotion(promotionId, request);
-
-    if (!updatedPromotion) {
-      throw new Error("Promotion not found");
-    }
-
-    return updatedPromotion;
-  }
-}
-
-function unwrapPromotionResponse(response: PatchPromotionApiResponse): GetPromotionResponse {
-  if ("data" in response && response.data) {
-    return response.data;
-  }
-
-  return response as GetPromotionResponse;
+  return toPromotionResponse(response);
 }

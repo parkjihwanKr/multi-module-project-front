@@ -1,5 +1,5 @@
 export type NotificationItem = {
-  id: number;
+  id: string;
   title: string;
   message: string;
   read: boolean;

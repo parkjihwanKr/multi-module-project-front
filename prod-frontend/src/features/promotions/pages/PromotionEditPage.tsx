@@ -1,17 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import promotionTagIcon from "../../../asset/icon/promotion/promotion-tag.svg";
 import FormSection from "../../../components/FormSection";
 import SiteLayout from "../../../components/SiteLayout";
+import PromotionScheduleModal from "../components/PromotionScheduleModal";
+import PromotionTypeSelector from "../components/PromotionTypeSelector";
 import { getMyPromotions } from "../api/getMyPromotions";
 import { patchPromotion } from "../api/patchPromotion";
-import type { GetPromotionResponse } from "../types";
-
-const typeLabels: Record<string, string> = {
-  CATEGORY_FEATURED: "카테고리 추천",
-  MAIN_BANNER: "메인 배너",
-  SEARCH_BOOST: "검색 부스트",
-};
+import { getPromotionTypeOption } from "../constants/promotionCreate";
+import type { GetPromotionResponse, PromotionType } from "../types";
+import { toKoreaDateInputValue, toKoreaIsoInstant, toKoreaUtcInstant } from "../utils/koreaTime";
 
 export default function PromotionEditPage() {
   const navigate = useNavigate();
@@ -19,6 +16,7 @@ export default function PromotionEditPage() {
   const [promotion, setPromotion] = useState<GetPromotionResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
   const [submitMessage, setSubmitMessage] = useState("");
   const [form, setForm] = useState({
     description: "",
@@ -47,6 +45,8 @@ export default function PromotionEditPage() {
   }, [promotionId]);
 
   const promotionDays = useMemo(() => countPromotionDays(form.startDate, form.endDate), [form.endDate, form.startDate]);
+  const promotionType = (promotion?.type ?? "MAIN_BANNER") as PromotionType;
+  const selectedPromotionType = getPromotionTypeOption(promotionType);
 
   const updateForm = (field: keyof typeof form, value: string) => {
     setForm((current) => ({ ...current, [field]: value }));
@@ -65,9 +65,12 @@ export default function PromotionEditPage() {
     try {
       await patchPromotion(promotionId, {
         description: form.description.trim(),
-        endAt: toEndAtIsoInstant(form.endDate),
-        promotionFee: form.promotionFee,
-        startAt: toStartAtIsoInstant(form.startDate),
+        ...(form.startDate !== toDateInputValue(promotion.startAt) || form.endDate !== toDateInputValue(promotion.endAt) ? {
+          endAt: promotionType === "TIME_SALE" ? toKoreaUtcInstant(form.startDate, "17:15:00") : toEndAtIsoInstant(form.endDate),
+          startAt: promotionType === "TIME_SALE" ? toKoreaUtcInstant(form.startDate, "16:30:00") : toStartAtIsoInstant(form.startDate),
+        } : {}),
+        promotionFee: promotionType === "TIME_SALE" ? "1000" : form.promotionFee,
+        status: editablePromotionStatus(promotion.status),
         title: form.title.trim(),
       });
       navigate("/promotions/my");
@@ -144,53 +147,46 @@ export default function PromotionEditPage() {
               </label>
             </FormSection>
 
-            <FormSection number={2} title="대상 상품">
-              <div className="promotion-create-product-preview">
-                <img src={promotionTagIcon} alt="" aria-hidden="true" />
+            <FormSection number={2} title="대상 상품 선택">
+              <div className="promotion-create-product-toolbar">
+                <span>상품 명 <b>*</b></span>
+                <strong>1개 선택</strong>
+              </div>
+              <div className="promotion-create-product-options" aria-label="수정할 프로모션 대상 상품">
+                <button type="button" className="is-selected" disabled>
+                  <span className="promotion-create-product-check" aria-hidden="true">✓</span>
+                  <span><strong>{promotion.productId}</strong><small>{promotion.productId}</small></span>
+                </button>
+              </div>
+              <p className="promotion-create-help">대상 상품은 수정할 수 없습니다.</p>
+            </FormSection>
+
+            <FormSection number={3} title="노출 유형 및 혜택 설정">
+              <PromotionTypeSelector selectedType={promotionType} onSelect={() => {}} disabled />
+              <div className="promotion-create-benefit-grid">
                 <div>
-                  <strong>{promotion.productId}</strong>
-                  <span>{formatPromotionType(promotion.type)}</span>
+                  <span>예상 할인율</span>
+                  <strong>15%</strong>
+                  <small>프로모션 미리보기용 혜택</small>
                 </div>
-                <span className="promotion-create-selected-count">고정</span>
-              </div>
-            </FormSection>
-
-            <FormSection number={3} title="프로모션 기간">
-              <div className="promotion-create-period">
-                <label>
-                  <span>
-                    시작일 <b>*</b>
-                  </span>
-                  <input
-                    required
-                    type="date"
-                    value={form.startDate}
-                    onChange={(event) => updateForm("startDate", event.target.value)}
-                  />
-                </label>
-                <span>~</span>
-                <label>
-                  <span>
-                    종료일 <b>*</b>
-                  </span>
-                  <input
-                    required
-                    type="date"
-                    value={form.endDate}
-                    onChange={(event) => updateForm("endDate", event.target.value)}
-                  />
-                </label>
-              </div>
-            </FormSection>
-
-            <FormSection number={4} title="예산 설정">
-              <div className="promotion-budget-settings">
                 <div>
-                  <span>총 예상 비용</span>
-                  <strong>{Number(form.promotionFee || 0).toLocaleString("ko-KR")}원</strong>
+                  <span>최대 할인 금액</span>
+                  <strong>10,000원</strong>
+                  <small>상품 1개당 최대 혜택</small>
                 </div>
               </div>
             </FormSection>
+
+            <FormSection number={4} title="프로모션 기간">
+              {promotionType === "TIME_SALE" ? (<input type="date" min={toKoreaDateInputValue(new Date())} value={form.startDate} onChange={(event) => setForm((current) => ({ ...current, startDate: event.target.value, endDate: event.target.value, promotionFee: "1000" }))} />) : (<div className="promotion-create-period">
+                <div className="promotion-create-period-selected">
+                  {formatPromotionPeriod(form.startDate, form.endDate, promotionDays)}
+                </div>
+                <button type="button" onClick={() => setIsScheduleModalOpen(true)}>스케줄 확인</button>
+              </div>)}
+              <p className="promotion-create-help">월요일부터 일요일까지 1주 단위로 수정할 수 있습니다.</p>
+            </FormSection>
+
           </div>
 
           <aside className="promotion-create-sidebar">
@@ -209,7 +205,7 @@ export default function PromotionEditPage() {
                 </div>
                 <div>
                   <dt>노출 유형</dt>
-                  <dd>{formatPromotionType(promotion.type)}</dd>
+                  <dd>{selectedPromotionType.label}</dd>
                 </div>
                 <div>
                   <dt>적용 상품</dt>
@@ -226,7 +222,7 @@ export default function PromotionEditPage() {
               </dl>
             </section>
             <button type="submit" className="promotion-create-submit" disabled={isSubmitting}>
-              {isSubmitting ? "수정 중" : "수정 완료"}
+              {isSubmitting ? "프로모션 수정 중" : "프로모션 수정"}
             </button>
             {submitMessage && (
               <p className="promotion-form-message" role="status">
@@ -235,13 +231,35 @@ export default function PromotionEditPage() {
             )}
           </aside>
         </form>
+        {isScheduleModalOpen && (
+          <PromotionScheduleModal
+            startDate={form.startDate}
+            endDate={form.endDate}
+            type={promotionType}
+            earliestStartDate={toKoreaDateInputValue(new Date())}
+            onClose={() => setIsScheduleModalOpen(false)}
+            onSelectPeriod={(startDate, endDate) => {
+              setForm((current) => ({ ...current, startDate, endDate }));
+              setIsScheduleModalOpen(false);
+            }}
+          />
+        )}
       </section>
     </SiteLayout>
   );
 }
 
-function formatPromotionType(type: string): string {
-  return typeLabels[type] ?? type;
+function editablePromotionStatus(status: string):
+  | "DRAFT_SUBMITTED"
+  | "DRAFT_REJECTED"
+  | "FINALS_REQUESTER_REJECTED"
+  | "FINALS_ADMIN_REJECTED" {
+  if (status === "DRAFT_REJECTED"
+      || status === "FINALS_REQUESTER_REJECTED"
+      || status === "FINALS_ADMIN_REJECTED") {
+    return status;
+  }
+  return "DRAFT_SUBMITTED";
 }
 
 function formatPromotionPeriod(startDate: string, endDate: string, days: number): string {
@@ -253,15 +271,15 @@ function formatPromotionPeriod(startDate: string, endDate: string, days: number)
 }
 
 function toDateInputValue(value: string): string {
-  return value ? value.slice(0, 10) : "";
+  return value ? toKoreaDateInputValue(value) : "";
 }
 
 function toStartAtIsoInstant(value: string): string {
-  return new Date(`${value}T00:00:00+09:00`).toISOString();
+  return toKoreaIsoInstant(value, "00:00:00");
 }
 
 function toEndAtIsoInstant(value: string): string {
-  return new Date(`${value}T23:59:59+09:00`).toISOString();
+  return toKoreaIsoInstant(value, "23:59:00");
 }
 
 function countPromotionDays(startDate: string, endDate: string): number {

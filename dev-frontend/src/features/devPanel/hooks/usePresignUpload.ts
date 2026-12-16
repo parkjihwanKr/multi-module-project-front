@@ -25,12 +25,19 @@ export function usePresignUpload() {
       ): Promise<FileMetaInput[]> => {
         if (files.length === 0) return [];
 
+        const productName = opts?.productName?.trim();
+        const requiresProductName = type === "product-image" || type === "product-cert";
+
+        if (requiresProductName && !productName) {
+          throw new Error("productName is required for product-image and product-cert uploads.");
+        }
+
         const metas = files.map((f) => ({
           filename: f.name,
           size: f.size,
           mimeType: f.type || "application/octet-stream",
           type, // role-doc | product-image | product-cert
-          productName: opts?.productName,
+          ...(productName ? {productName} : {}),
         }));
 
         const pre = await apiPostPresignBatch(metas);

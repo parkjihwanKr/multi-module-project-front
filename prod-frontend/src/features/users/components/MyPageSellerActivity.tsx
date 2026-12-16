@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { myPageSellerAssets } from "../constants/myPage";
 
-export default function MyPageSellerActivity() {
+export default function MyPageSellerActivity({ productCount }: { productCount?: number }) {
   return (
     <section className="my-page-panel my-page-seller-card">
       <div className="my-page-section-title">
@@ -12,7 +12,7 @@ export default function MyPageSellerActivity() {
         <div>
           <span>등록 상품 수</span>
           <strong>
-            12<small>개</small>
+            {productCount ?? 12}<small>개</small>
           </strong>
         </div>
         <img src={myPageSellerAssets.storeIcon} alt="" />

@@ -1,17 +1,18 @@
+import type { ReactNode } from "react";
 import BrandLogo from "../../../components/BrandLogo";
+import ContentTextFeedback from "../../../components/ContentTextFeedback";
 import guidelineIcon from "../../../asset/icon/common/guideline.svg";
 import type { MemeEmojiGuideType } from "../types";
 
 type MemeEmojiRequestSectionProps = {
-  draftPrompt: string;
   message: string;
-  requestButtonLabel: string;
-  requestStatus: string;
-  onDraftPromptChange: (value: string) => void;
-  onGenerateDraft: () => void;
+  selectedEmojiLabel: string;
+  selectedMemeLabel: string;
   onMessageChange: (value: string) => void;
   onOpenGuide: (guide: MemeEmojiGuideType) => void;
   onSubmit: () => void;
+  submitting: boolean;
+  policyNotice: ReactNode;
 };
 
 function FieldTitle({
@@ -39,32 +40,21 @@ function FieldTitle({
 }
 
 export default function MemeEmojiRequestSection({
-  draftPrompt,
   message,
-  requestButtonLabel,
-  requestStatus,
-  onDraftPromptChange,
-  onGenerateDraft,
+  selectedEmojiLabel,
+  selectedMemeLabel,
   onMessageChange,
   onOpenGuide,
   onSubmit,
+  submitting,
+  policyNotice,
 }: MemeEmojiRequestSectionProps) {
   return (
     <section className="meme-emoji-center" aria-label="밈모지 요청">
       <BrandLogo />
-
-      <div className="meme-emoji-input-section">
-        <FieldTitle guide="draft" title="요청 사항 초안 생성" onOpenGuide={onOpenGuide} />
-        <textarea
-          value={draftPrompt}
-          onChange={(event) => onDraftPromptChange(event.target.value)}
-          aria-label="AI에게 전달할 밈모지 초안 설명"
-          placeholder="예: 퇴근 5분 전 장바구니를 보며 웃는 느낌"
-          rows={6}
-        />
-        <button className="meme-emoji-action-button" type="button" onClick={onGenerateDraft}>
-          초안 만들기
-        </button>
+      <div className="meme-emoji-selected-summary" role="status">
+        <span>선택한 밈 <b>{selectedMemeLabel || "선택해 주세요"}</b></span>
+        <span>선택한 이모지 <b>{selectedEmojiLabel || "선택해 주세요"}</b></span>
       </div>
 
       <div className="meme-emoji-input-section">
@@ -73,19 +63,20 @@ export default function MemeEmojiRequestSection({
           value={message}
           onChange={(event) => onMessageChange(event.target.value)}
           aria-label="밈모지 요청 사항"
+          placeholder="해당 이모지 표정 안에 원하는 밈 문구와 요청 사항을 입력합니다."
           rows={6}
         />
+        <ContentTextFeedback value={message} fieldName="밈모지 요청 사항" description />
+        {policyNotice}
+        <button
+          className="meme-emoji-action-button meme-emoji-request-button"
+          type="button"
+          disabled={submitting}
+          onClick={onSubmit}
+        >
+          {submitting ? "요청 중..." : "밈모지 요청"}
+        </button>
       </div>
-
-      <button className="meme-emoji-action-button meme-emoji-request-button" type="button" onClick={onSubmit}>
-        {requestButtonLabel}
-      </button>
-
-      {requestStatus ? (
-        <p className="meme-emoji-request-status" role="status">
-          {requestStatus}
-        </p>
-      ) : null}
     </section>
   );
 }

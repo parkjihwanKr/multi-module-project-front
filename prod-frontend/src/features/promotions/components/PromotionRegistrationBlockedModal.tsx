@@ -15,7 +15,7 @@ export default function PromotionRegistrationBlockedModal({ onClose }: Promotion
         </button>
       </header>
       <div className="promotion-register-confirm-modal">
-        <p>금요일 오후 06시 01분부터 월요일 오전 08시 59까지 이용할 수 없습니다.</p>
+        <p>일요일 22:00부터 23:59까지는 프로모션을 신청할 수 없습니다.</p>
         <div className="promotion-register-confirm-actions is-single">
           <button type="button" onClick={onClose}>
             확인
