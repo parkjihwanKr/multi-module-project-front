@@ -1,0 +1,357 @@
+# MemeowHub Frontend
+
+1. **한 줄 설명**
+
+    실물 상품과 이모지를 구매하고, 원하는 밈모지를 제작 의뢰하거나 커뮤니티에서 밈과 콘텐츠를 공유할 수 있는 이커머스 플랫폼의 프론트엔드입니다.
+
+2. **상세 내용**
+    - 모든 사용자 공통 사항
+        1. 메인 페이지에서 상품, 이모지, 밈모지 및 진행 중인 프로모션을 확인할 수 있습니다.
+        2. 상품명, 유형, 카테고리, 태그 등에 따른 상품 검색 및 추천 결과를 확인할 수 있습니다.
+        3. 상품 상세에서 이미지, 가격, 판매 조건, 선택 가능한 옵션을 확인할 수 있습니다.
+        4. 카카오 소셜 로그인을 통해 서비스에 로그인할 수 있습니다.
+        5. AI 고객센터를 통해 이용 방법을 질문하거나 상품 추천을 받을 수 있습니다.
+
+    - 구매자 및 일반 회원
+        1. 상품을 장바구니에 담고 옵션과 수량을 선택해 주문 및 모의 결제를 진행할 수 있습니다.
+        2. 주문 내역과 진행 상태를 조회하고, 주문 상태에 따른 취소·환불 기능을 이용할 수 있습니다.
+        3. 타임세일 상품의 주문을 접수하고 주문 준비가 완료된 뒤 결제를 진행할 수 있습니다.
+        4. 구매한 디지털 아이템의 이용 권한을 확인할 수 있습니다.
+        5. 밈모지 제작을 의뢰하고 초안 검토, 수정 요청, 최종 결과 승인 및 진행 상태 확인을 할 수 있습니다.
+        6. 게시글, 댓글 및 반응을 통해 콘텐츠를 공유하고 개인 알림을 확인할 수 있습니다.
+        7. 마이페이지에서 프로필을 수정하고 판매자 권한을 신청할 수 있습니다.
+
+    - 판매자
+        1. 상품 또는 이모지의 초안을 등록하고 이미지 및 관련 증빙 파일을 제출할 수 있습니다.
+        2. 등록한 상품을 조회·수정하고 심사 결과를 확인할 수 있습니다.
+        3. 판매 상품의 주문 내역과 진행 상태를 조회할 수 있습니다.
+        4. 프로모션 신청, 타임세일 등록 및 심사에 필요한 자료를 제출할 수 있습니다.
+        5. 정산 정책을 확인하고 자신의 판매 정산 내역을 조회할 수 있습니다.
+
+    - 일러스트레이터 및 관리자
+        1. 역할에 따라 밈 원본 등록 및 관리, 밈모지 초안 검토와 최종 이미지 제출·심사를 할 수 있습니다.
+        2. 상품과 이모지의 판매 심사 및 심사 결과를 관리할 수 있습니다.
+        3. 프로모션 신청과 최종 제출 이미지를 검토할 수 있습니다.
+        4. 관리자는 공지 알림을 발송하고 판매자 정산 내역을 조회할 수 있습니다.
+        5. 역할별 화면 및 메뉴 접근 제어를 통해 담당 업무에 필요한 기능을 이용할 수 있습니다.
+
+3. **기대 효과**
+    1. 실물 상품 및 디지털 아이템의 탐색, 주문, 결제 과정을 하나의 서비스에서 이용할 수 있습니다.
+    2. 고객이 주문 준비·결제·배송 등 진행 상태를 확인할 수 있어 요청의 처리 결과를 파악하기 쉽습니다.
+    3. 상품 등록, 제작 의뢰 및 심사를 역할과 업무 상태에 따라 진행할 수 있습니다.
+    4. 상품명 검색과 자연어 추천을 통해 서로 다른 탐색 목적에 맞는 상품을 확인할 수 있습니다.
+    5. 공통 인증, 응답 처리와 파일 업로드 구조를 재사용하여 신규 화면 개발과 유지보수 범위를 줄일 수 있습니다.
+    6. AWS 기반 정적 웹 배포와 서버리스 API 연동을 통해 웹 화면 및 백엔드 기능을 독립적으로 배포할 수 있습니다.
+
+4. **서비스 아키텍처**
+
+    <!-- 이미지 첨부: 서비스 아키텍처 -->
+
+    - 프론트엔드: React 19, TypeScript 5.8, Vite 7, React Router 7, React Context, Fetch API
+    - 인증: Amazon Cognito, Kakao OIDC, API Gateway Lambda Authorizer, 서버 세션 쿠키
+    - 백엔드: Java 17 및 Gradle 멀티모듈, API Gateway, AWS Lambda, DynamoDB, SQS FIFO, EventBridge Scheduler
+    - 파일 및 웹 배포: Amazon S3, CloudFront(OAC), Route 53, ACM, GitHub Actions(OIDC)
+    - 외부 서비스: Toss Payments, SweetTracker, Amazon Bedrock Knowledge Bases, Amazon S3 Vectors
+    - 관련 프로젝트: [백엔드 GitHub 저장소](https://github.com/parkjihwanKr/multi-module-project) · [프로젝트 포트폴리오](https://app.notion.com/p/MemeowHub-423793fd0cc8801ba826c53454c3a374?source=copy_link)
+
+5. **UI/UX**
+    - 로그인 / 마이페이지
+        - 소셜 로그인
+            <!-- 이미지 첨부: 로그인 페이지 -->
+            
+        - 마이페이지 및 프로필 수정
+
+            <!-- 이미지 첨부: 마이페이지 -->
+
+            <!-- 이미지 첨부: 프로필 수정 -->
+
+    - 메인 페이지
+
+        <!-- 이미지 첨부: 메인 페이지 -->
+
+    - 상품 및 이모지
+        - 상품 목록 / 카테고리 / 검색
+
+            <!-- 이미지 첨부: 상품 목록 -->
+
+            <!-- 이미지 첨부: 상품 검색 -->
+
+        - 상품 및 디지털 아이템 상세
+
+            <!-- 이미지 첨부: 상품 상세 -->
+
+            <!-- 이미지 첨부: 이모지 상세 -->
+
+        - 상품 초안 등록 및 심사
+
+            <!-- 이미지 첨부: 상품 등록 -->
+
+            <!-- 이미지 첨부: 상품 심사 -->
+
+    - 장바구니 / 주문 / 결제
+        - 장바구니 및 주문 준비
+
+            <!-- 이미지 첨부: 장바구니 -->
+
+            <!-- 이미지 첨부: 주문서 -->
+
+        - 타임세일 주문 및 결제
+
+            <!-- 이미지 첨부: 타임세일 주문 접수 -->
+
+            <!-- 이미지 첨부: 결제 화면 -->
+
+        - 주문 내역 및 취소·환불
+
+            <!-- 이미지 첨부: 주문 내역 -->
+
+            <!-- 이미지 첨부: 취소 및 환불 -->
+
+    - 밈모지 제작
+        - 제작 의뢰 및 요청 현황
+
+            <!-- 이미지 첨부: 제작 의뢰 -->
+
+            <!-- 이미지 첨부: 제작 진행 현황 -->
+
+        - 초안 및 최종 심사
+
+            <!-- 이미지 첨부: 초안 심사 -->
+
+            <!-- 이미지 첨부: 최종 결과 확인 -->
+
+    - 프로모션
+
+        <!-- 이미지 첨부: 프로모션 목록 -->
+
+        <!-- 이미지 첨부: 프로모션 신청 -->
+
+        <!-- 이미지 첨부: 프로모션 심사 -->
+
+    - 커뮤니티
+
+        <!-- 이미지 첨부: 게시글 목록 -->
+
+        <!-- 이미지 첨부: 게시글 상세 및 댓글 -->
+
+    - 알림 / AI 고객센터
+
+        <!-- 이미지 첨부: 개인 알림 -->
+
+        <!-- 이미지 첨부: AI 고객센터 답변 -->
+
+        <!-- 이미지 첨부: 상품 추천 -->
+
+    - 관리자 / 정산
+
+        <!-- 이미지 첨부: 관리자 페이지 -->
+
+        <!-- 이미지 첨부: 공지 알림 발송 -->
+
+        <!-- 이미지 첨부: 판매자 정산 -->
+
+        <!-- 이미지 첨부: 관리자 정산 -->
+
+6. **Technical Decision**
+
+   <details>
+       <summary>React + TypeScript 기반 도메인별 프론트엔드 구성</summary>
+
+   - 문제 상황
+       - 상품, 주문, 결제, 밈모지 제작, 프로모션을 하나의 화면 구조에서 관리하면 화면과 API 변경의 영향 범위가 커집니다.
+       - 백엔드가 Gradle 멀티모듈로 도메인 책임을 분리하고 있어 프론트엔드에서도 백엔드 API 계약과 화면의 책임을 대응시킬 필요가 있었습니다.
+   - 도입 이유
+       - React의 컴포넌트와 Hook을 이용해 화면 로직을 재사용하고, TypeScript로 요청 및 응답 형태를 개발 단계에서 확인하고자 했습니다.
+       - 사용자 화면과 API 확인용 개발 화면의 목적이 달라 각각 독립적으로 관리하고자 했습니다.
+   - 구현 방식
+       - `prod-frontend`는 실제 서비스 화면, `dev-frontend`는 개발 중 API 확인에 사용하는 별도 앱으로 구성했습니다.
+       - `features/{domain}` 하위에 `api`, `components`, `constants`, `hooks`, `pages`, `types`를 필요에 따라 구성했습니다.
+       - React Router를 사용하여 도메인별 화면을 연결하고, 공통 페이지 레이아웃·페이징·상태 표시·응답 모달을 재사용했습니다.
+       - Vite의 빌드와 TypeScript 타입 검사를 개발 및 배포 과정에 적용했습니다.
+   - 기대 효과
+       - 도메인별 변경 범위를 파악하기 쉬우며 공통 UI 및 API 처리의 중복을 줄일 수 있습니다.
+       - 사용자 화면을 통해 백엔드의 실제 업무 흐름과 응답을 함께 검증할 수 있습니다.
+   - 관련 코드
+       - [프론트엔드 라우팅](prod-frontend/src/App.tsx) · [서비스 앱](prod-frontend/package.json) · [개발용 앱](dev-frontend/package.json)
+   </details>
+
+   <details>
+       <summary>Cognito 소셜 로그인과 서버 세션 기반 인증 상태 관리</summary>
+
+   - 문제 상황
+       - 소셜 로그인 이후 페이지 새로고침, 인증 만료 및 여러 화면의 동시 요청에서 로그인 상태를 일관되게 유지해야 했습니다.
+       - 사용자 상태를 확인할 때마다 Cognito 갱신을 호출하면 불필요한 요청이 발생할 수 있었습니다.
+   - 도입 이유
+       - 인증 세션의 유효성은 서버에서 확인하고, 프론트엔드는 이에 따라 로그인 상태와 역할별 화면을 제어하도록 설계했습니다.
+   - 구현 방식
+       - 카카오 소셜 로그인은 Cognito 연동 경로로 이동하며, 인증 API 요청에는 `credentials: include`를 사용합니다.
+       - `AuthProvider`의 초기 인증 확인은 세션 쿠키로 보호된 `/me` 조회를 기준으로 하고, React Context를 통해 로그인 상태와 사용자 정보를 공유합니다.
+       - 보호 요청에서 401이 반환되면 세션 갱신 후 요청을 한 번 다시 수행합니다. 동시에 실행되는 세션 갱신 요청은 하나의 진행 중인 Promise를 공유합니다.
+       - `AuthenticatedRoute`, `AdminRoute` 등의 컴포넌트가 접근 화면을 제어하고, 실제 API 접근 권한은 백엔드에서 검증합니다.
+   - 기대 효과
+       - 새로고침 및 인증 만료 후에도 서버의 세션 상태에 맞춰 화면을 구성할 수 있습니다.
+       - 공통 인증 처리로 화면마다 반복되는 로그인 확인과 세션 갱신 코드를 줄일 수 있습니다.
+   - 관련 코드
+       - [AuthProvider](prod-frontend/src/features/auth/components/AuthProvider.tsx) · [세션 API](prod-frontend/src/features/auth/api/authSession.ts) · [백엔드 Session Authorizer](https://github.com/parkjihwanKr/multi-module-project/blob/master/user/adapters/lambda-auth-refresh/src/main/java/com/memecommerce/user/adapters/lambda/auth/session/SessionAuthorizerHandler.java)
+   </details>
+
+   <details>
+       <summary>StandardResponse 기반 공통 API 응답 및 오류 처리</summary>
+
+   - 문제 상황
+       - 여러 도메인의 API 응답과 오류를 화면별로 직접 처리하면 오류 메시지, 인증 만료 및 성공 여부에 대한 판단이 달라질 수 있었습니다.
+   - 도입 이유
+       - 백엔드 공통 응답 계약에 맞춰 성공 데이터의 추출과 예외 처리를 일관되게 수행하고자 했습니다.
+   - 구현 방식
+       - `readStandardResponse`에서 HTTP 상태, 응답의 성공 여부 및 데이터 유효성을 확인하고 중첩 응답에서 데이터를 추출합니다.
+       - 입력 오류, 권한 부족, 리소스 미존재, 요청 제한 및 서버 오류를 공통 모달에 연결합니다.
+       - 외부에 노출하기 적합한 메시지를 구분해 표시하고, 민감할 수 있는 상세 오류는 사용자에게 적합한 공통 메시지로 처리합니다.
+       - 검색 및 상태 폴링처럼 화면 자체에서 오류를 표현하는 요청은 공통 모달을 생략할 수 있도록 구성했습니다.
+   - 기대 효과
+       - 응답 형식의 해석과 사용자 안내를 공통화하여 신규 도메인의 화면 및 API 연동 시 중복을 줄일 수 있습니다.
+   - 관련 코드
+       - [응답 처리](prod-frontend/src/features/auth/api/standardResponse.ts) · [주문 API 클라이언트](prod-frontend/src/features/orders/api/orderApiClient.ts) · [백엔드 StandardResponse](https://github.com/parkjihwanKr/multi-module-project/blob/master/common/api/src/main/java/com/memecommerce/common/api/response/StandardResponse.java)
+   </details>
+
+   <details>
+       <summary>Presigned URL을 활용한 파일 직접 업로드와 비동기 초안 생성</summary>
+
+   - 문제 상황
+       - 상품 이미지, 증빙 파일, 이모지 압축 파일을 API 서버가 직접 수신하면 파일 전송에 따른 서버 처리 부담이 커집니다.
+       - S3 파일 업로드와 상품·이모지 데이터 저장이 서로 다른 시점에 이루어져 부분 실패를 고려해야 했습니다.
+   - 도입 이유
+       - 브라우저에서 S3로 파일을 직접 전송하고, 파일 등록과 도메인 생성의 후속 처리를 백엔드에 맡기고자 했습니다.
+   - 구현 방식
+       - `POST /v1/uploads/presign`에 파일 메타데이터와 `clientFileId`, 업무 유형(`workflowType`) 및 업무 데이터(`workflowPayload`)를 전달합니다.
+       - 업로드 전 파일별 허용 크기와 상품 입력 내용을 검사하며, 상품 이미지와 썸네일을 정해진 크기로 가공합니다.
+       - 발급된 Presigned URL 및 헤더를 사용해 S3에 `PUT` 요청을 보내고, 여러 파일의 전송 결과를 확인합니다.
+       - 백엔드는 File Outbox를 기록하고 예상 파일의 업로드를 확인한 후 상품·이모지 초안 생성을 비동기로 수행합니다. 재시도 및 보상 처리로 부분 실패를 다룹니다.
+   - 기대 효과
+       - 파일 전송을 일반 API 경로에서 분리하고 업로드 작업과 도메인 생성의 책임을 명확히 할 수 있습니다.
+       - 파일 전송 완료와 최종 업무 객체 생성 상태를 별도로 확인할 수 있습니다.
+   - 이미지 첨부
+
+       <!-- 이미지 첨부: Presigned 업로드 및 File Outbox 흐름 -->
+
+   - 관련 코드
+       - [Presigned URL 요청](prod-frontend/src/features/files/api/presignUploads.ts) · [상품 초안 업로드](prod-frontend/src/common/api/uploadProductDraftFiles.ts) · [백엔드 파일 처리 설계](https://github.com/parkjihwanKr/multi-module-project/blob/master/file/docs/workflow-style-refactor.md)
+   </details>
+
+   <details>
+       <summary>타임세일 주문 접수·저장 분리 및 상태 조회</summary>
+
+   - 문제 상황
+       - 타임세일에 주문 요청이 몰릴 때 동기 응답에서 실제 주문 저장까지 기다리게 하면 처리 지연이 화면에 영향을 줄 수 있었습니다.
+       - HTTP 202로 요청을 접수한 이후에도 실제 주문이 아직 준비되지 않은 상태가 존재합니다.
+   - 도입 이유
+       - 주문 접수와 처리를 분리하고, 프론트엔드가 사용자에게 실제 주문 준비 상태에 맞는 화면을 표시하도록 구성했습니다.
+   - 구현 방식
+       - 타임세일 주문은 `prepareBurstOrder`를 통해 전용 경로로 요청하고, 접수용 멱등성 키와 주문 정보를 `sessionStorage`에 보존합니다.
+       - 비동기 접수 응답의 `requestId`를 저장하고 큐 상태 API를 1.5초 간격으로 다시 조회합니다.
+       - `SUCCEEDED` 상태와 주문 ID를 확인하면 주문 상세를 다시 조회하여 실제 주문 금액을 반영한 후 결제 단계로 이동합니다. 실패 상태는 별도로 처리합니다.
+       - 백엔드는 Lambda, SQS FIFO 및 DynamoDB를 이용해 주문 접수와 저장을 분리하고, 이모지 단일 그룹을 구매자·이모지 조합으로 분리해 소비 병목을 개선했습니다.
+       - 개발 환경 Blue/Green 전환에서는 같은 요청의 멱등성 키 및 접수 경로를 유지해 전환 중 접수된 주문의 상태를 계속 조회할 수 있게 구성했습니다.
+   - 검증 결과
+       - 백엔드 주문 준비 부하 테스트는 200 RPS × 5초를 목표로 1,000건씩 5회 실행했습니다. 매회 첫 5초에 997건, 6초째에 3건이 발송되어 5초 발송 목표는 미달했습니다.
+       - 모든 회차에서 1,000건이 HTTP 202로 접수됐고, 최초 발송 후 300초 이내에 주문 상세의 주문 ID 및 멱등성 키까지 일치함을 확인했습니다. 이 성과는 주문 준비 API의 검증 결과입니다.
+   - 기대 효과
+       - 사용자가 주문 접수 상태를 확인할 수 있으며, 실제 주문 준비가 완료되기 전에 결제를 시작하는 상황을 줄일 수 있습니다.
+   - 이미지 첨부
+
+       <!-- 이미지 첨부: Blue/Green 주문 및 결제 아키텍처 -->
+
+       <!-- 이미지 첨부: 타임세일 주문 접수 및 상태 조회 화면 -->
+
+   - 관련 코드
+       - [체크아웃](prod-frontend/src/features/orders/pages/CheckoutPage.tsx) · [타임세일 주문 API](prod-frontend/src/features/orders/api/prepareBurstOrder.ts) · [부하 테스트 기록](https://github.com/parkjihwanKr/multi-module-project/blob/master/order/docs/burst-emoji-item-order-comparison.md) · [Blue/Green 전환 기록](https://github.com/parkjihwanKr/multi-module-project/blob/master/docs/deploy-blue-green.md)
+   </details>
+
+   <details>
+       <summary>Toss Payments 연동과 결제 멱등성 유지</summary>
+
+   - 문제 상황
+       - 결제창에서 서비스로 돌아오는 과정에 페이지 이동이 발생하고, 승인 응답 유실이나 내부 저장 실패 시 재요청이 발생할 수 있습니다.
+       - 클라이언트에서 결제 결과만 보고 주문, 결제 및 재고의 최종 상태를 판단하면 각 단계의 처리 결과가 어긋날 수 있습니다.
+   - 도입 이유
+       - 주문 준비에서 확정된 주문 정보를 바탕으로 결제를 진행하고, 같은 결제 승인 요청을 식별할 수 있도록 구성했습니다.
+   - 구현 방식
+       - 주문 준비 완료 후 서버의 주문 ID와 금액을 사용해 Toss Payments 모의 결제를 요청합니다.
+       - 결제창 이동 전 주문 ID, 결제 멱등성 키, 타임세일 여부를 `sessionStorage`에 보존하고 결제 결과로 돌아오면 저장된 정보를 사용해 승인 API를 호출합니다.
+       - 일반 결제와 타임세일 승인 경로를 구분하고 `Idempotency-Key`를 전송합니다.
+       - 백엔드는 외부 승인 결과가 불명확할 때 기존 PG 결과를 확인하고, Payment와 Outbox를 한 DynamoDB 트랜잭션으로 저장합니다. Stream·SQS를 통해 후속 주문과 재고 처리를 진행합니다.
+   - 검증 결과
+       - 로컬 PG 및 AWS 대역을 사용한 백엔드 연계 테스트에서 승인 후 저장 실패, 이벤트 재전달 및 예약 중복 소비 여부를 검증했습니다.
+   - 기대 효과
+       - 결제창 이동 이후에도 승인 요청을 동일하게 식별할 수 있어 재처리 시 주문과 결제의 정합성을 유지하는 데 도움이 됩니다.
+   - 관련 코드
+       - [체크아웃](prod-frontend/src/features/orders/pages/CheckoutPage.tsx) · [결제 승인 API](prod-frontend/src/features/orders/api/confirmPayment.ts) · [백엔드 로컬 연계 테스트](https://github.com/parkjihwanKr/multi-module-project/blob/master/payment/docs/burst-order-payment-local-tests.md)
+   </details>
+
+   <details>
+       <summary>상품명 검색과 자연어 상품 추천의 분리</summary>
+
+   - 문제 상황
+       - 이름이 기억나는 상품을 찾는 경우와 분위기·용도 등 원하는 상품의 특징을 표현하는 경우의 검색 의도가 다릅니다.
+       - 여러 상품 유형을 공통 목록으로 제공할 때 유형, 카테고리, 태그 등의 조건과 검색 결과의 페이지 상태를 처리해야 했습니다.
+   - 도입 이유
+       - 검색과 추천의 목적에 맞는 백엔드 경로를 각각 사용하되, 프론트엔드에서는 공통 카탈로그 응답으로 결과를 표시하고자 했습니다.
+   - 구현 방식
+       - 상품명 검색은 `/v1/commerce-catalogs/search`, 추천은 `/v1/commerce-catalogs/search/recommendations`에 요청합니다.
+       - 검색 유형, 카테고리, 태그, 검색어 및 다음 페이지 토큰을 쿼리 조건으로 전달하고, 조회 결과를 공통 카탈로그 타입으로 처리합니다.
+       - 검색 요청에는 AbortSignal과 타임아웃을 적용하여 검색 조건이 바뀌거나 응답이 지연되는 상황에 대응합니다.
+       - 백엔드는 정확·부분 이름 일치와 TITLE 벡터 후보 검증 경로를 사용하고, 자연어 추천은 설명·카테고리·태그를 포함한 RECOMMENDATION 문서로 의미 검색을 수행합니다. 두 경로 모두 최신 공개 판매 조건을 재검증합니다.
+   - 기대 효과
+       - 이름 검색과 목적 중심의 추천을 각각 지원하면서 프론트엔드의 목록·상세 표시 구조를 재사용할 수 있습니다.
+       - 공개 상품 정보 변경과 색인 갱신 시점 차이에서 발생할 수 있는 오래된 결과도 서버의 현재 상태 검증으로 줄일 수 있습니다.
+   - 이미지 첨부
+
+       <!-- 이미지 첨부: 상품명 검색 및 추천 결과 -->
+
+   - 관련 코드
+       - [검색 API](prod-frontend/src/features/search/api/searchProducts.ts) · [검색 화면](prod-frontend/src/features/search/pages/SearchCommerceCatalogPage.tsx) · [백엔드 검색 설계](https://github.com/parkjihwanKr/multi-module-project/blob/master/commerce-catalog/docs/catalog-vector-search-design.md)
+   </details>
+
+   <details>
+       <summary>프론트엔드 입력 검증과 백엔드 콘텐츠 정책의 공통화</summary>
+
+   - 문제 상황
+       - 상품, 이모지, 프로모션 및 밈모지 초안의 입력 정책이 화면마다 달라지면 같은 입력에 대해서도 다른 오류가 발생할 수 있습니다.
+       - 서버에 요청하거나 파일을 전송한 후에야 제한 문자를 알게 되면 사용자의 재입력과 업로드가 필요합니다.
+   - 도입 이유
+       - 제출 전 입력 정책을 확인할 수 있도록 프론트엔드 검증을 공통화하고, 백엔드 정책과의 차이를 줄이고자 했습니다.
+   - 구현 방식
+       - 공통 `contentTextPolicy`에서 제목, 이름 및 설명에 대한 허용 문자와 욕설 정책을 검증합니다.
+       - 상품 및 이모지 초안의 파일 업로드 전에 입력 정책을 검사하고, 오류에 해당하는 내용을 안내합니다.
+       - 백엔드 욕설 사전을 기준으로 프론트엔드 사전을 동기화하며 서버의 `ContentTextAssert`를 최종 검증 기준으로 사용합니다.
+       - Node 내장 테스트 러너로 공통 입력 정책과 업로드 전 검증을 확인할 수 있도록 구성했습니다.
+   - 기대 효과
+       - 도메인마다 반복되는 입력 검증을 줄이고 잘못된 요청을 전송하기 전에 사용자가 수정할 수 있도록 돕습니다.
+   - 관련 코드
+       - [콘텐츠 정책](prod-frontend/src/utils/contentTextPolicy.ts) · [정책 테스트](prod-frontend/src/utils/contentTextPolicy.test.mjs) · [사전 동기화](prod-frontend/scripts/sync-content-policy.mjs) · [백엔드 콘텐츠 검증](https://github.com/parkjihwanKr/multi-module-project/blob/master/common/contract/src/main/java/com/memecommerce/common/contract/ContentTextAssert.java)
+   </details>
+
+   <details>
+       <summary>GitHub Actions와 S3·CloudFront 기반 SPA 배포</summary>
+
+   - 문제 상황
+       - SPA는 하위 경로에서 새로고침할 경우 웹 서버가 해당 경로의 정적 파일을 찾지 못할 수 있습니다.
+       - HTML 및 빌드된 정적 파일을 동일한 캐시 정책으로 배포하면 배포 이후 브라우저에 이전 버전의 화면이 남을 수 있습니다.
+   - 도입 이유
+       - 프론트엔드 정적 리소스와 서버리스 API를 독립적으로 배포하고, 경로 접근 및 캐시 정책을 안정적으로 관리하고자 했습니다.
+   - 구현 방식
+       - GitHub Actions에서 npm 의존성 설치와 TypeScript·Vite 빌드를 수행하고 산출물을 S3의 `/prod` 경로에 배포합니다.
+       - OIDC 기반 IAM Role 인증을 사용하고 CloudFormation 출력에서 공개 파일·JSON CDN 경로를 조회해 빌드에 연결합니다.
+       - CloudFront OAC를 적용해 S3 원본 접근을 제어하며 HTTPS를 사용합니다.
+       - SPA의 하위 경로 접근 시 403/404 응답을 `index.html`에 매핑하고, `index.html`에는 no-store, 정적 빌드 파일에는 장기 캐시를 적용합니다. 배포 후 CloudFront 캐시 무효화를 수행합니다.
+   - 기대 효과
+       - 사용자 화면의 직접 링크 접근을 지원하고, 새로운 웹 배포와 기존 캐시의 사용을 관리할 수 있습니다.
+       - 정적 웹 화면 배포 과정과 서버리스 API 기능의 변경 범위를 분리할 수 있습니다.
+   - 이미지 첨부
+
+       <!-- 이미지 첨부: GitHub Actions 배포 흐름 -->
+
+       <!-- 이미지 첨부: CloudFront 및 S3 구성 -->
+
+   - 관련 코드
+       - [프론트엔드 배포 워크플로](.github/workflows/deploy-prod-frontend.yml) · [Vite 설정](prod-frontend/vite.config.ts)
+   </details>
