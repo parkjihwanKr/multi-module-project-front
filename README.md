@@ -1,4 +1,4 @@
-# MemeowHub Frontend
+<img width="1163" height="2175" alt="memeowhub_products_search" src="https://github.com/user-attachments/assets/efd3a0d4-f68c-4f5e-8f4f-44fc0788f74a" /># MemeowHub Frontend
 
 1. **한 줄 설명**
 
@@ -63,6 +63,7 @@
         - 마이페이지 및 프로필 수정
 
             <!-- 이미지 첨부: 마이페이지 -->
+            <img width="3200" height="2628" alt="마이페이지" src="https://github.com/user-attachments/assets/22ebc9ec-8039-4d1d-8a44-41416bca354b" />
 
             <!-- 이미지 첨부: 프로필 수정 -->
 
@@ -75,14 +76,22 @@
         - 상품 목록 / 카테고리 / 검색
 
             <!-- 이미지 첨부: 상품 목록 -->
+            <img width="1163" height="2175" alt="memeowhub_products_search" src="https://github.com/user-attachments/assets/d700f514-3d91-40f5-a977-a34170791158" />
 
             <!-- 이미지 첨부: 상품 검색 -->
+          <img width="1163" height="2175" alt="memeowhub_products_search_q" src="https://github.com/user-attachments/assets/ae3321e8-82f6-4eeb-bc73-1f4e760a4870" />
 
         - 상품 및 디지털 아이템 상세
 
             <!-- 이미지 첨부: 상품 상세 -->
 
             <!-- 이미지 첨부: 이모지 상세 -->
+            <img width="1163" height="3030" alt="memeowhub_emojis" src="https://github.com/user-attachments/assets/a952bd14-5605-427a-92e8-2bd897495a34" />
+        - 상품 및 디지털 아이템 주문
+            <!-- 이미지 첨부: 상품 주문-->
+          
+            <!-- 이미지 첨부: 이모지 상품 주문-->
+            ![Uploading memeowhub_order_emoji.png…]()
 
         - 상품 초안 등록 및 심사
 
