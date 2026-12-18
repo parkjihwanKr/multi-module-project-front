@@ -1,4 +1,4 @@
-<img width="1163" height="2175" alt="memeowhub_products_search" src="https://github.com/user-attachments/assets/efd3a0d4-f68c-4f5e-8f4f-44fc0788f74a" /># MemeowHub Frontend
+# MemeowHub Frontend
 
 1. **한 줄 설명**
 
