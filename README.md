@@ -164,28 +164,6 @@
         <!-- 이미지 첨부: 관리자 정산 -->
 
 6. **Technical Decision**
-
-   <details>
-       <summary>React + TypeScript 기반 도메인별 프론트엔드 구성</summary>
-
-   - 문제 상황
-       - 상품, 주문, 결제, 밈모지 제작, 프로모션을 하나의 화면 구조에서 관리하면 화면과 API 변경의 영향 범위가 커집니다.
-       - 백엔드가 Gradle 멀티모듈로 도메인 책임을 분리하고 있어 프론트엔드에서도 백엔드 API 계약과 화면의 책임을 대응시킬 필요가 있었습니다.
-   - 도입 이유
-       - React의 컴포넌트와 Hook을 이용해 화면 로직을 재사용하고, TypeScript로 요청 및 응답 형태를 개발 단계에서 확인하고자 했습니다.
-       - 사용자 화면과 API 확인용 개발 화면의 목적이 달라 각각 독립적으로 관리하고자 했습니다.
-   - 구현 방식
-       - `prod-frontend`는 실제 서비스 화면, `dev-frontend`는 개발 중 API 확인에 사용하는 별도 앱으로 구성했습니다.
-       - `features/{domain}` 하위에 `api`, `components`, `constants`, `hooks`, `pages`, `types`를 필요에 따라 구성했습니다.
-       - React Router를 사용하여 도메인별 화면을 연결하고, 공통 페이지 레이아웃·페이징·상태 표시·응답 모달을 재사용했습니다.
-       - Vite의 빌드와 TypeScript 타입 검사를 개발 및 배포 과정에 적용했습니다.
-   - 기대 효과
-       - 도메인별 변경 범위를 파악하기 쉬우며 공통 UI 및 API 처리의 중복을 줄일 수 있습니다.
-       - 사용자 화면을 통해 백엔드의 실제 업무 흐름과 응답을 함께 검증할 수 있습니다.
-   - 관련 코드
-       - [프론트엔드 라우팅](prod-frontend/src/App.tsx) · [서비스 앱](prod-frontend/package.json) · [개발용 앱](dev-frontend/package.json)
-   </details>
-
    <details>
        <summary>Cognito 소셜 로그인과 서버 세션 기반 인증 상태 관리</summary>
 
