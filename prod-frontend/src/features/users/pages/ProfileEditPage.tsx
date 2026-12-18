@@ -39,7 +39,10 @@ const EDITABLE_GENDER_OPTIONS: ReadonlyArray<{ value: EditableUserGender; label:
 export default function ProfileEditPage() {
   const navigate = useNavigate();
   const { authorize, claims, logout, setUser } = useAuth();
-  const [form, setForm] = useState<ProfileForm>(EMPTY_FORM);
+  const [form, setForm] = useState<ProfileForm>(() => ({
+    ...EMPTY_FORM,
+    nickname: `아무개${crypto.randomUUID().slice(0, 8)}`,
+  }));
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState("");
@@ -51,14 +54,14 @@ export default function ProfileEditPage() {
     void authorize(getMyInfo)
       .then((myInfo) => {
         setUser(myInfo);
-        setForm({
+        setForm((current) => ({
+          ...current,
           name: myInfo.name,
           gender: toEditableGender((profileClaimValue(claims, "gender") as UserGender) || myInfo.gender),
-          nickname: myInfo.nickname,
           phoneNumber: myInfo.phoneNumber,
           address: myInfo.address,
           email: myInfo.email,
-        });
+        }));
       })
       .catch(() => setMessage("회원 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."))
       .finally(() => setIsLoading(false));
