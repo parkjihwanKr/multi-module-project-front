@@ -1,6 +1,4 @@
-## Memeowhub Frotend
-
-시작하기
+## Memeowhub Frontend
 
 ```text 
 사전 요구사항
