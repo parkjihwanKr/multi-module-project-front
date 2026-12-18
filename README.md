@@ -2,6 +2,7 @@
 
 시작하기
 
+```text 
 사전 요구사항
 
 Node.js: package.json 기준 Vite 7 호환 LTS 버전(실제 레포 engines 값으로 확인 후 기재)
@@ -9,8 +10,7 @@ Node.js: package.json 기준 Vite 7 호환 LTS 버전(실제 레포 engines 값�
 패키지 매니저: 저장소 lockfile 기준 선택 (npm / pnpm / yarn)
 
 백엔드 연동: 세션 쿠키(credentials: include) 및 API Gateway 엔드포인트(미연동 시 모의/로컬 프록시 구성 필요)
-
-설치 및 실행
+```
 
 1. **시작하기**
 
