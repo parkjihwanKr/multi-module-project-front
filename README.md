@@ -1,10 +1,50 @@
 ## Memeowhub Frotend
 
-1. **한 줄 설명**
+시작하기
+
+사전 요구사항
+
+Node.js: package.json 기준 Vite 7 호환 LTS 버전(실제 레포 engines 값으로 확인 후 기재)
+
+패키지 매니저: 저장소 lockfile 기준 선택 (npm / pnpm / yarn)
+
+백엔드 연동: 세션 쿠키(credentials: include) 및 API Gateway 엔드포인트(미연동 시 모의/로컬 프록시 구성 필요)
+
+설치 및 실행
+
+1. **시작하기**
+
+   - **사전 요구사항**
+     - Node.js: `package.json` 기준 Vite 7 호환 LTS 버전(`engines` 확인 후 기재)
+     - 패키지 매니저: 저장소 lockfile 기준 선택 (`npm` / `pnpm` / `yarn`)
+     - 백엔드 연동: 세션 쿠키(`credentials: include`) 및 API Gateway 엔드포인트
+
+   - **설치 및 실행**
+
+     ```bash
+     git clone https://github.com/parkjihwanKr/multi-module-project-front.git
+     cd multi-module-project-front
+     npm install
+     cp .env.example .env
+     npm run dev
+     ```
+
+   - **빌드 및 검증**
+
+     ```bash
+     npm run build
+     ```
+
+   - **환경 변수 및 연동 범위**
+     - 환경 변수: API Base URL, Cognito/Kakao OIDC 리다이렉트 설정은 `.env.example` 기준으로 관리하고 시크릿은 제외합니다.
+     - 실연동 vs 모의(Mock): Toss Payments, SweetTracker, AI 추천·고객센터, Google Ads의 로컬 실호출 여부 또는 모의·비활성화 상태를 명시합니다.
+     - 경로 및 구조: `src/features`, `src/common` 등 실제 루트 기준 디렉토리 구조와 문서 내 코드 링크를 일치시킵니다.
+
+2. **한 줄 설명**
 
     MemeowHub는 고양이 울음 소리 +  다양한 상품들이 존재하는 곳로 실물 상품과 이모지, 맞춤 이모지 제작을 의뢰하여, 게시글과 댓글 안에서 콘텐츠를 공유할 수 있는 플랫폼입니다.
 
-2. **상세 내용**
+3. **상세 내용**
     - 모든 사용자 공통 사항
         1. 메인 페이지에서 상품, 이모지, 밈모지 및 진행 중인 프로모션을 확인할 수 있습니다.
         2. 상품명, 유형, 카테고리, 태그 등에 따른 상품 검색 및 추천 결과를 확인할 수 있습니다.
@@ -41,7 +81,7 @@
         5. 역할별 화면 및 메뉴 접근 제어를 통해 담당 업무에 필요한 기능을 이용할 수 있습니다.
         6. 헬스체크 페이지를 통해 API 점검이 제대로 작동하는지 확인 가능합니다.
         
-3. **기대 효과**
+4. **기대 효과**
 
     - **다각화된 플랫폼 수익 구조 확보**
         - **거래 중개 수익 (9:1 정산)** — 상품·이모지·밈모지 판매 매출을 등록자 9, 플랫폼 1의 비율로 배분해 거래량에 비례한 기본 수익을 확보할 수 있습니다.
