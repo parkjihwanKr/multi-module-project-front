@@ -1,5 +1,3 @@
-<img width="1163" height="2540" alt="memeowhub com_checkout_productId=eb5287f9-5617-4a01-ac1f-131f2165cc0d targetType=EMOJI quantity=1 (1)" src="https://github.com/user-attachments/assets/14d0191b-4653-442c-b3d4-42b071451a8c" />## Memeowhub Frontend
-
 ```text 
 사전 요구사항
 
