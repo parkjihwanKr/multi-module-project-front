@@ -24,7 +24,7 @@
   - **설치 및 실행**
 
     ```bash
-    git clone [https://github.com/parkjihwanKr/multi-module-project-front.git](https://github.com/parkjihwanKr/multi-module-project-front.git)
+    git clone https://github.com/parkjihwanKr/multi-module-project-front.git
     cd multi-module-project-front
     npm install
     cp .env.example .env
