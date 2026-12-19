@@ -13,10 +13,9 @@
 <details>
   <summary><strong>사전 요구사항</strong></summary>
 
-  - **Node.js**: `package.json` 기준 Vite 7 호환 LTS 버전 (`engines` 값 확인 후 기재)
-  - **패키지 매니저**: 저장소 lockfile 기준 선택 (`npm` / `pnpm` / `yarn`)
-  - **백엔드 연동**: 세션 쿠키 (`credentials: include`) 및 API Gateway 엔드포인트
-    - 미연동 시 모의/로컬 프록시 구성 필요
+  - **Node.js**: `20.19+` 또는 `22.12+` 권장 (Vite `7.1.2` 호환, `--experimental-strip-types` 기반 테스트 실행 시 Node.js `22.6+` 권장)
+  - **패키지 매니저**: `npm` (저장소 루트 및 `prod-frontend` 기준)
+  - **백엔드 연동**: 서버 세션 쿠키(`credentials: include`) 및 API Gateway 엔드포인트 필요
 
 </details>
 
@@ -26,7 +25,7 @@
   - **설치 및 실행**
 
     ```bash
-    git clone https://github.com/parkjihwanKr/multi-module-project-front.git
+    git clone [https://github.com/parkjihwanKr/multi-module-project-front.git](https://github.com/parkjihwanKr/multi-module-project-front.git)
     cd multi-module-project-front
     npm install
     cp .env.example .env
@@ -36,7 +35,16 @@
   - **빌드 및 검증**
 
     ```bash
+    npm run typecheck
     npm run build
+    ```
+
+  - **테스트 스크립트**
+
+    ```bash
+    npm run test:content-policy
+    npm run test:time-sale
+    npm run test:orders
     ```
 
 </details>
@@ -44,9 +52,9 @@
 <details>
   <summary><strong>환경 변수 및 연동 범위</strong></summary>
 
-  - **환경 변수**: API Base URL, Cognito/Kakao OIDC 리다이렉트 설정은 `.env.example` 기준으로 관리하고 시크릿은 제외합니다.
-  - **실연동 vs 모의(Mock)**: Toss Payments, SweetTracker, AI 추천·고객센터, Google Ads의 로컬 실호출 여부 또는 모의·비활성화 상태를 명시합니다.
-  - **경로 및 구조**: `src/features`, `src/common` 등 실제 루트 기준 디렉토리 구조와 문서 내 코드 링크를 일치시킵니다.
+  - **환경 변수**: API Base URL, Cognito/Kakao OIDC 리다이렉트 설정은 `.env.example`을 기준으로 관리하며 시크릿 값은 포함하지 않습니다.
+  - **외부 서비스 연동**: Toss Payments(모의 결제), SweetTracker, Amazon Bedrock Knowledge Bases(AI 고객센터), S3 Vectors(상품 추천) 연동 구조를 사용합니다.
+  - **주요 디렉토리**: `prod-frontend/src/features` (도메인별 기능), `prod-frontend/src/common` (공통 API·컴포넌트), `prod-frontend/src/utils` (정책·유틸리티)
 
 </details>
 
