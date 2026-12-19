@@ -1,4 +1,4 @@
-## Memeowhub Frontend
+<img width="1163" height="2540" alt="memeowhub com_checkout_productId=eb5287f9-5617-4a01-ac1f-131f2165cc0d targetType=EMOJI quantity=1 (1)" src="https://github.com/user-attachments/assets/14d0191b-4653-442c-b3d4-42b071451a8c" />## Memeowhub Frontend
 
 ```text 
 사전 요구사항
@@ -38,6 +38,8 @@ Node.js: package.json 기준 Vite 7 호환 LTS 버전(실제 레포 engines 값�
      - 실연동 vs 모의(Mock): Toss Payments, SweetTracker, AI 추천·고객센터, Google Ads의 로컬 실호출 여부 또는 모의·비활성화 상태를 명시합니다.
      - 경로 및 구조: `src/features`, `src/common` 등 실제 루트 기준 디렉토리 구조와 문서 내 코드 링크를 일치시킵니다.
 
+   - **해당 상품들은 실제 상품들이 아니며, 모의 결제로 진행이 되기에 결제 되지 않습니다.**
+   
 2. **한 줄 설명**
 
     MemeowHub는 고양이 울음 소리 +  다양한 상품들이 존재하는 곳로 실물 상품과 이모지, 맞춤 이모지 제작을 의뢰하여, 게시글과 댓글 안에서 콘텐츠를 공유할 수 있는 플랫폼입니다.
@@ -153,6 +155,7 @@ Node.js: package.json 기준 Vite 7 호환 LTS 버전(실제 레포 engines 값�
     **상품 및 디지털 아이템 상세**
 
     <!-- 이미지 첨부: 상품 상세 -->
+   <img width="1163" height="3076" alt="상품 상세" src="https://github.com/user-attachments/assets/592d18dc-0adc-402b-96f5-06250c48ace9" />
 
     <!-- 이미지 첨부: 이모지 상세 -->
     <img width="1163" height="3030" alt="memeowhub_emojis" src="https://github.com/user-attachments/assets/a952bd14-5605-427a-92e8-2bd897495a34" />
@@ -160,14 +163,15 @@ Node.js: package.json 기준 Vite 7 호환 LTS 버전(실제 레포 engines 값�
     **상품 및 디지털 아이템 주문**
 
     <!-- 이미지 첨부: 상품 주문-->
-
-    <!-- 이미지 첨부: 이모지 상품 주문-->
+      <img width="1163" height="2586" alt="상품 주문" src="https://github.com/user-attachments/assets/88723344-4707-441e-beec-24dc84714bb4" />
 
     **상품 초안 등록 및 심사**
 
     <!-- 이미지 첨부: 상품 등록 -->
+   <img width="1163" height="4981" alt="memeowhub com_products_drafts_new" src="https://github.com/user-attachments/assets/bcb36ff4-ca71-4b68-9504-bdb31364ccec" />
 
     <!-- 이미지 첨부: 상품 심사 -->
+   <img width="1163" height="3050" alt="상품 판매 요청 심사" src="https://github.com/user-attachments/assets/b3f4a3b4-6333-4f67-9506-c81a63189639" />
 
     </details>
 
@@ -178,16 +182,13 @@ Node.js: package.json 기준 Vite 7 호환 LTS 버전(실제 레포 engines 값�
     - 상품 및 이모지
         - 상품 목록 / 카테고리 / 검색
             <!-- 이미지 첨부: 상품 목록 -->
-            
+            <img width="1163" height="2495" alt="memeowhub_commerce_catalog_all" src="https://github.com/user-attachments/assets/eed47da2-39cc-4ea1-a400-c708996b5ae8" />
             
             <!-- 이미지 첨부: 상품 검색 q="이모지" -->
             <img width="1163" height="2175" alt="memeowhub_products_search" src="https://github.com/user-attachments/assets/d700f514-3d91-40f5-a977-a34170791158" />
 
             <!-- 이미지 첨부: 상품 검색 q="지-" -->
           <img width="1163" height="2175" alt="memeowhub_products_search_q" src="https://github.com/user-attachments/assets/ae3321e8-82f6-4eeb-bc73-1f4e760a4870" />
-
-
-    <!-- 이미지 첨부: 장바구니 -->
 
     <!-- 이미지 첨부: 주문서 -->
 
@@ -198,14 +199,19 @@ Node.js: package.json 기준 Vite 7 호환 LTS 버전(실제 레포 engines 값�
             <!-- 이미지 첨부: 이모지/상품/프로모션 상품 주문-->
             <img width="1163" height="2575" alt="memeowhub_order_emoji" src="https://github.com/user-attachments/assets/97b2d4b5-2218-49b6-90eb-9be8e882280b" />
 
-            <!-- 이미지 첨부: 상품 등록 -->
-            <img width="1163" height="4981" alt="memeowhub com_products_drafts_new" src="https://github.com/user-attachments/assets/b1ff0597-8632-4d9a-8aec-ebc8ed4a9647" />
-
     **주문 내역 및 취소·환불**
 
-    <!-- 이미지 첨부: 주문 내역 -->
+    <!-- 이미지 첨부: 주문 하기 -->
+   <img width="1163" height="2540" alt="memeowhub com_checkout_productId=eb5287f9-5617-4a01-ac1f-131f2165cc0d targetType=EMOJI quantity=1" src="https://github.com/user-attachments/assets/1871fa06-9546-467f-a14e-bf51fdd6ce8d" />
 
+   <!-- 이미지 첨부: 주문 결제 -->
+   <img width="1163" height="2540" alt="memeowhub com_checkout_productId=eb5287f9-5617-4a01-ac1f-131f2165cc0d targetType=EMOJI quantity=1 (1)" src="https://github.com/user-attachments/assets/dfab0bfd-2d4b-41f8-8ac9-1d7c9aa22a4f" />
+
+   <!-- 이미치 첨부: 상품 주문 -->
+   <img width="1163" height="2793" alt="memeowhub com_orders_products" src="https://github.com/user-attachments/assets/23e1d855-c294-4623-82ce-e5131521edbe" />
+   
     <!-- 이미지 첨부: 취소 및 환불 -->
+   <img width="1163" height="2440" alt="memeowhub com_orders_products__refund" src="https://github.com/user-attachments/assets/a14751ad-c9f6-4bcc-819e-4fadb634d385" />
 
     </details>
 
@@ -213,6 +219,7 @@ Node.js: package.json 기준 Vite 7 호환 LTS 버전(실제 레포 engines 값�
     <summary>밈모지 제작</summary>
 
     **제작 의뢰 및 요청 현황**
+      <img width="3200" height="2800" alt="커스텀 이모지 생성 페이지" src="https://github.com/user-attachments/assets/440deef1-2850-4fa0-9de8-69fba4e94c38" />
 
     <!-- 이미지 첨부: 제작 의뢰 -->
     - 장바구니 / 주문 / 결제
@@ -230,6 +237,7 @@ Node.js: package.json 기준 Vite 7 호환 LTS 버전(실제 레포 engines 값�
     **초안 및 최종 심사**
 
     <!-- 이미지 첨부: 초안 심사 -->
+<img width="1160" height="2389" alt="memeowhub com_promotions_reviews_EMOJI_ITEM_ENTITLEMENT" src="https://github.com/user-attachments/assets/14669049-5422-4e31-94c5-a9f2245ab8a0" />
 
     <!-- 이미지 첨부: 최종 결과 확인 -->
 
@@ -239,10 +247,12 @@ Node.js: package.json 기준 Vite 7 호환 LTS 버전(실제 레포 engines 값�
     <summary>프로모션</summary>
 
     <!-- 이미지 첨부: 프로모션 목록 -->
+<img width="1160" height="1590" alt="memeowhub com_promotions_all" src="https://github.com/user-attachments/assets/4329898a-0c1d-40ed-bfe3-5b3726fdd027" />
 
     <!-- 이미지 첨부: 프로모션 신청 -->
-
+   <img width="1163" height="4981" alt="memeowhub com_products_drafts_new" src="https://github.com/user-attachments/assets/b4edc121-f0ab-4f10-b335-d49c70217645" />
     <!-- 이미지 첨부: 프로모션 심사 -->
+   <img width="1160" height="2564" alt="memeowhub com_promotions_admin_final-reviews_EMOJI_ITEM_ENTITLEMENT%2385530b33-fc9b-3257-bacd-50358171bab8%23EMOJI%23eb5287f9-5617-4a01-ac1f-131f2165cc0d" src="https://github.com/user-attachments/assets/e08f6259-29d1-4f52-ba50-ca7f108cced9" />
 
     </details>
 
@@ -250,8 +260,10 @@ Node.js: package.json 기준 Vite 7 호환 LTS 버전(실제 레포 engines 값�
     <summary>커뮤니티</summary>
 
     <!-- 이미지 첨부: 게시글 목록 -->
-
+   <img width="1160" height="2939" alt="memeowhub com_posts_all" src="https://github.com/user-attachments/assets/18be5671-4ac5-4ad7-bb4f-859988206e01" />
     <!-- 이미지 첨부: 게시글 상세 및 댓글 -->
+   <img width="1303" height="2510" alt="memeowhub com_posts_all-post-v1 (1)" src="https://github.com/user-attachments/assets/5f8d5aff-3a6a-4619-a114-975e7794d423" />
+
 
     </details>
 
@@ -259,27 +271,24 @@ Node.js: package.json 기준 Vite 7 호환 LTS 버전(실제 레포 engines 값�
     <summary>알림 / AI 고객센터</summary>
 
     <!-- 이미지 첨부: 개인 알림 -->
-
+   <img width="1303" height="3285" alt="memeowhub com_health-check (1)" src="https://github.com/user-attachments/assets/e78c4959-b916-45c9-a3de-c67ef0ab1fed" />
     <!-- 이미지 첨부: AI 고객센터 답변 -->
+   <img width="465" height="709" alt="image" src="https://github.com/user-attachments/assets/23cb9577-c534-49b5-87ad-aeeaea1cd1e2" />
 
     <!-- 이미지 첨부: 상품 추천 -->
+   <img width="456" height="718" alt="image" src="https://github.com/user-attachments/assets/45a0da96-723d-4dfc-a875-7004c76924fb" />
 
     </details>
 
     <details>
-    <summary>관리자 / 정산</summary>
+    <summary>관리자</summary>
 
     <!-- 이미지 첨부: 관리자 페이지 -->
-
-    <!-- 이미지 첨부: 공지 알림 발송 -->
-
-    <!-- 이미지 첨부: 판매자 정산 -->
-
-    <!-- 이미지 첨부: 관리자 정산 -->
+   <img width="1303" height="2745" alt="memeowhub com_admin" src="https://github.com/user-attachments/assets/ff8e41f8-3a40-47cf-a1fd-b764d4d2483a" />
 
     </details>
 
-7. **Technical Decision**
+6. **Technical Decision**
    <details>
        <summary>Cognito 소셜 로그인과 서버 세션 기반 인증 상태 관리</summary>
 
@@ -334,10 +343,6 @@ Node.js: package.json 기준 Vite 7 호환 LTS 버전(실제 레포 engines 값�
    - 기대 효과
        - 파일 전송을 일반 API 경로에서 분리하고 업로드 작업과 도메인 생성의 책임을 명확히 할 수 있습니다.
        - 파일 전송 완료와 최종 업무 객체 생성 상태를 별도로 확인할 수 있습니다.
-   - 이미지 첨부
-
-       <!-- 이미지 첨부: Presigned 업로드 및 File Outbox 흐름 -->
-
    - 관련 코드
        - [Presigned URL 요청](prod-frontend/src/features/files/api/presignUploads.ts) · [상품 초안 업로드](prod-frontend/src/common/api/uploadProductDraftFiles.ts) · [백엔드 파일 처리 설계](https://github.com/parkjihwanKr/multi-module-project/blob/master/file/docs/workflow-style-refactor.md)
    </details>
@@ -361,11 +366,6 @@ Node.js: package.json 기준 Vite 7 호환 LTS 버전(실제 레포 engines 값�
        - 모든 회차에서 1,000건이 HTTP 202로 접수됐고, 최초 발송 후 300초 이내에 주문 상세의 주문 ID 및 멱등성 키까지 일치함을 확인했습니다. 이 성과는 주문 준비 API의 검증 결과입니다.
    - 기대 효과
        - 사용자가 주문 접수 상태를 확인할 수 있으며, 실제 주문 준비가 완료되기 전에 결제를 시작하는 상황을 줄일 수 있습니다.
-   - 이미지 첨부
-
-       <!-- 이미지 첨부: Blue/Green 주문 및 결제 아키텍처 -->
-
-       <!-- 이미지 첨부: 타임세일 주문 접수 및 상태 조회 화면 -->
 
    - 관련 코드
        - [체크아웃](prod-frontend/src/features/orders/pages/CheckoutPage.tsx) · [타임세일 주문 API](prod-frontend/src/features/orders/api/prepareBurstOrder.ts) · [부하 테스트 기록](https://github.com/parkjihwanKr/multi-module-project/blob/master/order/docs/burst-emoji-item-order-comparison.md) · [Blue/Green 전환 기록](https://github.com/parkjihwanKr/multi-module-project/blob/master/docs/deploy-blue-green.md)
@@ -451,12 +451,6 @@ Node.js: package.json 기준 Vite 7 호환 LTS 버전(실제 레포 engines 값�
    - 기대 효과
        - 사용자 화면의 직접 링크 접근을 지원하고, 새로운 웹 배포와 기존 캐시의 사용을 관리할 수 있습니다.
        - 정적 웹 화면 배포 과정과 서버리스 API 기능의 변경 범위를 분리할 수 있습니다.
-   - 이미지 첨부
-
-       <!-- 이미지 첨부: GitHub Actions 배포 흐름 -->
-
-       <!-- 이미지 첨부: CloudFront 및 S3 구성 -->
-
    - 관련 코드
        - [프론트엔드 배포 워크플로](.github/workflows/deploy-prod-frontend.yml) · [Vite 설정](prod-frontend/vite.config.ts)
    </details>
